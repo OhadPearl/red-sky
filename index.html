@@ -559,8 +559,13 @@ function ramp(stops, v){
 //  · grid spacings are powers of two, so a coarse grid is a subset of a finer one and zooming reuses points;
 //  · every request goes through one paced queue that stays under our own per-minute/hour budget.
 const CACHE_TTL = 2*3600e3, BUDGET_MIN = 480, BUDGET_HOUR = 4500;
-const cache = new Map(); // `${lat},${lon}` -> {t0, low[], mid[], high[], at}
-const fresh = k => { const r=cache.get(k); return !!r && Date.now()-r.at < CACHE_TTL; };
+const cache = new Map(); // `${lat},${lon}` -> {t0, low[], mid[], high[], low2[], mid2[], high2[], at}
+// Two forecast models, scored separately and averaged. One model alone missed a red sunset across the whole
+// country (26.11.2026): the models disagree most about scattered low clouds over the sea, which decide whether
+// the light gets through. Open-Meteo prices a request by variables × models, so 3 × 2 = 6 (≤ 10) is still one call.
+const MODELS = ['ecmwf_ifs','icon_seamless'], SUF = ['','2'], LAYERS = ['low','mid','high'];
+const LAYERS_ALL = SUF.flatMap(s=>LAYERS.map(l=>l+s));
+const fresh = k => { const r=cache.get(k); return !!r && !!r.low2 && Date.now()-r.at < CACHE_TTL; };
 const keyPt = k => { const [a,b]=k.split(',').map(Number); return [a,b,k]; };
 function offset(lat, lon, az, km){
   return [lat + km*Math.cos(az*D2R)/111.32, lon + km*Math.sin(az*D2R)/(111.32*Math.cos(lat*D2R))];
@@ -580,13 +585,14 @@ const idb = (()=>{ // tiny IndexedDB wrapper; silently does nothing where storag
 async function fetchChunk(pts){
   const url = 'https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p[0].toFixed(3)).join(',')
     +'&longitude='+pts.map(p=>p[1].toFixed(3)).join(',')
-    +'&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&timezone=GMT&timeformat=unixtime&past_days=1&forecast_days=5';
+    +'&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&models='+MODELS.join(',')+'&timezone=GMT&timeformat=unixtime&past_days=1&forecast_days=5';
   const r = await fetch(url);
   if(r.status===429) throw Object.assign(new Error('rate'),{rate:true});
   if(!r.ok) throw new Error('forecast '+r.status);
   let j = await r.json(); if(!Array.isArray(j)) j=[j];
   const f = a => Float32Array.from(a, v => v==null?0:v/100), now=Date.now(), put=[];
-  j.forEach((loc,i)=>{ const H=loc.hourly, rec={t0:H.time[0]/3600, low:f(H.cloud_cover_low), mid:f(H.cloud_cover_mid), high:f(H.cloud_cover_high), at:now};
+  j.forEach((loc,i)=>{ const H=loc.hourly, rec={t0:H.time[0]/3600, at:now};
+    MODELS.forEach((m,n)=>{ for(const l of LAYERS) rec[l+SUF[n]]=f(H['cloud_cover_'+l+'_'+m]); });
     cache.set(pts[i][2], rec); put.push([pts[i][2], rec]); });
   idb.put(put);
 }
@@ -644,10 +650,10 @@ function lattice(box, step){
 }
 const stepFor = (box, max, min=0) => NEST.find(st=>st>=min && lattice(box,st).keys.length<=max) || 4;
 function fill(g, hourF, fallback){ // values at the event time; points not loaded (yet) borrow from the coarser grid
-  const N=g.keys.length; g.low=new Float32Array(N); g.mid=new Float32Array(N); g.high=new Float32Array(N);
+  const N=g.keys.length; for(const l of LAYERS_ALL) g[l]=new Float32Array(N);
   g.keys.forEach((k,i)=>{ const r=cache.get(k);
-    if(r){ g.low[i]=at(r,'low',hourF); g.mid[i]=at(r,'mid',hourF); g.high[i]=at(r,'high',hourF); }
-    else if(fallback){ const [la,lo]=k.split(',').map(Number); g.low[i]=sampleGrid(fallback,'low',la,lo); g.mid[i]=sampleGrid(fallback,'mid',la,lo); g.high[i]=sampleGrid(fallback,'high',la,lo); } });
+    if(r && r.low2){ for(const l of LAYERS_ALL) g[l][i]=at(r,l,hourF); }
+    else if(fallback){ const [la,lo]=k.split(',').map(Number); for(const l of LAYERS_ALL) g[l][i]=sampleGrid(fallback,l,la,lo); } });
   return g;
 }
 async function load(){
@@ -725,36 +731,47 @@ function pathLight(h, cloudAt){
       if(z<3) c=cloudAt('low',x);
       else if(z<8){ c=cloudAt('mid',x); if(h<8 && z<h-0.5) w=0.35; } // same layer but below the lit cloud: partial
       else { c=cloudAt('high',x)*0.6; if(z<h-0.5) w=0.35; }           // high clouds are thin
-      T*=Math.pow(1-0.92*c*w, PATH_STEP/50);
+      // scattered clouds leave gaps the light slips through: 30% cover blocks like ~16%, overcast still blocks fully
+      T*=Math.pow(1-0.92*Math.pow(c,1.5)*w, PATH_STEP/50);
       if(T<0.01) break;
     }
     best=Math.max(best,T); sum+=T;
   }
   return 0.7*best+0.3*sum/K;
 }
-// How well a cloud layer of cover c can light up: a few scattered clouds give little, a solid deck blocks the light.
-function deck(c){ if(c<=0.05) return 0; let v=Math.min(1,(c-0.05)/0.5); if(c>0.75) v*=1-(c-0.75)/0.25*0.55; return v; }
+// How well a cloud layer of cover c can light up: a few scattered clouds give little, a solid mid deck is thick and
+// lights up less. A full sheet of high cloud is thin cirrus and is often the best show of all, as long as the light
+// reaches it from under its far edge, which pathLight checks; so the high layer gets no overcast penalty.
+function deck(c, high){ if(c<=0.05) return 0; let v=Math.min(1,(c-0.05)/0.5); if(c>0.75 && !high) v*=1-(c-0.75)/0.25*0.55; return v; }
 // Calibration: the raw score is raised to this power so that only clearly good setups get high numbers
 // (raw 0.5 → 35%, 0.7 → 59%, 0.9 → 85%). Before this the map showed half the country at "good" on an ordinary day.
 const PICKY = 1.5;
 function scoreFrom(low, mid, high, cloudAt){
   const sMid  = mid>0.05  ? deck(mid)*Math.max(...MID_H.map(h=>pathLight(h,cloudAt))) : 0;
-  const sHigh = high>0.05 ? deck(high)*pathLight(HIGH_H,cloudAt)*0.9 : 0;
+  const sHigh = high>0.05 ? deck(high,true)*pathLight(HIGH_H,cloudAt)*0.9 : 0;
   return {s:Math.pow((1-(1-sMid)*(1-sHigh))*(1-0.85*low), PICKY), low, mid, high};
 }
 // The chance is computed at the forecast grid points themselves and then interpolated between them.
 // Interpolating the clouds first and scoring after made the map depend on the zoom: a coarse grid averages
 // overcast and clear patches into "partly cloudy", which scores higher than either. The light path toward
 // the sun always reads the far grid (≥1°), so it's the same at every zoom too.
+// Both models scored on their own clouds (never mixed), then averaged. get(layer) reads this point, cloudAt(layer, x) the path.
+function scoreBoth(get, cloudAt){
+  let s=0; const r={low:0, mid:0, high:0};
+  SUF.forEach(u=>{ s+=scoreFrom(get('low'+u), get('mid'+u), get('high'+u), (layer,x)=>cloudAt(layer+u,x)).s;
+    for(const l of LAYERS) r[l]+=get(l+u)/SUF.length; });
+  r.s=s/SUF.length; return r;
+}
 function scoreGrids(near, far, az){
   for(const g of [far, near]){
     g.s=new Float32Array(g.keys.length);
     g.keys.forEach((k,i)=>{ const [lat,lon]=k.split(',').map(Number), dLat=Math.cos(az*D2R)/111.32, dLon=Math.sin(az*D2R)/(111.32*Math.cos(lat*D2R));
-      g.s[i]=scoreFrom(g.low[i], g.mid[i], g.high[i], (layer,x)=>sampleGrid(far, layer, lat+x*dLat, lon+x*dLon)).s; });
+      g.s[i]=scoreBoth(l=>g[l][i], (layer,x)=>sampleGrid(far, layer, lat+x*dLat, lon+x*dLon)).s; });
   }
 }
 function redScore(lat, lon){
-  return {s:sampleAny('s',lat,lon), low:sampleAny('low',lat,lon), mid:sampleAny('mid',lat,lon), high:sampleAny('high',lat,lon)};
+  const avg = l => SUF.reduce((a,u)=>a+sampleAny(l+u,lat,lon),0)/SUF.length; // shown cloud cover: mean of the models
+  return {s:sampleAny('s',lat,lon), low:avg('low'), mid:avg('mid'), high:avg('high')};
 }
 
 /* ---------- point refinement: dense forecast along the chosen point's sunrise and sunset directions ----------
@@ -781,9 +798,9 @@ function scoreOf(f, day, mode){
   const ev=eventFor(f.p.lat,f.p.lng,day,mode); if(!ev) return null;
   const hF=ev.time.getTime()/3600000, v=(k,l)=>at(cache.get(k),l,hF), b=f.box, fx=f.fx, fy=f.fy;
   const bil=l=>(v(b[0],l)*(1-fx)+v(b[1],l)*fx)*(1-fy)+(v(b[2],l)*(1-fx)+v(b[3],l)*fx)*fy;
-  const line={}; for(const l of ['low','mid','high']) line[l]=f.lines[mode].map(k=>v(k,l));
+  const line={}; for(const l of LAYERS_ALL) line[l]=f.lines[mode].map(k=>v(k,l));
   const along=(arr,x)=>{ let k=0; while(k<LINE_X.length-2 && LINE_X[k+1]<x) k++; const t=Math.min(1,Math.max(0,(x-LINE_X[k])/(LINE_X[k+1]-LINE_X[k]))); return arr[k]+(arr[k+1]-arr[k])*t; };
-  const r=scoreFrom(bil('low'), bil('mid'), bil('high'), (layer,x)=>along(line[layer], x));
+  const r=scoreBoth(bil, (layer,x)=>along(line[layer], x));
   r.time=ev.time; f.memo.set(id,r); return r;
 }
 async function refinePoint(){
@@ -1348,7 +1365,7 @@ map.on('zoomstart', ()=>{ if(redOverlay) redOverlay.setOpacity(0.35); });
 const atParam=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number);
 const deepLink = atParam.length===2 && atParam.every(isFinite) && Math.abs(atParam[0])<=90 ? L.latLng(atParam[0], atParam[1]) : null;
 if(deepLink){ map.setView(deepLink, 11); history.replaceState(null,'',location.pathname); }
-idb.loadAll().then(es=>es.forEach(([k,v])=>cache.set(k,v))).finally(()=>load().then(()=>{
+idb.loadAll().then(es=>es.forEach(([k,v])=>{ if(v.low2) cache.set(k,v); })).finally(()=>load().then(()=>{
   if(deepLink){ selectPoint(deepLink); openPanel('point'); }
   if(state.favs.length) refreshFavs(); }));
 </script>
