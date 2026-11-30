@@ -555,10 +555,11 @@ function ramp(stops, v){
 /* ---------- cloud forecast (Open-Meteo) ---------- */
 // One request per grid point brings 5 days of hourly data, so switching day or sunset/sunrise costs nothing.
 // Open-Meteo counts every location as one call (free: 600/min, 5,000/hour, 10,000/day, per IP). To stay well inside:
-//  · forecasts are kept on the device (IndexedDB) for CACHE_TTL, so reopening the app costs nothing;
+//  · forecasts are kept on the device (IndexedDB) for CACHE_TTL, so reopening the app costs nothing; older ones,
+//    up to KEEP_TTL, are still shown at once on opening and refreshed quietly behind the map;
 //  · grid spacings are powers of two, so a coarse grid is a subset of a finer one and zooming reuses points;
 //  · every request goes through one paced queue that stays under our own per-minute/hour budget.
-const CACHE_TTL = 2*3600e3, BUDGET_MIN = 480, BUDGET_HOUR = 4500;
+const CACHE_TTL = 2*3600e3, KEEP_TTL = 12*3600e3, BUDGET_MIN = 480, BUDGET_HOUR = 4500;
 const cache = new Map(); // `${lat},${lon}` -> {t0, low[], mid[], high[], low2[], mid2[], high2[], at}
 // Two forecast models, scored separately and averaged. One model alone missed a red sunset across the whole
 // country (26.11.2026): the models disagree most about scattered low clouds over the sea, which decide whether
@@ -577,7 +578,7 @@ const idb = (()=>{ // tiny IndexedDB wrapper; silently does nothing where storag
   return {
     async loadAll(){ try{ const db=await open(); return await new Promise(res=>{ const out=[], tx=db.transaction('fc','readwrite');
       tx.objectStore('fc').openCursor().onsuccess=e=>{ const c=e.target.result; if(!c) return res(out);
-        if(Date.now()-c.value.at>CACHE_TTL) c.delete(); else out.push([c.key,c.value]); c.continue(); };
+        if(Date.now()-c.value.at>KEEP_TTL) c.delete(); else out.push([c.key,c.value]); c.continue(); };
       tx.onerror=()=>res(out); }); }catch(e){ return []; } },
     async put(entries){ try{ const db=await open(), st=db.transaction('fc','readwrite').objectStore('fc'); entries.forEach(([k,v])=>st.put(v,k)); }catch(e){} },
   };
@@ -622,8 +623,7 @@ async function runJob(job){
     const pts=job.pts.filter(p=>!fresh(p[2])); if(!pts.length) return;
     if(used(3600e3)+pts.length>BUDGET_HOUR) throw Object.assign(new Error('hour'),{rate:true,hour:true});
     if(used(60e3)+pts.length>BUDGET_MIN){              // wait for the oldest requests to leave the 1-minute window
-      finer('budget', true);
-      try{ await sleep(2000); } finally{ finer('budget', false); }
+      await sleep(2000);  // no indicator here: the map pill shows only while part of the screen has no data at all
       tries--; continue;
     }
     sent.push([Date.now(), pts.length]); store.set('sent', sent.filter(([t])=>Date.now()-t<3600e3));
@@ -670,16 +670,20 @@ async function load(){
   const corners=[[near[0],near[1]],[near[0],near[3]],[near[2],near[1]],[near[2],near[3]]], all=corners.concat(corners.map(([la,lo])=>offset(la,lo,ev.az,PATH_KM*0.85)), corners.map(([la,lo])=>offset(la,lo,ev.az+180,150)));
   const far=[clamp(Math.min(...all.map(p=>p[0]))), Math.min(...all.map(p=>p[1])), clamp(Math.max(...all.map(p=>p[0]))), Math.max(...all.map(p=>p[1]))];
   const N = lattice(near, stepFor(near, NEAR_MAX)), G = lattice(far, stepFor(far, FAR_MAX, Math.max(1, N.step)));
-  const need = g => g.keys.filter(k=>!fresh(k)).map(keyPt);
-  const show = (nearG, farG) => { scoreGrids(nearG, farG, ev.az); state.F={near:nearG, far:farG, az:ev.az, time:ev.time}; render(); updatePoint(); };
+  const need = g => g.keys.filter(k=>!fresh(k)).map(keyPt);   // not loaded, or older than CACHE_TTL
+  const missing = g => g.keys.filter(k=>!cache.has(k)).length; // nothing saved at all
+  const show = (nearG, farG) => { setStatus(''); /* a map is up: the top spinner goes, the pill tells the rest */ scoreGrids(nearG, farG, ev.az); state.F={near:nearG, far:farG, az:ev.az, time:ev.time}; render(); updatePoint(); };
   try{
-    if(need(G).length || need(N).length) setStatus('', true);
+    // Saved forecasts (even a few hours old) go on the map at once; fresh ones replace them quietly.
+    const quick = !missing(G);
+    if(quick) show(fill(N, hourF, fill(G, hourF)), G);
+    else setStatus('', true);
     await ensure(need(G), alive); if(!alive()) return;
     fill(G, hourF);
     // Stage 1: the finest grid whose missing points fit in what's left of this minute's budget, so a first map
     // arrives without waiting. Stage 2: the full-detail grid fills in behind it (it can take up to a minute).
     let base = G;
-    if(need(N).length){
+    if(missing(N)){   // part of the screen has no data yet: coarse first, then the pill while the detail fills in
       const room = Math.max(40, BUDGET_MIN - used(60e3));
       const st = NEST.find(x=>x>=N.step && lattice(near,x).keys.filter(k=>!fresh(k)).length<=room) || G.step;
       if(st>N.step && st<G.step){
@@ -692,6 +696,10 @@ async function load(){
       const tick=setInterval(()=>{ if(alive()) show(fill(N, hourF, base), G); }, 2500);
       try{ await ensure(need(N), alive); } finally{ clearInterval(tick); if(alive()) finer('load', false); }
       if(!alive()) return;
+    } else if(need(N).length){  // everything is on the map, just not up to date: refresh without the pill
+      if(!quick) show(fill(N, hourF, G), G);
+      setStatus('');
+      await ensure(need(N), alive); if(!alive()) return;
     }
     show(fill(N, hourF, G), G); setStatus('');
   }catch(err){
@@ -714,42 +722,49 @@ function sampleGrid(g, layer, lat, lon){
 const inGrid = (g, lat, lon) => lat>=g.lat0 && lon>=g.lon0 && lat<=g.lat0+(g.nLat-1)*g.step && lon<=g.lon0+(g.nLon-1)*g.step;
 const sample = (layer, lat, lon) => sampleGrid(state.F.near, layer, lat, lon);
 const sampleAny = (layer, lat, lon) => { const F=state.F; return sampleGrid(inGrid(F.near,lat,lon)?F.near:F.far, layer, lat, lon); };
-// Open-Meteo layers: low = 0–3 km, mid = 3–8 km, high = above 8 km.
-// Clouds that get painted: the mid layer (geometry checked at 3 and 5 km) and the high layer (at 8 km).
-// Sunlight reaching a cloud at height h (km) during the glow: the lighting ray leaves the cloud heading
-// down toward the sun, grazes the earth at distance δ·R and climbs again. We trace it and attenuate by the
-// clouds at the height the ray passes through. cloudAt(layer, x) gives cover x km from the point toward the sun.
-const MID_H = [3, 5], HIGH_H = 8, TOP_KM = 12;
+/* The chance of red clouds above a spot = (is there cloud to paint) × (does sunlight reach it in the glow)
+   × (can it be seen from the ground), computed for each forecast model and averaged (scoreBoth).
+   Open-Meteo layers are 0–3, 3–8 and 8+ km, but clouds don't fill a layer: they sit in a slab inside it. */
+const SLAB = {low:[0.5,2], mid:[3,6], high:[8,11]};   // km
+const OPAC = {low:0.95, mid:0.9, high:0.5};            // chance a cloud stops the light; cirrus is thin
+const RUN_KM = 40;     // a ray running sideways through a slab meets a new, independent cloud every ~40 km
+const HIGH_H = SLAB.high[0], RAY_STEP = 20, RAYS = 5;
+// Sunlight reaching the base of a cloud at height h (km) while the sun is δ below the horizon: the ray leaves the
+// cloud heading down toward the sun, passes its lowest point δ·R away and climbs again. Each slab it crosses stops
+// it with chance OPAC·cover, and every RUN_KM it runs inside a slab adds another such chance.
+// δ is stepped over the whole glow (sunset → the cloud's last light); the result is half the best moment, half the average.
 function pathLight(h, cloudAt){
-  const dmax=Math.sqrt(2*h/R_EFF), K=4; let best=0, sum=0;
-  for(let k=1;k<=K;k++){
-    const del=dmax*k/(K+1); let T=1;
-    for(let x=PATH_STEP; x<=PATH_KM; x+=PATH_STEP){
-      const z=h - x*del + x*x/(2*R_EFF);
-      if(z>TOP_KM) break; // ray is above all clouds
-      let c, w=1;
-      if(z<3) c=cloudAt('low',x);
-      else if(z<8){ c=cloudAt('mid',x); if(h<8 && z<h-0.5) w=0.35; } // same layer but below the lit cloud: partial
-      else { c=cloudAt('high',x)*0.6; if(z<h-0.5) w=0.35; }           // high clouds are thin
-      // scattered clouds leave gaps the light slips through: 30% cover blocks like ~16%, overcast still blocks fully
-      T*=Math.pow(1-0.92*Math.pow(c,1.5)*w, PATH_STEP/50);
-      if(T<0.01) break;
+  const dmax=Math.sqrt(2*h/R_EFF); let best=0, sum=0;
+  for(let k=1;k<=RAYS;k++){
+    const del=dmax*k/(RAYS+1), zAt=x=>h-x*del+x*x/(2*R_EFF), inside={}; let T=1;
+    for(let x=0; x<PATH_KM && T>0.005; x+=RAY_STEP){
+      const z0=zAt(x), z1=zAt(x+RAY_STEP), lo=Math.min(z0,z1), hi=Math.max(z0,z1);
+      if(lo>SLAB.high[1]) break;                          // above all clouds
+      for(const L in SLAB){
+        const [a,b]=SLAB[L], ov=Math.min(hi,b)-Math.max(lo,a);
+        if(ov<=0){ inside[L]=false; continue; }
+        const c=OPAC[L]*cloudAt(L, x+RAY_STEP/2);
+        if(!inside[L]) T*=1-c;                            // entering the slab
+        T*=Math.pow(1-c, ov/(hi-lo)*RAY_STEP/RUN_KM);     // running inside it
+        inside[L]=true;
+      }
     }
     best=Math.max(best,T); sum+=T;
   }
-  return 0.7*best+0.3*sum/K;
+  return 0.5*best+0.5*sum/RAYS;
 }
-// How well a cloud layer of cover c can light up: a few scattered clouds give little, a solid mid deck is thick and
-// lights up less. A full sheet of high cloud is thin cirrus and is often the best show of all, as long as the light
-// reaches it from under its far edge, which pathLight checks; so the high layer gets no overcast penalty.
-function deck(c, high){ if(c<=0.05) return 0; let v=Math.min(1,(c-0.05)/0.5); if(c>0.75 && !high) v*=1-(c-0.75)/0.25*0.55; return v; }
+// How much colour a layer of cover c can show: scattered patches little, broken 40–70% the most. A full mid deck
+// shows less (lit only at a grazing angle, no blue sky for contrast). A full high sheet is thin cirrus that glows
+// through, so it keeps full value (26.11.2026: a full cirrus sheet with a clear edge 450 km west lit the whole country).
+const canvas = (c, thin) => c<=0.1 ? 0 : c<0.4 ? (c-0.1)/0.3 : (c<=0.7||thin) ? 1 : 1-0.4*(c-0.7)/0.3;
 // Calibration: the raw score is raised to this power so that only clearly good setups get high numbers
-// (raw 0.5 → 35%, 0.7 → 59%, 0.9 → 85%). Before this the map showed half the country at "good" on an ordinary day.
+// (raw 0.5 → 35%, 0.7 → 59%, 0.9 → 85%).
 const PICKY = 1.5;
 function scoreFrom(low, mid, high, cloudAt){
-  const sMid  = mid>0.05  ? deck(mid)*Math.max(...MID_H.map(h=>pathLight(h,cloudAt))) : 0;
-  const sHigh = high>0.05 ? deck(high,true)*pathLight(HIGH_H,cloudAt)*0.9 : 0;
-  return {s:Math.pow((1-(1-sMid)*(1-sHigh))*(1-0.85*low), PICKY), low, mid, high};
+  const cm=canvas(mid), ch=canvas(high,true);
+  const sMid  = cm>0 ? cm*pathLight(SLAB.mid[0], cloudAt) : 0;
+  const sHigh = ch>0 ? ch*pathLight(SLAB.high[0], cloudAt)*(1-OPAC.mid*mid) : 0; // a mid deck below hides the high clouds
+  return {s:Math.pow((1-(1-sMid)*(1-sHigh))*(1-0.9*low), PICKY), low, mid, high};
 }
 // The chance is computed at the forecast grid points themselves and then interpolated between them.
 // Interpolating the clouds first and scoring after made the map depend on the zoom: a coarse grid averages
