@@ -71,7 +71,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tl.drag{cursor:grabbing}
 .track{display:flex;gap:8px;padding:0 16px;width:max-content}
 .day{display:flex;align-items:center;gap:4px;padding:5px;border-radius:18px;height:var(--tl-h);box-sizing:border-box}
-.day .dn{min-width:74px;text-align:center;font:500 16px/1.15 var(--f-display);padding:0 4px}
+.day .dn{min-width:46px;text-align:center;font:500 16px/1.15 var(--f-display);padding:0 1px}
 .day .dn small{display:block;font:400 13px/1.2 var(--f-body);color:var(--muted);margin-top:2px}
 .ev{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:66px;height:100%;border-radius:14px;color:var(--muted);transition:background .15s,color .15s}
 .ev svg{width:30px;height:30px}
@@ -387,7 +387,7 @@ function buildTimeline(){
   const tr=$('track'); tr.innerHTML='';
   for(let i=0;i<DAYS;i++){
     const d=new Date(); d.setDate(d.getDate()+i);
-    const name = i===0?'היום':i===1?'מחר':d.toLocaleDateString('he-IL',{weekday:'long'});
+    const name = i===0?'היום':i===1?'מחר':d.toLocaleDateString('he-IL',{weekday:'long'}).replace(/^יום /,'');
     const day=document.createElement('div'); day.className='day glass';
     day.innerHTML=`<button class="ev" data-day="${i}" data-mode="sunrise" aria-label="זריחה, ${name}">${sunIcon(true)}<span class="t"></span></button>
       <div class="dn">${name}<small>${d.getDate()}.${d.getMonth()+1}</small></div>
