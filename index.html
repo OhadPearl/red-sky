@@ -442,7 +442,7 @@ out vec4 fragColor;
 uniform sampler2D u_cloudA, u_cloudB, u_windA, u_windB;
 uniform highp sampler2DArray u_score;
 uniform float u_f, u_stepSec, u_opac, u_showNight, u_layerH, u_sunColour, u_ownSlab, u_events, u_tRel, u_onlyRed, u_cloudFade, u_edge;
-uniform vec4 u_frame;   // the open part of the screen in device pixels: left, bottom, right, top
+uniform vec4 u_frame;   // the screen in device pixels: left, bottom, right, top
 uniform vec3 u_channel;
 ${SUN_GLSL}
 const float R_EFF = 6371.0*1.15;
@@ -502,9 +502,9 @@ void main(){
       float half_ = 0.5*min(u_frame.z - u_frame.x, u_frame.w - u_frame.y);
       float dRect = min(min(f.x - u_frame.x, u_frame.z - f.x), min(f.y - u_frame.y, u_frame.w - f.y))/half_;   // 0 at the edge, 1 mid-screen
       float dRound = 1.0 - length(f - 0.5*(u_frame.xy + u_frame.zw))/half_;                                    // the same, measured as a circle
-      float d = mix(dRound, dRect, smoothstep(0.35, 1.0, u_edge));   // the window opens as a circle and turns into the screen's frame
-      float th = mix(1.25, 0.4, u_edge);                         // where the window ends: past the middle at first, near the edges at the end
-      aR *= 1.0 - smoothstep(th - 0.35, th, d);
+      float d = mix(dRound, dRect, smoothstep(0.8, 1.0, u_edge));    // a circle almost all the way; the screen's frame only at the end
+      float th = mix(1.6, 0.5, u_edge);                          // where the window ends: nothing cleared at first, near the edges at the end
+      aR *= 1.0 - smoothstep(th - 0.6, th, d);                   // a wide, soft edge
     }
   }
   if(a < 0.004 && aR < 0.004) discard;
@@ -553,11 +553,10 @@ const GLOW_KM = 7;
 // clouds fade out between these zooms (the colours stay): up close they would hide the ground
 // from about the zoom where mountain shadows appear, sunset colours clear from the middle of the screen outward (see CLOUD_FRAG)
 const EDGE_GLOW = z => Math.max(0, Math.min(1, (z - 7.3)/(10 - 7.3)));   // window opens at zoom 7.3, frame only from 10
-// the part of the screen not covered by the time bar, in device pixels from the bottom left (as gl_FragCoord)
+// the whole screen, in device pixels from the bottom left (as gl_FragCoord): the window is centred on it
 function screenFrame(gl){
-  const vp = gl.getParameter(gl.VIEWPORT), r = devicePixelRatio || 1, bar = document.querySelector('.bottom');
-  const bottom = bar ? Math.max(0, (innerHeight - bar.getBoundingClientRect().top)*r) : 0;
-  return [vp[0], vp[1] + bottom, vp[0] + vp[2], vp[1] + vp[3]];
+  const vp = gl.getParameter(gl.VIEWPORT);
+  return [vp[0], vp[1], vp[0] + vp[2], vp[1] + vp[3]];
 }
 const CLOUD_FADE = z => { const t = Math.max(0, Math.min(1, (z - 6.9)/(9.5 - 6.9))); return 1 - t*t*(3 - 2*t); };      // between the medium and high clouds the glow lights up
 
@@ -1378,7 +1377,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v33';
+const APP_VERSION = 'redsky-v34';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
