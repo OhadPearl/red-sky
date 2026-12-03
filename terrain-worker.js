@@ -2,7 +2,8 @@
    (Terrarium encoding, 512 px WebP, https://mapterhorn.com/attribution).
 
    Messages in:
-     {id, type: 'shade', z, x, y, dec, sunLon}     -> {id, png: ArrayBuffer}   256 px shadow image for tile z/x/y
+     {id, type: 'hzdem', z, x, y}                  -> elevation around tile z/x/y for its horizon map (GPU)
+     {id, type: 'view', lat, lon}                  -> the point's field of view (nested grids)
      {id, type: 'horizon', lat, lon, azs}          -> {id, h0, hor: [deg...], at: [[m, m]...]}  horizon elevation in
                                                       each azimuth, and the distance and height of the ground that sets it
    dec (rad) and sunLon (deg) place the sun; the worker works out its altitude and direction at every pixel. */
@@ -66,70 +67,23 @@ function sunHere(lat, lon, dec, sunLon){
 const refraction = a => { a = Math.max(a, -1); return 1.02/Math.tan((a + 10.3/(a + 5.11))*D2R)/60; };
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t); };
 
-/* ---------- shadow tile ---------- */
-const OUT = 256, STEP = SIZE/OUT;
-async function shade(z, x, y, dec, sunLon){
-  const out = new OffscreenCanvas(OUT, OUT), g = out.getContext('2d'), img = g.createImageData(OUT, OUT), px = img.data;
-  const zd = Math.min(z, DEM_MAX), k = 2**(z - zd);                 // past the data's zoom: use the parent tile
+/* ---------- horizon map of a tile (for shadows at any time, drawn on the GPU) ----------
+   For each of 256x256 pixels: how high the terrain rises above it, as an angle, in 16 directions (every 22.5°,
+   clockwise from north). It doesn't depend on the time, so it is worked out once per tile; the map then compares
+   the sun with it every frame. Packed as a 512x512 RGBA image: quadrant k (left-right, top-bottom) holds directions
+   4k..4k+3 in R, G, B, A. Encoding: byte = (angle + 5°)·5, i.e. 0.2° steps from -5° to +46°. */
+// It is worked out on the GPU (HZ_GEN_FS in index.html); the worker only gathers the elevation it needs:
+// the 3x3 tiles around it at full detail and 3x3 tiles 8x coarser for distant mountains, plus where the tile sits.
+async function horizonDem(z, x, y){
+  const zd = Math.min(z, DEM_MAX), k = 2**(z - zd);
   const xd = Math.floor(x/k), yd = Math.floor(y/k);
-  // quick exit: the sun is well down over the whole tile (the night layer takes over)
-  const corners = [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]].map(([a, b]) => {
-    const lat = mercLat((y + b)*SIZE, z), lon = (x + a)/2**z*360 - 180; return sunHere(lat, lon, dec, sunLon).alt; });
-  if(Math.max(...corners) < -2.5){ g.putImageData(img, 0, 0); return (await out.convertToBlob({type: 'image/png'})).arrayBuffer(); }
-  const zf = Math.max(0, zd - 3), kf = 2**(zd - zf);                // far field: 8x coarser, 8x the reach
-  const xf = Math.floor(xd/kf), yf = Math.floor(yd/kf);
+  const zf = Math.max(0, zd - 3), kf = 2**(zd - zf), xf = Math.floor(xd/kf), yf = Math.floor(yd/kf);
   const [N, F] = await Promise.all([mosaic(zd, xd, yd), mosaic(zf, xf, yf)]);
-  const hmax = Math.max(N.max, F.max);
-  // position of this tile's pixel (0..SIZE) inside the near mosaic, and of the near mosaic inside the far one
-  const sub = SIZE/k, ox = SIZE + (x - xd*k)*sub, oy = SIZE + (y - yd*k)*sub;
-  const fox = (xd - 1)*SIZE/kf - (xf - 1)*SIZE, foy = (yd - 1)*SIZE/kf - (yf - 1)*SIZE;
-  const latC = mercLat((yd + 0.5)*SIZE, zd);
-  const mpp = 2*Math.PI*R*Math.cos(latC*D2R)/(SIZE*2**zd);            // metres per near pixel
-  const hN = (cx, cy) => N.m[(cy|0)*N.W + (cx|0)];
-  const hF = (cx, cy) => { const fx = fox + cx/kf, fy = foy + cy/kf;
-    if(fx < 0 || fy < 0 || fx >= F.W || fy >= F.W) return null; return F.m[(fy|0)*F.W + (fx|0)]; };
-  let sun;
-  for(let oyi = 0; oyi < OUT; oyi++){
-    for(let oxi = 0; oxi < OUT; oxi++){
-      const cx = ox + (oxi + 0.5)*STEP/k, cy = oy + (oyi + 0.5)*STEP/k;
-      if((oxi & 7) === 0){                                            // the sun, every 8 px
-        const lat = mercLat((y*OUT + oyi + 0.5)*SIZE/OUT, z), lon = (x + (oxi + 0.5)/OUT)/2**z*360 - 180;
-        sun = sunHere(lat, lon, dec, sunLon);
-      }
-      const alt = sun.alt;
-      if(alt < -2.5) continue;
-      const h0 = hN(cx, cy);
-      if(h0 < -1e3) continue;
-      // slope facing away from the sun
-      const d = Math.max(1, 1/k);
-      const gx = (hN(cx + d, cy) - hN(cx - d, cy))/(2*d*mpp), gy = (hN(cx, cy - d) - hN(cx, cy + d))/(2*d*mpp);
-      const ca = Math.cos(alt*D2R), sa = Math.sin(alt*D2R);
-      const facing = (-gx*sun.e*ca - gy*sun.n*ca + sa)/Math.hypot(gx, gy, 1);
-      // march toward the sun and keep the highest angle the terrain rises above this pixel
-      const tanTop = Math.tan((alt + SUN_R)*D2R);
-      let best = -1e9, dist = 1.2, full = false;
-      const sx = sun.e, sy = -sun.n;                                  // pixel y grows to the south
-      while(true){
-        const qx = cx + sx*dist, qy = cy + sy*dist;
-        let h;
-        if(qx >= 1 && qy >= 1 && qx < N.W - 1 && qy < N.W - 1) h = hN(qx, qy);
-        else { h = hF(qx, qy); if(h == null) break; }
-        const m = dist*mpp, a = (h - h0)/m - m/(2*R_EFF);
-        if(a > best){ best = a; if(best > tanTop){ full = true; break; } }
-        if((hmax - h0)/m - m/(2*R_EFF) < best || (hmax - h0)/m - m/(2*R_EFF) < Math.tan((alt - SUN_R)*D2R)) break;
-        dist += Math.max(1, dist*0.035);
-      }
-      // share of the sun's disk above the terrain
-      const lit = full ? 0 : smooth(-SUN_R, SUN_R, alt - Math.atan(best)/D2R);
-      const shadow = 1 - lit*smooth(-0.03, 0.06, facing);
-      // fade out as the sun goes down: past sunset the night layer does the darkening
-      const a = shadow*0.62*(1 - smooth(0.8, 2.5, -alt));
-      const i = 4*(oyi*OUT + oxi);
-      px[i] = 14; px[i+1] = 18; px[i+2] = 40; px[i+3] = Math.round(255*Math.max(0, Math.min(1, a)));
-    }
-  }
-  g.putImageData(img, 0, 0);
-  return (await out.convertToBlob({type: 'image/png'})).arrayBuffer();
+  const sub = SIZE/k;
+  return {N: N.m, F: F.m, W: N.W, k, kf, hmax: Math.max(N.max, F.max),
+    ox: SIZE + (x - xd*k)*sub, oy: SIZE + (y - yd*k)*sub,
+    fox: (xd - 1)*SIZE/kf - (xf - 1)*SIZE, foy: (yd - 1)*SIZE/kf - (yf - 1)*SIZE,
+    mpp: 2*Math.PI*R*Math.cos(mercLat((yd + 0.5)*SIZE, zd)*D2R)/(SIZE*2**zd), reff: R_EFF};
 }
 
 /* ---------- horizon around a point ---------- */
@@ -171,43 +125,75 @@ async function preload(lat, lon, reach, z){
   // Mercator y is close to linear over this small area: a quadratic around the point is exact to well under a pixel
   const Yc = mercY(lat), e = 1e-3, d1 = (mercY(lat + e) - mercY(lat - e))/(2*e), d2 = (mercY(lat + e) - 2*Yc + mercY(lat - e))/(e*e);
   const xs = n/360*SIZE;
-  return (la, lo) => {
+  const sample = (la, lo) => {
     const dl = la - lat, Y = (Yc + d1*dl + 0.5*d2*dl*dl)*SIZE, X = (lo + 180)*xs;
     const gx = Math.floor(X), gy = Math.floor(Y), tx = (gx >> 9) - x0, ty = (gy >> 9) - y0;    // SIZE = 512 = 2^9
     if(tx < 0 || ty < 0 || tx >= nx || ty > y1 - y0) return null;
     const h = tiles[ty*nx + tx];
     return h ? h[(gy & 511)*SIZE + (gx & 511)] : null;
   };
+  sample.max = () => { let m = -1e4; for(const h of tiles) if(h) for(let i = 0; i < h.length; i++) if(h[i] > m) m = h[i]; return m; };
+  return sample;
 }
-async function viewshed(lat, lon, range){
-  const NG = 2048, cell = 2*range/NG, NEAR = 10e3;
-  const [sN, sF] = await Promise.all([preload(lat, lon, NEAR, DEM_MAX), preload(lat, lon, range, 10)]);
+// Field of view. Output: nested grids around the point, each 2048x2048 and 4x the size of the one inside it
+// (10, 39, 156 and 625 m cells out to 10, 40, 160 and 640 km), so the detail matches the elevation data at each
+// distance. Elevation: 16-30 m out to 10 km, ~65 m to 40 km, ~130 m to 100 km, ~260 m to 200 km, ~520 m beyond.
+// How far: no fixed limit. Each ray stops only when nothing further away could still be seen: when even the
+// highest ground in the region would sit below the line of sight, given the curve of the Earth (that also bounds
+// the whole search, at sqrt(2·R·h_eye) + sqrt(2·R·h_peak)).
+const VIEW_LEVELS = [10e3, 40e3, 160e3, 640e3], VIEW_NG = 2048;
+const DEM_TIERS = [[10e3, DEM_MAX], [40e3, 11], [100e3, 10], [200e3, 9], [Infinity, 8]];
+async function viewshed(lat, lon){
+  const sN = await preload(lat, lon, 10e3, DEM_MAX);
   const h0 = (sN(lat, lon) ?? 0) + 1.7;
-  const vis = new Uint8Array(NG*NG), kLat = 1/R/D2R, kLon = 1/(R*Math.cos(lat*D2R))/D2R;
-  const rays = Math.ceil(2*Math.PI*range/cell*1.3), step = cell*0.7;
-  for(let r = 0; r < rays; r++){
-    const az = r/rays*2*Math.PI, ce = Math.sin(az), cn = Math.cos(az);
-    let best = -1e9;
-    for(let d = 30; d < range; d += d < NEAR ? Math.min(step, Math.max(15, d*0.02)) : step){
-      const h = d < NEAR ? sN(lat + cn*d*kLat, lon + ce*d*kLon) : sF(lat + cn*d*kLat, lon + ce*d*kLon);
-      if(h == null) continue;
-      const a = (h - h0)/d - d/(2*R_EFF);
-      if(a >= best){
-        best = a;
-        const ix = Math.floor((ce*d + range)/cell), iy = Math.floor((cn*d + range)/cell);
-        if(ix >= 0 && iy >= 0 && ix < NG && iy < NG) vis[iy*NG + ix] = 255;
+  // the highest ground that could matter: look over the widest area once, coarsely
+  const coarse = await preload(lat, lon, 640e3, 5), hPeak = Math.max(0, coarse.max());
+  const reach = Math.min(VIEW_LEVELS[VIEW_LEVELS.length - 1], Math.sqrt(2*R_EFF*Math.max(2, h0)) + Math.sqrt(2*R_EFF*(hPeak*1.2 + 150)) + 5e3);
+  // elevation tiles for every distance band the search can reach
+  const tiers = [];
+  let inner = 0;
+  for(const [outer, z] of DEM_TIERS){
+    if(inner >= reach) break;
+    tiers.push({outer: Math.min(outer, reach), s: z === DEM_MAX ? sN : await preload(lat, lon, Math.min(outer, reach), z)});
+    inner = outer;
+  }
+  const kLat = 1/R/D2R, kLon = 1/(R*Math.cos(lat*D2R))/D2R;
+  const levels = VIEW_LEVELS.map(half => ({half, cell: 2*half/VIEW_NG, vis: new Uint8Array(VIEW_NG*VIEW_NG)}));
+  // The finest grid whose square holds this spot, by the same rule the map uses to read them (a hair inside the
+  // square's edge). Choosing by distance instead left the corners of each square, past the circle, empty.
+  const mark = (e, n) => {
+    for(const L of levels){ const lim = L.half*0.998; if(Math.abs(e) >= lim || Math.abs(n) >= lim) continue;
+      L.vis[Math.floor((n + L.half)/L.cell)*VIEW_NG + Math.floor((e + L.half)/L.cell)] = 255; return; }
+  };
+  const RAYS = 11600, hTop = hPeak*1.2 + 150;                   // ~1 cell apart even at a square's corners                    // coarse tiles smooth peaks down: allow for it
+  let far = 0;
+  for(let r = 0; r < RAYS; r++){
+    const az = r/RAYS*2*Math.PI, ce = Math.sin(az), cn = Math.cos(az);
+    const reachOut = 1/Math.max(Math.abs(ce), Math.abs(cn));       // along this ray a square of half-size h ends at h·reachOut
+    let best = -1e9, t = 0;
+    for(let d = 20; d < reach; ){
+      while(d > tiers[t].outer) t++;
+      const h = tiers[t].s(lat + cn*d*kLat, lon + ce*d*kLon);
+      const curve = d/(2*R_EFF);
+      if(h != null){
+        const a = (h - h0)/d - curve;
+        if(a >= best){ best = a; mark(ce*d, cn*d); if(d > far) far = d; }
       }
+      if((hTop - h0)/d - curve < best) break;                    // nothing further can rise into view
+      const L = levels.find(L => d < L.half*reachOut*0.998) || levels[levels.length - 1];   // step by the grid being filled
+      d += Math.max(8, L.cell*0.7);
     }
   }
-  // the spot itself
-  const c = NG >> 1; for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++) vis[(c + dy)*NG + c + dx] = 255;
-  return {vis, NG, h0, box: [lon - range*kLon, lat - range*kLat, lon + range*kLon, lat + range*kLat]};
+  const L0 = levels[0], c = VIEW_NG >> 1;                        // the spot itself
+  for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++) L0.vis[(c + dy)*VIEW_NG + c + dx] = 255;
+  return {h0, reach, far, NG: VIEW_NG,
+    levels: levels.map(L => ({vis: L.vis, box: [lon - L.half*kLon, lat - L.half*kLat, lon + L.half*kLon, lat + L.half*kLat]}))};
 }
 
 onmessage = async ({data: m}) => {
   try{
-    if(m.type === 'shade'){ const png = await shade(m.z, m.x, m.y, m.dec, m.sunLon); postMessage({id: m.id, png}, [png]); }
-    else if(m.type === 'view'){ const v = await viewshed(m.lat, m.lon, m.range); postMessage({id: m.id, ...v}, [v.vis.buffer]); }
+    if(m.type === 'view'){ const v = await viewshed(m.lat, m.lon); postMessage({id: m.id, ...v}, v.levels.map(L => L.vis.buffer)); }
+    else if(m.type === 'hzdem'){ const d = await horizonDem(m.z, m.x, m.y); postMessage({id: m.id, ...d}, [d.N.buffer, d.F.buffer]); }
     else if(m.type === 'horizon') postMessage({id: m.id, ...(await horizon(m.lat, m.lon, m.azs))});
   }catch(e){ postMessage({id: m.id, error: String(e)}); }
 };

@@ -35,6 +35,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .search input::placeholder{color:var(--muted);font-weight:400}
 .search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .search .clr{width:36px;height:36px;border-radius:50%;color:var(--muted);font-size:23px;line-height:1;flex:none}
+.search .loc{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--fg);background:rgba(255,255,255,.08)}
+.search .loc svg{width:21px;height:21px}
+.search .loc.on{color:#4c9bff}
 .results{pointer-events:auto;width:100%;max-width:420px;margin-top:6px;border-radius:16px;overflow:hidden;box-sizing:border-box}
 .results button{display:block;width:100%;text-align:right;padding:10px 16px;border-top:1px solid var(--line);font-size:16px}
 .results button:first-child{border-top:0}
@@ -138,7 +141,13 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 .days{position:relative;height:16px;margin-top:3px;font-size:12px;color:var(--muted)}
 .days span{position:absolute;transform:translateX(50%);white-space:nowrap}
 .pin{width:26px;height:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);box-sizing:border-box}
+.me{position:relative;width:26px;height:26px}
+.me .dotc{position:absolute;inset:4px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);box-sizing:border-box;z-index:2}
+.me .cone{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+  background:conic-gradient(from -32deg, rgba(26,115,232,0), rgba(26,115,232,.8) 32deg, rgba(26,115,232,0) 64deg, transparent 0);
+  -webkit-mask:radial-gradient(circle, #000 0, #000 25%, transparent 70%);mask:radial-gradient(circle, #000 0, #000 25%, transparent 70%);transition:transform .2s linear}
+.me .cone[hidden]{display:none}
+.place{flex:1;min-width:0;font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px)}
 .loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none;z-index:5}
 .maplibregl-ctrl-attrib{font-size:10px}
@@ -153,6 +162,9 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
     <input id="searchIn" type="search" enterkeyhint="search" placeholder="חיפוש מקום" aria-label="חיפוש מקום">
     <button type="button" class="clr" id="searchClr" aria-label="ניקוי" hidden>×</button>
+    <button type="button" class="loc" id="locate" title="המיקום שלי" aria-label="המיקום שלי">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    </button>
   </form>
   <div class="results glass" id="results" hidden></div>
 </div>
@@ -169,9 +181,6 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
   <button class="glass" id="favBtn" aria-expanded="false" aria-controls="favPanel" title="המקומות שלי" aria-label="המקומות שלי">
     <span class="dot" id="favDot" hidden></span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
-  </button>
-  <button class="glass" id="locate" title="המיקום שלי" aria-label="המיקום שלי">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
   </button>
 </div>
 
@@ -192,7 +201,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
       <li>גררו את הסרגל למטה כדי לנוע בזמן, או לחצו "הפעלה" כדי לראות את הימים הבאים חולפים. הסרגל מתקדם מימין לשמאל.</li>
       <li>בחרו נקודה: הקישו על הגלובוס, חפשו מקום למעלה או לחצו על כפתור המיקום. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
       <li>הכוכב בנתוני הנקודה שומר אותה ברשימת המקומות שלכם.</li>
-      <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, לרגע שעל הסרגל. כשבוחרים נקודה, השטח שלא רואים ממנה (עד 80 ק״מ) מוחשך, ומה שרואים נשאר מואר. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
+      <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, והוא זז יחד עם הסרגל. כשמדליקים את "שדה הראייה מהנקודה" בשכבות, המפה מתמקדת בכל השטח שרואים מהנקודה (עד כמה שאפשר לראות ממנה, בלי גבול מרחק קבוע), וכל מה שלא רואים ממנה מוחשך מאוד. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
       <li>הזוהר הירוק סביב הקטבים הוא אורות הצפון (והדרום). הוא מצויר בגובה האמיתי שלו, מעל העננים, ומופיע רק בחושך. בנתוני הנקודה מופיע הסיכוי לזוהר ואם העננים שם מסתירים אותו.</li>
     </ol>
     <h2 class="sub">איך קוראים את הצבעים</h2>
@@ -233,6 +242,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 <div class="bottom glass" id="bar">
   <div class="row">
     <div class="clock" id="clock">--:--<small id="clockSub"></small></div>
+    <div class="place" id="barPlace"></div>
     <div class="ctrls">
       <button class="chip" id="play" aria-pressed="false">▶ הפעלה</button>
     </div>
@@ -252,7 +262,8 @@ const $ = id => document.getElementById(id);
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
 const store = { get(k,d){ try{ const v=localStorage.getItem('redsky.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
                 set(k,v){ try{ localStorage.setItem('redsky.'+k, JSON.stringify(v)); }catch(e){} } };
-const show = Object.assign({red: true, night: true, clouds: true, aurora: true, terrain: true, view: true, vp: true}, store.get('globeShow', {}));
+const show = Object.assign({red: true, night: true, clouds: true, aurora: true, terrain: true, view: false, vp: true}, store.get('globeShow', {}));
+if(!store.get('viewOffOnce', false)){ show.view = false; store.set('viewOffOnce', true); store.set('globeShow', show); }   // was on by default before
 const RED = [[0,[255,175,90,0]],[0.15,[255,180,95,0]],[0.3,[255,165,80,90]],[0.5,[255,125,55,160]],[0.7,[236,60,50,205]],[0.88,[190,25,75,225]],[1,[140,20,95,235]]];
 const ramp = v => { for(let i=1;i<RED.length;i++) if(v<=RED[i][0]){ const [p0,c0]=RED[i-1],[p1,c1]=RED[i],f=(v-p0)/(p1-p0); return c0.map((x,j)=>x+(c1[j]-x)*f); } return RED[RED.length-1][1]; };
 const LUT = Array.from({length:101}, (_,i)=>ramp(i/100));
@@ -561,25 +572,65 @@ function screenFrame(gl){
 const CLOUD_FADE = z => { const t = Math.max(0, Math.min(1, (z - 6.9)/(9.5 - 6.9))); return 1 - t*t*(3 - 2*t); };      // between the medium and high clouds the glow lights up
 
 const UNIFORMS = ['u_projection_fallback_matrix','u_projection_matrix','u_projection_clipping_plane','u_projection_transition','u_projection_tile_mercator_coords',
-  'u_tile','u_score','u_aurora','u_auroraShift','u_auroraRot','u_cloudA','u_cloudB','u_windA','u_windB','u_events','u_tRel','u_sunDec','u_sunLon','u_f','u_stepSec','u_showNight','u_opac','u_channel','u_layerH','u_sunColour','u_ownSlab','u_onlyRed','u_cloudFade','u_edge','u_frame','u_view','u_viewBox','u_viewAmt'];
+  'u_tile','u_score','u_aurora','u_auroraShift','u_auroraRot','u_cloudA','u_cloudB','u_windA','u_windB','u_events','u_tRel','u_sunDec','u_sunLon','u_f','u_stepSec','u_showNight','u_opac','u_channel','u_layerH','u_sunColour','u_ownSlab','u_onlyRed','u_cloudFade','u_edge','u_frame','u_view0','u_view1','u_view2','u_view3','u_box0','u_box1','u_box2','u_box3','u_viewAmt','u_hz','u_hzT'];
 // field of view from the chosen point: ground the point cannot see is darkened (like a torch on the visible part)
 const VIEW_FRAG = `#version 300 es
 precision highp float;
 in vec2 v_merc;
 out vec4 fragColor;
-uniform sampler2D u_view;
-uniform vec4 u_viewBox;
+uniform sampler2D u_view0, u_view1, u_view2, u_view3;   // nested grids, finest first (10, 39, 156, 625 m cells)
+uniform vec4 u_box0, u_box1, u_box2, u_box3;
 uniform float u_viewAmt;
 ${SUN_GLSL}
+bool inBox(vec2 uv){ return uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0; }
 void main(){
   vec2 ll = lonLat(v_merc);
-  vec2 uv = (ll - u_viewBox.xy)/(u_viewBox.zw - u_viewBox.xy);
-  float v = (uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) ? texture(u_view, uv).r : 0.0;
-  float a = 0.38*(1.0 - v)*u_viewAmt;                         // hidden ground: 38% darker, colours kept
+  vec2 u0 = (ll - u_box0.xy)/(u_box0.zw - u_box0.xy), u1 = (ll - u_box1.xy)/(u_box1.zw - u_box1.xy);
+  vec2 u2 = (ll - u_box2.xy)/(u_box2.zw - u_box2.xy), u3 = (ll - u_box3.xy)/(u_box3.zw - u_box3.xy);
+  // the finest grid that covers this spot (a hair inside its edge, where the next one takes over)
+  float v = all(lessThan(abs(u0 - 0.5), vec2(0.499))) ? texture(u_view0, u0).r
+          : all(lessThan(abs(u1 - 0.5), vec2(0.499))) ? texture(u_view1, u1).r
+          : all(lessThan(abs(u2 - 0.5), vec2(0.499))) ? texture(u_view2, u2).r
+          : inBox(u3) ? texture(u_view3, u3).r : 0.0;
+  float a = 0.78*(1.0 - v)*u_viewAmt;                         // hidden ground: very dark, so what the point sees stands out
   if(a < 0.004) discard;
   fragColor = vec4(0.0, 0.0, 0.0, a);                           // premultiplied black
 }`;
-const FRAGS = () => ({surface: FRAG, cloud: CLOUD_FRAG, glow: GLOW_FRAG, aurora: AUR_FRAG, view: VIEW_FRAG});
+// mountain shadows: the sun against the tile's horizon map (16 directions, see terrain-worker.js horizonTile)
+const HZ_FRAG = `#version 300 es
+precision highp float;
+in vec2 v_merc;
+out vec4 fragColor;
+uniform sampler2D u_hz;
+uniform vec3 u_tile, u_hzT;          // u_hzT: scale and offset when a parent tile's map stands in
+uniform float u_opac;
+${SUN_GLSL}
+float hzAt(vec2 uv, int i){
+  int q = i/4, c = i - q*4;
+  vec2 p = vec2(float(q - (q/2)*2), float(q/2))*0.5 + clamp(uv, vec2(0.5/256.0), vec2(1.0 - 0.5/256.0))*0.5;
+  vec4 t = texture(u_hz, p);
+  float v = c == 0 ? t.r : c == 1 ? t.g : c == 2 ? t.b : t.a;
+  return v*51.0 - 5.0;                                              // byte/5 - 5 degrees
+}
+void main(){
+  vec2 ll = lonLat(v_merc);
+  float lat = ll.y, lon = ll.x;
+  float geo = sunAlt(lat, lon);
+  if(geo < -2.5) discard;
+  float b = max(geo, -1.0), alt = geo + 1.02/tan((b + 10.3/(b + 5.11))*D2R)/60.0;   // with refraction
+  // the sun's direction, clockwise from north
+  float la = lat*D2R, H = hourAngle(lon)*D2R;
+  float se = -cos(u_sunDec)*sin(H), sn = cos(la)*sin(u_sunDec) - sin(la)*cos(u_sunDec)*cos(H);
+  float az = mod(atan(se, sn)/D2R + 360.0, 360.0);
+  vec2 uv = (v_merc*u_tile.z - u_tile.xy)*u_hzT.x + u_hzT.yz;
+  float f = az/22.5; int i0 = int(floor(f)) - (int(floor(f))/16)*16; int i1 = i0 + 1 - ((i0 + 1)/16)*16;
+  float hz = mix(hzAt(uv, i0), hzAt(uv, i1), fract(f));
+  float lit = smoothstep(-0.267, 0.267, alt - hz);                    // share of the sun's disk above the terrain
+  float a = (1.0 - lit)*0.62*(1.0 - smoothstep(0.8, 2.5, -geo))*u_opac;   // past sunset the night layer takes over
+  if(a < 0.004) discard;
+  fragColor = vec4(vec3(14.0, 18.0, 40.0)/255.0*a, a);
+}`;
+const FRAGS = () => ({surface: FRAG, cloud: CLOUD_FRAG, glow: GLOW_FRAG, aurora: AUR_FRAG, view: VIEW_FRAG, hz: HZ_FRAG});
 const EXTENT = 8192, TILE_Z = 3;
 // aurora shells: height (km), brightness, colour. Purple fringe at the bottom, green 100–150 km, red above 200 km.
 // Many close shells so the glow reads as one volume rather than separate stripes.
@@ -668,7 +719,7 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
     const elev = km => km*1000, relax = km => km/6371 + 0.002;
 
     // 0. field of view of the chosen point: grey out the ground it cannot see
-    if(show.view && viewshed && map.getZoom() > 6.5) this.drawView(gl, use('view'));
+    if(show.view && viewshed && map.getZoom() > 5.5) this.drawView(gl, use('view'));
     // 1. the ground: night
     this.drawTiles(gl, use('surface'));
     // 2. clouds, low to high, each at its own (exaggerated) height
@@ -700,16 +751,19 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
     }
   },
   drawView(gl, sh){
-    if(!this.tex.view){ const t = this.tex.view = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    if(!this.tex.views){ this.tex.views = [0, 1, 2, 3].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
-    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, this.tex.view);
-    if(this.viewUploaded !== viewshed){ gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, viewshed.NG, viewshed.NG, 0, gl.RED, gl.UNSIGNED_BYTE, viewshed.vis); this.viewUploaded = viewshed; }
-    gl.uniform1i(sh.loc.u_view, 7);
-    gl.uniform4f(sh.loc.u_viewBox, ...viewshed.box);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }); }
+    const up = this.viewUploaded !== viewshed;
+    viewshed.levels.forEach((L, i) => {
+      gl.activeTexture(gl.TEXTURE7 + i); gl.bindTexture(gl.TEXTURE_2D, this.tex.views[i]);
+      if(up){ gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, viewshed.NG, viewshed.NG, 0, gl.RED, gl.UNSIGNED_BYTE, L.vis); }
+      gl.uniform1i(sh.loc['u_view' + i], 7 + i); gl.uniform4f(sh.loc['u_box' + i], ...L.box);
+    });
+    this.viewUploaded = viewshed;
     // only when zoomed in near the point: from afar the whole globe would go dark
-    const z = map.getZoom(); gl.uniform1f(sh.loc.u_viewAmt, Math.max(0, Math.min(1, (z - 6.5)/1.5)));
+    const z = map.getZoom(); gl.uniform1f(sh.loc.u_viewAmt, Math.max(0, Math.min(1, (z - 5.5)/1.5)));
     this.drawTiles(gl, sh);
   },
   // relax: how far behind the globe's horizon plane geometry may still be drawn (globe radius = 1). The aurora sits
@@ -764,40 +818,156 @@ function setBasemap(k){
 }
 
 /* ---------- terrain: mountain shadows and the local horizon ----------
-   terrain-worker.js reads Mapterhorn elevation tiles and, for the moment on the bar, works out which ground the
-   sun cannot reach (cast shadows and slopes facing away). The map shows them from zoom 8 as a raster layer under
-   the clouds. The same worker finds the horizon around the chosen point, for the real time the sun disappears. */
-const SHADE_MIN_Z = 8, SHADE_QUANT = 300;                       // shadows are redrawn every 5 minutes of bar time
-const tWorkers = Array.from({length: Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1))}, () => new Worker('terrain-worker.js?v=6'));
+   terrain-worker.js reads Mapterhorn elevation tiles. For mountain shadows it works out, once per map tile, how
+   high the terrain rises around every pixel in 16 directions (a "horizon map"); the GPU then compares the sun with
+   it every frame, so shadows follow the bar while it is dragged. The same worker finds the horizon around the
+   chosen point (the real time the sun disappears) and the point's field of view. */
+const SHADE_MIN_Z = 8, SHADE_MAX_Z = 13;
+const tWorkers = Array.from({length: Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1))}, () => new Worker('terrain-worker.js?v=12'));
 const tPending = new Map(); let tSeq = 0;
 tWorkers.forEach(w => w.onmessage = ({data}) => { const p = tPending.get(data.id); if(!p) return; tPending.delete(data.id);
   data.error ? p.reject(new Error(data.error)) : p.resolve(data); });
 const tAsk = (msg, w) => new Promise((resolve, reject) => { const id = ++tSeq; tPending.set(id, {resolve, reject});
   (w || tWorkers[id % tWorkers.length]).postMessage({...msg, id}); });
-// neighbouring tiles go to the same worker, so its elevation cache serves them
-maplibregl.addProtocol('shade', async params => {
-  const m = params.url.match(/^shade:\/\/(\d+)\/(\d+)\/(\d+)\?t=(\d+)/), [z, x, y, t] = m.slice(1).map(Number);
-  const s = sunAt(t), w = tWorkers[((x >> 3) + (y >> 3)*7) % tWorkers.length];
-  const r = await tAsk({type: 'shade', z, x, y, dec: s.dec, sunLon: s.lon}, w);
-  return {data: r.png};
-});
-let shadeT = null, shadeTimer = null;
-const shadeTiles = t => [`shade://{z}/{x}/{y}?t=${t}`];
+// horizon-map tiles: requested for the tiles in view, kept on the GPU (oldest dropped past HZ_KEEP)
+const HZ_KEEP = 48, hzTiles = new Map();                         // "z/x/y" -> {tex} or {loading}
+function hzTile(gl, z, x, y){
+  const key = `${z}/${x}/${y}`; let t = hzTiles.get(key);
+  if(t){ hzTiles.delete(key); hzTiles.set(key, t); return t.tex ? t : null; }
+  t = {loading: true}; hzTiles.set(key, t);
+  const w = tWorkers[((x >> 3) + (y >> 3)*7) % tWorkers.length];   // neighbours share a worker and its elevation cache
+  tAsk({type: 'hzdem', z, x, y}, w).then(d => { t.dem = d; hzQueue.push(t); map.triggerRepaint(); }).catch(() => hzTiles.delete(key));
+  return null;
+}
+const hzQueue = [];
+// Horizon map on the GPU: for every output pixel, march across the elevation in its 4 directions (one quadrant per
+// 4 directions) and keep the highest angle, with the Earth's curve. Same rules as horizonTile in terrain-worker.js.
+const HZ_GEN_VS = `#version 300 es
+void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p*2.0 - 1.0, 0.0, 1.0); }`;
+const HZ_GEN_FS = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+uniform sampler2D u_N, u_F;
+uniform float u_W, u_k, u_kf, u_hmax, u_mpp, u_reff;
+uniform vec2 u_o, u_fo;
+out vec4 o;
+void main(){
+  ivec2 p = ivec2(gl_FragCoord.xy);                              // row 0 = the tile's top, as the map reads it
+  int qx = p.x/256, qy = p.y/256, q = qy*2 + qx;
+  vec2 c = u_o + (vec2(p - ivec2(qx, qy)*256) + 0.5)*2.0/u_k;
+  float h0 = texelFetch(u_N, ivec2(c), 0).r;
+  vec4 res = vec4(0.0);
+  for(int j = 0; j < 4; j++){
+    float az = float(q*4 + j)/16.0*6.2831853;
+    vec2 sd = vec2(sin(az), -cos(az));
+    float best = -0.0875;
+    if(h0 > -1000.0){
+      float dist = 1.2;
+      for(int s = 0; s < 400; s++){
+        float m = dist*u_mpp, curve = m/(2.0*u_reff);
+        if((u_hmax - h0)/m - curve < best) break;                  // nothing further can rise above this
+        vec2 qq = c + sd*dist; float h;
+        if(qq.x >= 1.0 && qq.y >= 1.0 && qq.x < u_W - 1.0 && qq.y < u_W - 1.0) h = texelFetch(u_N, ivec2(qq), 0).r;
+        else { vec2 f = u_fo + qq/u_kf; if(f.x < 0.0 || f.y < 0.0 || f.x >= u_W || f.y >= u_W) break; h = texelFetch(u_F, ivec2(f), 0).r; }
+        best = max(best, (h - h0)/m - curve);
+        dist += max(1.0, dist*0.03);
+      }
+    }
+    res[j] = clamp((degrees(atan(best)) + 5.0)*5.0, 0.0, 255.0)/255.0;
+  }
+  o = res;
+}`;
+function hzBuild(gl, t){
+  const L = shadeLayer;
+  if(!L.gen){
+    const mk = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh)); return sh; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, HZ_GEN_VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, HZ_GEN_FS)); gl.linkProgram(p);
+    if(!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
+    const loc = {}; for(const u of ['u_N', 'u_F', 'u_W', 'u_k', 'u_kf', 'u_hmax', 'u_mpp', 'u_reff', 'u_o', 'u_fo']) loc[u] = gl.getUniformLocation(p, u);
+    L.gen = {p, loc, vao: gl.createVertexArray(), fb: gl.createFramebuffer(), demN: gl.createTexture(), demF: gl.createTexture()};
+    for(const tx of [L.gen.demN, L.gen.demF]){ gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+  }
+  const G = L.gen, d = t.dem;
+  // keep MapLibre's state as it was
+  const prev = {fb: gl.getParameter(gl.FRAMEBUFFER_BINDING), vp: gl.getParameter(gl.VIEWPORT), vao: gl.getParameter(gl.VERTEX_ARRAY_BINDING),
+    prog: gl.getParameter(gl.CURRENT_PROGRAM), unit: gl.getParameter(gl.ACTIVE_TEXTURE), blend: gl.isEnabled(gl.BLEND)};
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.activeTexture(gl.TEXTURE13); gl.bindTexture(gl.TEXTURE_2D, G.demN); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, d.W, d.W, 0, gl.RED, gl.FLOAT, d.N);
+  gl.activeTexture(gl.TEXTURE14); gl.bindTexture(gl.TEXTURE_2D, G.demF); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, d.W, d.W, 0, gl.RED, gl.FLOAT, d.F);
+  const tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 512, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.viewport(0, 0, 512, 512); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.SCISSOR_TEST);
+  gl.useProgram(G.p); gl.bindVertexArray(G.vao);
+  const U = G.loc; gl.uniform1i(U.u_N, 13); gl.uniform1i(U.u_F, 14);
+  gl.uniform1f(U.u_W, d.W); gl.uniform1f(U.u_k, d.k); gl.uniform1f(U.u_kf, d.kf); gl.uniform1f(U.u_hmax, d.hmax);
+  gl.uniform1f(U.u_mpp, d.mpp); gl.uniform1f(U.u_reff, d.reff); gl.uniform2f(U.u_o, d.ox, d.oy); gl.uniform2f(U.u_fo, d.fox, d.foy);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
+  gl.bindVertexArray(prev.vao); gl.bindFramebuffer(gl.FRAMEBUFFER, prev.fb); gl.viewport(prev.vp[0], prev.vp[1], prev.vp[2], prev.vp[3]);
+  gl.useProgram(prev.prog); gl.activeTexture(prev.unit); if(prev.blend) gl.enable(gl.BLEND);
+  t.tex = tex; t.loading = false; t.dem = null;
+  while(hzTiles.size > HZ_KEEP){ const [k, old] = hzTiles.entries().next().value; if(old.tex) gl.deleteTexture(old.tex); hzTiles.delete(k); }
+}
+const shadeLayer = {
+  id: 'shade', type: 'custom', renderingMode: '2d',
+  onAdd(m, gl){ this.gl = gl; },
+  // build waiting horizon maps before the frame is drawn (two per frame, so dragging the map stays smooth)
+  prerender(gl){
+    for(let i = 0; i < 2 && hzQueue.length; i++){ const t = hzQueue.shift(); if(hzTiles.get(t.key) === t || [...hzTiles.values()].includes(t)) hzBuild(gl, t); }
+    if(hzQueue.length) map.triggerRepaint();
+  },
+  render(gl, args){
+    if(!show.terrain || !meta) return;
+    const zoom = map.getZoom(); if(zoom < SHADE_MIN_Z - 0.5) return;
+    const z = Math.max(SHADE_MIN_Z, Math.min(SHADE_MAX_Z, Math.round(zoom))), n = 1 << z;
+    const b = map.getBounds(), tx = lon => Math.floor((lon + 180)/360*n);
+    const ty = lat => Math.floor((1 - Math.log(Math.tan(Math.PI/4 + Math.max(-85, Math.min(85, lat))*D2R/2))/Math.PI)/2*n);
+    const x0 = tx(b.getWest()), x1 = tx(b.getEast()), y0 = Math.max(0, ty(b.getNorth())), y1 = Math.min(n - 1, ty(b.getSouth()));
+    if((x1 - x0 + 1)*(y1 - y0 + 1) > 40) return;               // far too many tiles: only happens mid-zoom
+    const s = sunAt(+slider.value), sh = overlay.shader(gl, args.shaderData, 'hz'), L = sh.loc;
+    gl.useProgram(sh.p); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1f(L.u_sunDec, s.dec); gl.uniform1f(L.u_sunLon, s.lon); gl.uniform1f(L.u_elev, 0);
+    gl.uniform1f(L.u_opac, Math.max(0, Math.min(1, (zoom - SHADE_MIN_Z + 0.5)/0.5)));
+    gl.activeTexture(gl.TEXTURE12); gl.uniform1i(L.u_hz, 12);
+    for(let x = x0; x <= x1; x++) for(let y = y0; y <= y1; y++){
+      const xw = ((x % n) + n) % n;
+      // this tile's horizon map, or a parent's while it is being worked out
+      let t = hzTile(gl, z, xw, y), sc = 1, ox = 0, oy = 0;
+      for(let up = 1; !t && up <= 3 && z - up >= SHADE_MIN_Z - 1; up++){
+        const k = 1 << up, pt = hzTiles.get(`${z - up}/${xw >> up}/${y >> up}`);
+        if(pt && pt.tex){ t = pt; sc = 1/k; ox = (xw % k)/k; oy = (y % k)/k; }
+      }
+      if(!t) continue;
+      gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform3f(L.u_hzT, sc, ox, oy);
+      const mesh = overlay.mesh(gl, z, false, false);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+      gl.enableVertexAttribArray(sh.aPos); gl.vertexAttribPointer(sh.aPos, 2, gl.SHORT, false, 0, 0);
+      const pd = map.transform.getProjectionData({overscaledTileID: {wrap: Math.floor(x/n), canonical: {x: xw, y, z}}, applyGlobeMatrix: true});
+      const cp = pd.clippingPlane; gl.uniform4f(L.u_projection_clipping_plane, cp[0], cp[1], cp[2], cp[3]);
+      gl.uniform1f(L.u_projection_transition, pd.projectionTransition);
+      gl.uniform4f(L.u_projection_tile_mercator_coords, ...pd.tileMercatorCoords);
+      gl.uniformMatrix4fv(L.u_projection_matrix, false, pd.mainMatrix);
+      gl.uniformMatrix4fv(L.u_projection_fallback_matrix, false, pd.fallbackMatrix);
+      gl.uniform3f(L.u_tile, xw, y, n);
+      gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_SHORT, 0);
+    }
+  }
+};
 function addShade(){
-  shadeT = Math.round(+slider.value/SHADE_QUANT)*SHADE_QUANT;
-  map.addSource('shade', {type: 'raster', tiles: shadeTiles(shadeT), tileSize: 512, minzoom: SHADE_MIN_Z, maxzoom: 15,
+  map.addLayer(shadeLayer, 'overlay');
+  // credit for the elevation data (the shadows are a custom layer, which carries no attribution of its own)
+  map.addSource('elev-credit', {type: 'geojson', data: {type: 'FeatureCollection', features: []},
     attribution: "<a href='https://mapterhorn.com/attribution' target='_blank'>Elevation © Mapterhorn</a>"});
-  map.addLayer({id: 'shade', type: 'raster', source: 'shade', minzoom: SHADE_MIN_Z,
-    layout: {visibility: show.terrain ? 'visible' : 'none'}, paint: {'raster-fade-duration': 0}}, 'overlay');
+  map.addLayer({id: 'elev-credit', type: 'circle', source: 'elev-credit', paint: {'circle-opacity': 0}});
 }
-function updateShade(){
-  if(!map.getLayer('shade')) return;
-  map.setLayoutProperty('shade', 'visibility', show.terrain ? 'visible' : 'none');
-  const t = Math.round(+slider.value/SHADE_QUANT)*SHADE_QUANT;
-  if(t === shadeT) return;
-  clearTimeout(shadeTimer);                                       // wait until the bar rests before redrawing
-  shadeTimer = setTimeout(() => { shadeT = t; map.getSource('shade').setTiles(shadeTiles(t)); }, playing ? 0 : 250);
-}
+function updateShade(){}                                        // shadows follow the bar every frame by themselves
 // the sun's direction (degrees clockwise from north) and its apparent altitude, upper limb, at a place and time
 function sunAzAt(lat, lon, t){
   const s = sunAt(t), D = Math.PI/180, la = lat*D, H = (lon - s.lon)*D;
@@ -827,13 +997,27 @@ function localHorizon(p, e){
   }).catch(() => Object.assign(job, {done: true, failed: true}));
   return job;
 }
-// field of view of the chosen point (80 km around it), worked out once per point
-const VIEW_RANGE = 80e3;
+// field of view of the chosen point, out to as far as anything can be seen from it, worked out once per point
 let viewshed = null, viewFor = null;
 function requestView(p){
   const key = `${p.lat},${p.lon}`; if(viewFor === key) return; viewFor = key; viewshed = null; map.triggerRepaint();
   if(!show.view) { viewFor = null; return; }
-  tAsk({type: 'view', lat: p.lat, lon: p.lon, range: VIEW_RANGE}).then(v => { if(viewFor === key){ viewshed = v; map.triggerRepaint(); } }).catch(() => {});
+  tAsk({type: 'view', lat: p.lat, lon: p.lon}).then(v => { if(viewFor === key){ viewshed = v; map.triggerRepaint(); fitView(); } }).catch(() => {});
+}
+// frame the map on everything the point can see (the visible cells' bounding box)
+function fitView(){
+  if(!viewshed || !show.view) return;
+  const NG = viewshed.NG; let W = Infinity, S = Infinity, E = -Infinity, N = -Infinity;
+  for(const {vis, box} of viewshed.levels){                      // union of what each grid marks as visible
+    let r0 = NG, r1 = -1, c0 = NG, c1 = -1;
+    for(let r = 0; r < NG; r += 2){ const row = r*NG; for(let c = 0; c < NG; c += 2) if(vis[row + c]){ if(r < r0) r0 = r; if(r > r1) r1 = r; if(c < c0) c0 = c; if(c > c1) c1 = c; } }
+    if(r1 < 0) continue;
+    const lat = r => box[1] + (r + 0.5)/NG*(box[3] - box[1]), lon = c => box[0] + (c + 0.5)/NG*(box[2] - box[0]);
+    W = Math.min(W, lon(c0)); E = Math.max(E, lon(c1)); S = Math.min(S, lat(r0)); N = Math.max(N, lat(r1));
+  }
+  if(!isFinite(W)) return;
+  const bar = document.querySelector('.bottom'), barH = bar ? innerHeight - bar.getBoundingClientRect().top : 0;
+  map.fitBounds([[W, S], [E, N]], {padding: {top: 80, bottom: barH + 20, left: 30, right: 70}, maxZoom: 13, duration: 900});
 }
 function horizonBlock(e){
   if(!e) return '';
@@ -926,8 +1110,10 @@ function setPoint(lat, lon, name){
   layoutEvents();
   const bb = best(list); $('badge').hidden = !bb || bb.v < 30; if(bb) $('badge').textContent = bb.v + '%';
   markSelected();
-  if(!point.name) nameOf(lat, lon).then(n => { if(point && point.lat === lat && point.lon === lon){ point.name = n; if(!$('pointPanel').hidden) renderPoint(); } }).catch(()=>{});
+  showPlace();
+  if(!point.name) nameOf(lat, lon).then(n => { if(point && point.lat === lat && point.lon === lon){ point.name = n; store.set('globePoint', {lat, lon, name: n}); showPlace(); if(!$('pointPanel').hidden) renderPoint(); } }).catch(()=>{});
   requestView(point);
+  drawSunLine();
   if(!$('pointPanel').hidden) renderPoint();
 }
 // Events sit at their time on the bar, but never closer than MIN_GAP px (short winter days at high latitudes)
@@ -958,11 +1144,20 @@ function markSelected(){
   if(b) b.el.classList.add('sel');
   return b;
 }
+// a name for a chosen spot: the place itself if it has one, else the nearest neighbourhood, village or town
 async function nameOf(lat, lon){
-  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=he&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`);
+  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=he&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`);
   if(!r.ok) throw new Error(r.status);
-  const a = (await r.json()).address || {};
-  return [a.village||a.town||a.city||a.hamlet||a.suburb||a.county||a.state, a.country].filter(Boolean).join(', ') || null;
+  const j = await r.json(), a = j.address || {};
+  const own = j.name && !/^\d/.test(j.name) && (a.tourism || a.natural || a.leisure || a.historic || a.amenity || a.building) ? j.name : '';
+  const area = a.neighbourhood || a.suburb || a.village || a.town || a.city || a.hamlet || a.municipality || a.county || a.state || '';
+  return [own || area, own ? area : a.country].filter(Boolean).join(', ') || null;
+}
+// show the chosen spot's name in the search bar (unless someone is typing there) and next to the time
+function showPlace(){
+  const n = point && point.name ? point.name : '', short = n.split(',')[0].trim();
+  if(document.activeElement !== $('searchIn')){ $('searchIn').value = short; $('searchClr').hidden = !short; }
+  $('barPlace').textContent = short;
 }
 map.on('click', e => {
   if(!meta) return;
@@ -1105,18 +1300,51 @@ async function suggest(q, all){
 $('searchIn').addEventListener('input', e => { const q = e.target.value.trim(); $('searchClr').hidden = !q;
   clearTimeout(sugT); if(q.length < 2){ $('results').hidden = true; return; } sugT = setTimeout(() => suggest(q, false), 250); });
 $('searchForm').addEventListener('submit', e => { e.preventDefault(); const q = $('searchIn').value.trim(); if(q) suggest(q, true); });
+$('searchIn').addEventListener('focus', e => e.target.select());   // the chosen spot's name is there: one tap to replace it
 $('searchClr').onclick = () => { $('searchIn').value = ''; $('searchClr').hidden = true; $('results').hidden = true; $('searchIn').focus(); };
 
-let meMarker = null;
+/* my location: a blue dot, and a cone toward where the phone is pointing */
+const me = {ll: null, heading: null, marker: null, watch: null, orient: false};
+function drawMe(){
+  if(!me.ll) return;
+  if(!me.marker){
+    const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<div class="cone" hidden></div><div class="dotc"></div>';
+    me.marker = new maplibregl.Marker({element: el, rotationAlignment: 'map', pitchAlignment: 'map'}).setLngLat([me.ll[1], me.ll[0]]).addTo(map);
+  } else me.marker.setLngLat([me.ll[1], me.ll[0]]);
+  const cone = me.marker.getElement().querySelector('.cone');
+  cone.hidden = me.heading == null; if(me.heading != null) cone.style.transform = `rotate(${me.heading}deg)`;
+}
+function onOrient(e){
+  let h = e.webkitCompassHeading != null ? e.webkitCompassHeading                                        // iOS: degrees from north
+        : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null;  // Android
+  if(h == null) return;
+  h = (h + ((screen.orientation && screen.orientation.angle) || 0) + 360) % 360;
+  if(me.heading == null || Math.abs(((h - me.heading + 540) % 360) - 180) > 2){ me.heading = h; drawMe(); }
+}
+function startOrientation(){                                   // iOS asks permission, and only from a tap
+  if(me.orient) return;
+  const go = () => { me.orient = true; addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient, true); };
+  if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')
+    DeviceOrientationEvent.requestPermission().then(r => { if(r === 'granted') go(); }).catch(() => {});
+  else if(window.DeviceOrientationEvent) go();
+}
+function watchMe(onFirst){
+  if(me.watch != null){ if(onFirst && me.ll) onFirst(me.ll); return; }
+  let first = onFirst;
+  me.watch = navigator.geolocation.watchPosition(p => {
+    me.ll = [p.coords.latitude, p.coords.longitude]; $('locate').classList.add('on');
+    if(!me.orient && p.coords.heading != null && !isNaN(p.coords.heading) && p.coords.speed > 1) me.heading = p.coords.heading;
+    drawMe(); if(first){ first(me.ll); first = null; }
+  }, () => { if(first) toast('לא הצלחנו לאתר את המיקום'); navigator.geolocation.clearWatch(me.watch); me.watch = null; first = null; },
+  {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000});
+}
 $('locate').onclick = () => {
   if(!navigator.geolocation) return toast('הדפדפן לא מאפשר איתור מיקום');
-  navigator.geolocation.getCurrentPosition(p => {
-    const {latitude: lat, longitude: lon} = p.coords;
-    const el = document.createElement('div'); el.className = 'me';
-    if(meMarker) meMarker.remove(); meMarker = new maplibregl.Marker({element: el}).setLngLat([lon, lat]).addTo(map);
-    setPoint(lat, lon); map.flyTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 4), duration: 1200});
-  }, () => toast('לא הצלחנו לאתר את המיקום'), {enableHighAccuracy: false, timeout: 10000});
+  startOrientation();
+  watchMe(([lat, lon]) => { setPoint(lat, lon); map.flyTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 11), duration: 1200}); });
 };
+// if location was already allowed, show the blue dot right away (no prompt)
+try{ navigator.permissions && navigator.permissions.query({name: 'geolocation'}).then(r => { if(r.state === 'granted') watchMe(); }).catch(() => {}); }catch(e){}
 
 /* ---------- chances: fine region (0.1°) where there is one, else the world grid (0.25°) ---------- */
 function scoreAt(lat, lon, k){
@@ -1218,17 +1446,14 @@ function addPointLayers(){
     'circle-stroke-width': ['case', on, 2, 0.6], 'circle-radius': ['case', on, 7, ['+', 2.2, ['*', 0.8, ['get', 'big']]]]};
   map.addLayer({id: 'vp-named', type: 'circle', source: 'vp', minzoom: VP_ZOOM, filter: ['==', ['get', 'named'], 1], paint, layout: {visibility: show.vp ? 'visible' : 'none'}});
   map.addLayer({id: 'vp-rest', type: 'circle', source: 'vp', minzoom: VP_ALL, filter: ['==', ['get', 'named'], 0], paint, layout: {visibility: show.vp ? 'visible' : 'none'}});
-  const pop = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10});
   const hover = id => { if(vpHover != null) map.setFeatureState({source: 'vp', id: vpHover}, {hover: false}); vpHover = id;
     if(id != null) map.setFeatureState({source: 'vp', id}, {hover: true}); };
   for(const id of ['vp-named', 'vp-rest']){
     map.on('click', id, e => { const f = e.features[0], [lo, la] = f.geometry.coordinates; e.preventDefault();
       setPoint(la, lo, f.properties.name || null); markVP(f.id); });
     map.on('mousemove', id, e => { map.getCanvas().style.cursor = 'pointer'; const f = e.features[0];
-      if(f.id === vpHover) return; hover(f.id);
-      const txt = [f.properties.name, f.properties.note].filter(Boolean).join(' · ');
-      if(txt) pop.setLngLat(f.geometry.coordinates).setText(txt).addTo(map); else pop.remove(); });
-    map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; pop.remove(); hover(null); });
+      if(f.id !== vpHover) hover(f.id); });
+    map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; hover(null); });
   }
   map.on('moveend', () => { viewpointsDirty = true; colorVPSoon(); });
   drawSunLine(); colorVP();
@@ -1377,7 +1602,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v34';
+const APP_VERSION = 'redsky-v39';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
