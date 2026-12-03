@@ -192,13 +192,13 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
       <li>גררו את הסרגל למטה כדי לנוע בזמן, או לחצו "הפעלה" כדי לראות את הימים הבאים חולפים. הסרגל מתקדם מימין לשמאל.</li>
       <li>בחרו נקודה: הקישו על הגלובוס, חפשו מקום למעלה או לחצו על כפתור המיקום. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע הזה.</li>
       <li>הכוכב בנתוני הנקודה שומר אותה ברשימת המקומות שלכם.</li>
-      <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, לרגע שעל הסרגל. כשבוחרים נקודה, המפה נשארת צבעונית רק במה שרואים ממנה (עד 80 ק״מ), וכל השאר כמעט אפור. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
+      <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, לרגע שעל הסרגל. כשבוחרים נקודה, השטח שלא רואים ממנה (עד 80 ק״מ) מוחשך, ומה שרואים נשאר מואר. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
       <li>הזוהר הירוק סביב הקטבים הוא אורות הצפון (והדרום). הוא מצויר בגובה האמיתי שלו, מעל העננים, ומופיע רק בחושך. בנתוני הנקודה מופיע הסיכוי לזוהר ואם העננים שם מסתירים אותו.</li>
     </ol>
     <h2 class="sub">איך קוראים את הצבעים</h2>
     <div class="legend">
       <div>העננים מצוירים בשלוש שכבות: נמוכים עד 2 ק״מ, בינוניים בגובה 2–3 ק״מ, וגבוהים מעל 3 ק״מ (מוצגים בגובה 4 ק״מ).</div>
-      <div style="margin-top:8px">עוצמת הצבע על העננים היא הסיכוי לשמיים אדומים שמחושב לאותו מקום, אותו מספר שמופיע בסמלים ובנתוני הנקודה. הגוון לפי מיקום השמש: צהוב כ-20 דקות לפני השקיעה, כתום בשקיעה, אדום מעט אחריה, ומג'נטה בקצה. עננים גבוהים נשארים צבועים זמן רב יותר מעננים נמוכים, כי אור השמש ממשיך להגיע אליהם מעבר לקו השקיעה.</div>
+      <div style="margin-top:8px">שקיפות הצבע על העננים היא הסיכוי לשמיים אדומים שמחושב לאותו מקום, אותו מספר שמופיע בסמלים ובנתוני הנקודה: בסיכוי של 36% הצבע אטום ב-36%. העננים עצמם הולכים ונעלמים כשמתקרבים במפה, כדי שלא יסתירו את הקרקע, והצבעים נשארים. הגוון לפי מיקום השמש: צהוב כ-20 דקות לפני השקיעה, כתום בשקיעה, אדום מעט אחריה, ומג'נטה בקצה. עננים גבוהים נשארים צבועים זמן רב יותר מעננים נמוכים, כי אור השמש ממשיך להגיע אליהם מעבר לקו השקיעה.</div>
       <div class="bar" style="background:linear-gradient(to left,#fff0d2,#ff9e4d 30%,#ff5c2e 55%,#e02942 78%,#80196a)"></div>
       <div style="margin-top:8px">אורות הצפון: ירוק ואדום גבוה מעל העננים, רק בחושך. בשעה הקרובה לפי מפת NOAA, ובהמשך הערכה לפי תחזית עוצמת הסערה (Kp) ל-3 ימים. בנתוני הנקודה רואים גם אם עננים מסתירים אותו.</div>
     </div>
@@ -207,7 +207,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <h2 class="sub">איך מזהים שמיים אדומים</h2>
     <p>עננים נצבעים באדום אחרי השקיעה (או לפני הזריחה), כשהשמש כבר מתחת לאופק אבל הקרניים שלה עדיין מגיעות אל העננים מלמטה.</p>
     <p>לכל נקודה נבדקים שני דברים: האם יש מעליה עננים שיכולים להיצבע (נמוכים מגובה 1 ק״מ, בינוניים, וגבוהים כמו ענני נוצה בגובה 8 ק״מ), והאם הדרך של קרני השמש אליהם, לאורך מאות קילומטרים לכיוון השמש, פנויה מעננים שיחסמו את האור. עננים נמוכים מסתירים את השמיים שמעליהם רק כשהם כמעט סוגרים אותם, מ-90% כיסוי ומעלה.</p>
-    <p>הנקודות הירוקות (מזום קרוב) הן נקודות תצפית מוכרות. כתומה או אדומה: אפשר לראות ממנה שמיים אדומים, מעליה או במרחק לכיוון השמש. סגולה: היא צופה אל עננים אדומים בצד שמול השמש, שמוארים מלפנים. הקו המקווקו מהנקודה שבחרתם מראה את כיוון השמש בזריחה או בשקיעה.</p>
+    <p>הנקודות הירוקות (מזום קרוב) הן נקודות תצפית מוכרות. כתומה או אדומה: אפשר לראות ממנה שמיים אדומים, מעליה או במרחק לכיוון השמש. סגולה: היא צופה אל עננים אדומים בצד שמול השמש, שמוארים מלפנים. בזום קרוב, הקו המקווקו מהנקודה שבחרתם מראה את כיוון השמש בזריחה או בשקיעה.</p>
     <p>מקומות ששומרים בכוכב נבדקים בכל פתיחה, וכשיש סיכוי טוב באחד מהם מופיעה הודעה. כפתור השיתוף בנתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p>
     <p><button class="help" id="installBtn">התקנה בטלפון</button> · <a class="help" href="flat.html">המפה השטוחה הקודמת</a></p>
     <button class="ok" id="sheetOk">הבנתי</button>
@@ -441,7 +441,7 @@ in vec2 v_merc;
 out vec4 fragColor;
 uniform sampler2D u_cloudA, u_cloudB, u_windA, u_windB;
 uniform highp sampler2DArray u_score;
-uniform float u_f, u_stepSec, u_opac, u_showNight, u_layerH, u_sunColour, u_ownSlab, u_events, u_tRel;
+uniform float u_f, u_stepSec, u_opac, u_showNight, u_layerH, u_sunColour, u_ownSlab, u_events, u_tRel, u_onlyRed, u_cloudFade;
 uniform vec3 u_channel;
 ${SUN_GLSL}
 const float R_EFF = 6371.0*1.15;
@@ -464,39 +464,39 @@ void main(){
   vec2 uv = vec2((lon + 180.0)/360.0, (90.0 - lat)/180.0);
   vec2 w = (mix(texture(u_windA, uv).rg, texture(u_windB, uv).rg, u_f)*255.0 - 128.0)*2.0;       // m/s east, north
   vec2 d = vec2(w.x/(111320.0*max(cos(lat*D2R), 0.1))/360.0, -w.y/111320.0/180.0)*u_stepSec;   // one step's drift in uv
-  float a = dot(coverAt(uv, d), u_channel)*u_opac;
-  if(a < 0.004) discard;
+  vec3 cov = coverAt(uv, d);
+  // the cloud itself: fades out as you zoom in (u_cloudFade), so it doesn't hide the ground up close
+  float a = u_onlyRed > 0.5 ? 0.0 : dot(cov, u_channel)*u_opac*u_cloudFade;
   float alt = sunAlt(lat, lon);
-  vec3 c;
-  if(u_showNight < 0.5){ c = vec3(0.94, 0.95, 0.97); }
-  else {
-    // the Earth's shadow on this layer: how low the last sunlight skims the air on its way to a cloud at u_layerH
-    // (h − δ²R/2). Direct light fades from 1.5 km down to 6 km "below the ground": refraction, the sun's disk and
-    // scattered light keep the edge soft and push it further than the bare geometry.
-    // The bare edge is where δ = sqrt(2h/R): ~1° for low clouds, ~1.3° for medium and ~3° for high ones (10 km),
-    // i.e. a high cloud stays lit ~300 km past the line where the sun sets on the ground. The fade runs from 0.3°
-    // before that edge to 1.2° after it.
-    float del = max(-alt, 0.0);
-    float edge = sqrt(2.0*u_layerH/R_EFF)/D2R;
-    float lit = smoothstep(edge + 1.2, edge - 0.3, del);
-    // without direct sun the cloud is lit by the sky: daylight grey; a pinkish grey in early twilight that turns
-    // blue-grey and fades into the night as the sun sinks to 12° below
-    float tw = clamp((alt + 12.0)/12.0, 0.0, 1.0);
-    vec3 dusk = mix(vec3(0.22, 0.24, 0.36), mix(vec3(0.4, 0.37, 0.48), vec3(0.46, 0.47, 0.53), smoothstep(-1.5, 0.0, alt)), smoothstep(-6.0, 0.0, alt));
-    vec3 shade = alt > 0.0 ? mix(vec3(0.46, 0.47, 0.53), vec3(0.7, 0.72, 0.78), smoothstep(0.0, 6.0, alt)) : mix(NIGHT, dusk, pow(tw, 1.6));
-    // the chance of the sunrise or sunset happening here (same lookup as the timeline)
+  if(u_showNight < 0.5){ if(a < 0.004) discard; fragColor = vec4(vec3(0.94, 0.95, 0.97)*a, a); return; }
+  // the Earth's shadow on this layer. The bare edge is where δ = sqrt(2h/R): ~1° for low clouds, ~1.3° for medium
+  // and ~3° for high ones (10 km), i.e. a high cloud stays lit ~300 km past the line where the sun sets on the
+  // ground. Refraction, the sun's disk and scattered light soften it: the fade runs from 0.3° before to 1.2° after.
+  float del = max(-alt, 0.0);
+  float edge = sqrt(2.0*u_layerH/R_EFF)/D2R;
+  float lit = smoothstep(edge + 1.2, edge - 0.3, del);
+  // without direct sun the cloud is lit by the sky: daylight grey; a pinkish grey in early twilight that turns
+  // blue-grey and fades into the night as the sun sinks to 12° below
+  float tw = clamp((alt + 12.0)/12.0, 0.0, 1.0);
+  vec3 dusk = mix(vec3(0.22, 0.24, 0.36), mix(vec3(0.4, 0.37, 0.48), vec3(0.46, 0.47, 0.53), smoothstep(-1.5, 0.0, alt)), smoothstep(-6.0, 0.0, alt));
+  vec3 shade = alt > 0.0 ? mix(vec3(0.46, 0.47, 0.53), vec3(0.7, 0.72, 0.78), smoothstep(0.0, 6.0, alt)) : mix(NIGHT, dusk, pow(tw, 1.6));
+  vec3 plain = mix(vec3(0.95, 0.96, 0.98), vec3(0.72, 0.73, 0.78), smoothstep(4.0, -1.0, alt));
+  float bright = mix(0.72, 1.0, smoothstep(-3.5, 1.0, alt));  // the reddest light is also the dimmest
+  vec3 cloud = mix(shade, plain*bright, lit);
+  // The sunset colour: as opaque as the chance (36% → 36% opaque), the same number as the timeline and the point
+  // panel. Each layer present takes a share, so the layers stacked over a spot add up to the chance, not more.
+  float aR = 0.0;
+  if(u_sunColour > 0.5){
     float k = floor((u_tRel + lon*240.0)/86400.0)*2.0 + (hourAngle(lon) > 0.0 ? 1.0 : 0.0);
     float chance = (k >= 0.0 && k < u_events) ? texture(u_score, vec3((lon + 180.0)/360.0, (lat + 90.0)/180.0, k)).r*255.0/100.0 : 0.0;
-    float seen = pow(clamp((chance - 0.15)/0.6, 0.0, 1.0), 0.8);
-    // plain light where the chance is low (white by day, a soft grey near sunset), the sunset hue where it is high
-    vec3 plain = mix(vec3(0.95, 0.96, 0.98), vec3(0.72, 0.73, 0.78), smoothstep(4.0, -1.0, alt));
-    vec3 sun = u_sunColour > 0.5 ? mix(plain, skyLight(alt), seen) : vec3(0.95, 0.96, 0.98);
-    float bright = mix(0.72, 1.0, smoothstep(-3.5, 1.0, alt));  // the reddest light is also the dimmest
-    c = mix(shade, sun*bright, lit);
-    // seen from below, sunlit coloured clouds fill the sky: they read denser than their cover alone
-    a = min(1.0, a*(1.0 + 1.3*seen*lit*step(alt, 4.0)));
+    vec3 pr = smoothstep(0.05, 0.3, cov);
+    float P = pr.x + pr.y + pr.z, mine = dot(pr, u_channel);
+    float T = min(0.999, chance*max(pr.x, max(pr.y, pr.z))*smoothstep(5.0, 3.0, alt));
+    if(P > 0.001 && mine > 0.0) aR = (1.0 - pow(1.0 - T, mine/P))*lit;
   }
-  fragColor = vec4(c*a, a);                                                // premultiplied
+  if(a < 0.004 && aR < 0.004) discard;
+  vec3 col = skyLight(alt)*bright;
+  fragColor = vec4(col*aR + cloud*a*(1.0 - aR), aR + a*(1.0 - aR));           // premultiplied: colour over cloud
 }`;
 
 // the red-sky glow, at the height of the clouds it paints: colour from the twilight phase, strength from the chance
@@ -536,28 +536,28 @@ const CLOUD_EXAGGERATION = 1;   // real heights (8 showed the layers better but 
 const CLOUD_LAYERS = [ // name, drawn height km (real, before exaggeration), channel mask, opacity, cloud-base height km for the lighting (seen from below)
   // medium clouds are taken as 2–3 km and high ones as everything above; high clouds are drawn at 4 km
   ['low', 1.0, [1, 0, 0], 0.8, 1.0], ['mid', 2.5, [0, 1, 0], 0.7, 2], ['high', 4.0, [0, 0, 1], 0.5, 10]];
-const GLOW_KM = 7;      // between the medium and high clouds the glow lights up
+const GLOW_KM = 7;
+// clouds fade out between these zooms (the colours stay): up close they would hide the ground
+const CLOUD_FADE = z => { const t = Math.max(0, Math.min(1, (z - 6.9)/(9.5 - 6.9))); return 1 - t*t*(3 - 2*t); };      // between the medium and high clouds the glow lights up
 
 const UNIFORMS = ['u_projection_fallback_matrix','u_projection_matrix','u_projection_clipping_plane','u_projection_transition','u_projection_tile_mercator_coords',
-  'u_tile','u_score','u_aurora','u_auroraShift','u_auroraRot','u_cloudA','u_cloudB','u_windA','u_windB','u_events','u_tRel','u_sunDec','u_sunLon','u_f','u_stepSec','u_showNight','u_opac','u_channel','u_layerH','u_sunColour','u_ownSlab','u_screen','u_view','u_viewBox','u_screenSize','u_viewAmt'];
-// field of view from the chosen point: the map as drawn so far (copied from the screen) keeps its colour where the
-// point can see the ground and loses almost all of it elsewhere
+  'u_tile','u_score','u_aurora','u_auroraShift','u_auroraRot','u_cloudA','u_cloudB','u_windA','u_windB','u_events','u_tRel','u_sunDec','u_sunLon','u_f','u_stepSec','u_showNight','u_opac','u_channel','u_layerH','u_sunColour','u_ownSlab','u_onlyRed','u_cloudFade','u_view','u_viewBox','u_viewAmt'];
+// field of view from the chosen point: ground the point cannot see is darkened (like a torch on the visible part)
 const VIEW_FRAG = `#version 300 es
 precision highp float;
 in vec2 v_merc;
 out vec4 fragColor;
-uniform sampler2D u_screen, u_view;
+uniform sampler2D u_view;
 uniform vec4 u_viewBox;
-uniform vec2 u_screenSize;
 uniform float u_viewAmt;
 ${SUN_GLSL}
 void main(){
   vec2 ll = lonLat(v_merc);
   vec2 uv = (ll - u_viewBox.xy)/(u_viewBox.zw - u_viewBox.xy);
   float v = (uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) ? texture(u_view, uv).r : 0.0;
-  vec4 c = texture(u_screen, gl_FragCoord.xy/u_screenSize);
-  float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-  fragColor = vec4(mix(vec3(l), c.rgb, mix(1.0 - 0.95*u_viewAmt, 1.0, v)), c.a);
+  float a = 0.38*(1.0 - v)*u_viewAmt;                         // hidden ground: 38% darker, colours kept
+  if(a < 0.004) discard;
+  fragColor = vec4(0.0, 0.0, 0.0, a);                           // premultiplied black
 }`;
 const FRAGS = () => ({surface: FRAG, cloud: CLOUD_FRAG, glow: GLOW_FRAG, aurora: AUR_FRAG, view: VIEW_FRAG});
 const EXTENT = 8192, TILE_Z = 3;
@@ -652,7 +652,7 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
     // 1. the ground: night
     this.drawTiles(gl, use('surface'));
     // 2. clouds, low to high, each at its own (exaggerated) height
-    if(a >= 0 && show.clouds){
+    if(a >= 0 && (show.clouds || show.red)){
       const sh = use('cloud'), L = sh.loc;
       tex(sh, 1, gl.TEXTURE_2D, this.tex.cloudA, 'u_cloudA'); tex(sh, 2, gl.TEXTURE_2D, this.tex.cloudB, 'u_cloudB');
       tex(sh, 3, gl.TEXTURE_2D, this.tex.windA, 'u_windA'); tex(sh, 4, gl.TEXTURE_2D, this.tex.windB, 'u_windB');
@@ -660,7 +660,8 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
       tex(sh, 0, gl.TEXTURE_2D_ARRAY, this.tex.score, 'u_score'); gl.uniform1f(L.u_events, meta.events); gl.uniform1f(L.u_tRel, t - meta.day0);
       CLOUD_LAYERS.forEach(([, km, mask, op, top], k) => {
         const h = km*CLOUD_EXAGGERATION; gl.uniform1f(L.u_elev, elev(h)); gl.uniform3f(L.u_channel, ...mask); gl.uniform1f(L.u_opac, op);
-        gl.uniform1f(L.u_layerH, top); gl.uniform1f(L.u_ownSlab, k); gl.uniform1f(L.u_sunColour, show.red ? 1 : 0);
+        gl.uniform1f(L.u_layerH, top); gl.uniform1f(L.u_ownSlab, k); gl.uniform1f(L.u_sunColour, show.red ? 1 : 0); gl.uniform1f(L.u_onlyRed, show.clouds ? 0 : 1);
+        gl.uniform1f(L.u_cloudFade, CLOUD_FADE(map.getZoom()));
         this.drawTiles(gl, sh);                // clipped at the planet's edge: exaggerated cloud heights shouldn't poke out
       });
     }
@@ -678,23 +679,17 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
     }
   },
   drawView(gl, sh){
-    const vp = gl.getParameter(gl.VIEWPORT), w = vp[2], h = vp[3];
-    if(!this.tex.screen){ this.tex.screen = gl.createTexture(); this.tex.view = gl.createTexture();
-      for(const t of [this.tex.screen, this.tex.view]){ gl.bindTexture(gl.TEXTURE_2D, t);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); } }
-    gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.tex.screen);
-    if(this.screenW !== w || this.screenH !== h){ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); this.screenW = w; this.screenH = h; }
-    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, vp[0], vp[1], w, h);
-    gl.uniform1i(sh.loc.u_screen, 6);
+    if(!this.tex.view){ const t = this.tex.view = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, this.tex.view);
     if(this.viewUploaded !== viewshed){ gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, viewshed.NG, viewshed.NG, 0, gl.RED, gl.UNSIGNED_BYTE, viewshed.vis); this.viewUploaded = viewshed; }
     gl.uniform1i(sh.loc.u_view, 7);
-    gl.uniform4f(sh.loc.u_viewBox, ...viewshed.box); gl.uniform2f(sh.loc.u_screenSize, w, h);
-    // only when zoomed in near the point: from afar the whole globe would turn grey
+    gl.uniform4f(sh.loc.u_viewBox, ...viewshed.box);
+    // only when zoomed in near the point: from afar the whole globe would go dark
     const z = map.getZoom(); gl.uniform1f(sh.loc.u_viewAmt, Math.max(0, Math.min(1, (z - 6.5)/1.5)));
-    gl.disable(gl.BLEND); this.drawTiles(gl, sh); gl.enable(gl.BLEND);
+    this.drawTiles(gl, sh);
   },
   // relax: how far behind the globe's horizon plane geometry may still be drawn (globe radius = 1). The aurora sits
   // up to ~300 km high, so near the limb it rises above the horizon instead of being cut off at the surface's edge.
@@ -881,7 +876,7 @@ const dayWord = t => { const d = new Date(t*1000), n = new Date(); const diff = 
   return diff === 0 ? 'היום' : diff === 1 ? 'מחר' : 'ב' + d.toLocaleDateString('he-IL', {weekday: 'long'}); };
 
 function setPoint(lat, lon, name){
-  point = {lat, lon, name: name || null}; store.set('globePoint', {lat, lon, name: name || null});
+  point = {lat, lon, name: name || null}; store.set('globePoint', {lat, lon, name: name || null}); markVP(null);
   const pin = document.createElement('div'); pin.className = 'pin';
   pin.innerHTML = '<svg viewBox="0 0 34 44" width="26" height="34"><path d="M17 43C17 43 3 26.5 3 16a14 14 0 0 1 28 0c0 10.5-14 27-14 27z" fill="#e5322d" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="5.2" fill="#fff"/></svg>';
   if(pinMarker) pinMarker.remove();
@@ -948,7 +943,12 @@ async function nameOf(lat, lon){
   const a = (await r.json()).address || {};
   return [a.village||a.town||a.city||a.hamlet||a.suburb||a.county||a.state, a.country].filter(Boolean).join(', ') || null;
 }
-map.on('click', e => { if(meta) setPoint(e.lngLat.lat, ((e.lngLat.lng + 540) % 360) - 180); });
+map.on('click', e => {
+  if(!meta) return;
+  const vpLayers = ['vp-named', 'vp-rest'].filter(id => map.getLayer(id));
+  if(vpLayers.length && map.queryRenderedFeatures(e.point, {layers: vpLayers}).length) return;   // a viewpoint handles its own tap
+  setPoint(e.lngLat.lat, ((e.lngLat.lng + 540) % 360) - 180);
+});
 
 /* ---------- panels ---------- */
 const PANELS = {layers: ['layersBtn','layersPanel'], point: ['pointBtn','pointPanel'], fav: ['favBtn','favPanel']};
@@ -1141,7 +1141,13 @@ function parseDir(d){
 const angIn = (az, [a, b]) => { const w = ((b - a) % 360 + 360) % 360 || 360, x = ((az - a) % 360 + 360) % 360; return x <= w + 20 || x >= 360 - 20; };
 const HE_DIR = ['צפון','צפון-מזרח','מזרח','דרום-מזרח','דרום','דרום-מערב','מערב','צפון-מערב'];
 const heDir = az => HE_DIR[Math.round((((az % 360) + 360) % 360)/45) % 8];
-let vps = null;
+let vps = null, vpHover = null, vpSel = null;
+// the chosen viewpoint stays large; choosing any other point lets it shrink back
+function markVP(id){
+  if(!map.getSource || !map.getSource('vp')) return;
+  if(vpSel != null) map.setFeatureState({source: 'vp', id: vpSel}, {sel: false});
+  vpSel = id; if(id != null) map.setFeatureState({source: 'vp', id}, {sel: true});
+}
 fetch('viewpoints.json').then(r => r.json()).then(j => { vps = j.v.map(([la, lo, n, d]) => ({la, lo, n: n || '', dir: parseDir(d)})); viewpointsDirty = true; colorVP(); }).catch(() => {});
 function vpSeen(v, t){
   const k = eventK(v.lo, t), te = eventTime(v.la, v.lo, k);
@@ -1179,22 +1185,28 @@ function colorVP(){
 }
 function addPointLayers(){
   map.addSource('sunline', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
-  map.addLayer({id: 'sunline', type: 'line', source: 'sunline', filter: ['==', ['geometry-type'], 'LineString'],
+  map.addLayer({id: 'sunline', type: 'line', source: 'sunline', minzoom: VP_ZOOM, filter: ['==', ['geometry-type'], 'LineString'],
     paint: {'line-color': '#ff9a3c', 'line-width': 2.5, 'line-dasharray': [0.6, 2.2]}, layout: {'line-cap': 'round'}});
-  map.addLayer({id: 'sunline-sun', type: 'circle', source: 'sunline', filter: ['==', ['geometry-type'], 'Point'],
+  map.addLayer({id: 'sunline-sun', type: 'circle', source: 'sunline', minzoom: VP_ZOOM, filter: ['==', ['geometry-type'], 'Point'],
     paint: {'circle-radius': 9, 'circle-color': '#ffc46b', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-blur': 0.1}});
   map.addSource('vp', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
-  const paint = {'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2,
-    'circle-radius': ['interpolate', ['linear'], ['zoom'], VP_ZOOM, ['+', 4, ['*', 1.5, ['get', 'big']]], 13, ['+', 7, ['*', 1.5, ['get', 'big']]]]};
+  // small and quiet; larger while the pointer is on one, or once it is chosen
+  const on = ['any', ['boolean', ['feature-state', 'hover'], false], ['boolean', ['feature-state', 'sel'], false]];
+  const paint = {'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-opacity': 0.9,
+    'circle-stroke-width': ['case', on, 2, 0.6], 'circle-radius': ['case', on, 7, ['+', 2.2, ['*', 0.8, ['get', 'big']]]]};
   map.addLayer({id: 'vp-named', type: 'circle', source: 'vp', minzoom: VP_ZOOM, filter: ['==', ['get', 'named'], 1], paint, layout: {visibility: show.vp ? 'visible' : 'none'}});
   map.addLayer({id: 'vp-rest', type: 'circle', source: 'vp', minzoom: VP_ALL, filter: ['==', ['get', 'named'], 0], paint, layout: {visibility: show.vp ? 'visible' : 'none'}});
   const pop = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10});
+  const hover = id => { if(vpHover != null) map.setFeatureState({source: 'vp', id: vpHover}, {hover: false}); vpHover = id;
+    if(id != null) map.setFeatureState({source: 'vp', id}, {hover: true}); };
   for(const id of ['vp-named', 'vp-rest']){
     map.on('click', id, e => { const f = e.features[0], [lo, la] = f.geometry.coordinates; e.preventDefault();
-      setPoint(la, lo, f.properties.name || null); if($('pointPanel').hidden) openPanel('point'); });
-    map.on('mouseenter', id, e => { map.getCanvas().style.cursor = 'pointer'; const f = e.features[0];
-      const txt = [f.properties.name, f.properties.note].filter(Boolean).join(' · '); if(txt) pop.setLngLat(f.geometry.coordinates).setText(txt).addTo(map); });
-    map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; pop.remove(); });
+      setPoint(la, lo, f.properties.name || null); markVP(f.id); });
+    map.on('mousemove', id, e => { map.getCanvas().style.cursor = 'pointer'; const f = e.features[0];
+      if(f.id === vpHover) return; hover(f.id);
+      const txt = [f.properties.name, f.properties.note].filter(Boolean).join(' · ');
+      if(txt) pop.setLngLat(f.geometry.coordinates).setText(txt).addTo(map); else pop.remove(); });
+    map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; pop.remove(); hover(null); });
   }
   map.on('moveend', () => { viewpointsDirty = true; colorVPSoon(); });
   drawSunLine(); colorVP();
@@ -1335,7 +1347,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v26';
+const APP_VERSION = 'redsky-v29';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
