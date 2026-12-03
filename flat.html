@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שמיים אדומים</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#12141b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="שמיים אדומים">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700&display=swap">
+<style>
+/* Layout: full-screen map; one time bar on top; two side buttons (layers, point) that open small panels */
+:root{
+  --bg:#eef0f3; --panel:rgba(255,255,255,.9); --panel-solid:#fff; --fg:#1d2230; --muted:#6a7183;
+  --line:rgba(29,34,48,.10); --accent:#e0503a; --sel:#1d2230; --sel-fg:#fff;
+  --good:#d9442f; --mid:#f08a3c; --low:#9aa1b1; --view:#138f9e;
+  --shadow:0 6px 24px rgba(20,24,40,.16);
+  --f-body:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --f-display:"Rubik","Heebo",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12141b; --panel:rgba(26,29,39,.9); --panel-solid:#1a1d27; --fg:#eceef4; --muted:#9097a8;
+  --line:rgba(255,255,255,.10); --accent:#ff6a4f; --sel:#eceef4; --sel-fg:#12141b;
+  --good:#ff5a40; --mid:#ff9a52; --low:#6d7385; --view:#3cc3d2; --shadow:0 6px 24px rgba(0,0,0,.45); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#12141b; --panel:rgba(26,29,39,.9); --panel-solid:#1a1d27; --fg:#eceef4; --muted:#9097a8;
+  --line:rgba(255,255,255,.10); --accent:#ff6a4f; --sel:#eceef4; --sel-fg:#12141b;
+  --good:#ff5a40; --mid:#ff9a52; --low:#6d7385; --view:#3cc3d2; --shadow:0 6px 24px rgba(0,0,0,.45); color-scheme:dark }
+
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:17px/1.45 var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden}
+#map{position:fixed;inset:0;background:var(--bg)}
+.leaflet-container{font-family:var(--f-body);background:var(--bg)}
+.glass{background:var(--panel);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid var(--line);box-shadow:var(--shadow)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* top: the chosen place's name, doubling as a place search */
+.top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:0;right:0;z-index:1200;display:flex;flex-direction:column;align-items:center;padding:0 16px;pointer-events:none}
+.search{pointer-events:auto;width:100%;max-width:420px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;height:50px;border-radius:999px;box-sizing:border-box}
+.search>svg{width:21px;height:21px;flex:none;color:var(--muted)}
+.search input{flex:1;min-width:0;height:100%;font:500 18.5px var(--f-body);color:var(--fg);background:transparent;border:0;text-overflow:ellipsis}
+.search input:focus{outline:none}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--muted);font-weight:400}
+.search .spin{flex:none}
+.search .clr{width:36px;height:36px;border-radius:50%;color:var(--muted);font-size:23px;line-height:1;flex:none}
+.results{pointer-events:auto;width:100%;max-width:420px;margin-top:6px;border-radius:16px;overflow:hidden;box-sizing:border-box}
+.results button{display:block;width:100%;text-align:right;padding:10px 16px;border-top:1px solid var(--line);font-size:16px}
+.results button:first-child{border-top:0}
+.results button small{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.results .none{padding:12px 16px;font-size:16px;color:var(--muted)}
+.spin{width:11px;height:11px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* bottom timeline: one chip per day, sunrise at its start edge and sunset at its end edge; dragged sideways */
+:root{--tl-h:76px;--tl-b:calc(env(safe-area-inset-bottom,0px) + 10px)}
+.tl{position:fixed;left:0;right:0;bottom:var(--tl-b);z-index:1000;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  -webkit-mask:linear-gradient(to left,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask:linear-gradient(to left,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);
+  cursor:grab;touch-action:pan-x;user-select:none;-webkit-user-select:none}
+.tl::-webkit-scrollbar{display:none}
+.tl.drag{cursor:grabbing}
+.track{display:flex;gap:8px;padding:0 16px;width:max-content}
+.day{display:flex;align-items:center;gap:4px;padding:5px;border-radius:18px;height:var(--tl-h);box-sizing:border-box}
+.day .dn{min-width:46px;text-align:center;font:500 16px/1.15 var(--f-display);padding:0 1px}
+.day .dn small{display:block;font:400 13px/1.2 var(--f-body);color:var(--muted);margin-top:2px}
+.ev{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:66px;height:100%;border-radius:14px;color:var(--muted);transition:background .15s,color .15s}
+.ev svg{width:30px;height:30px}
+.ev .t{font-size:13px;font-variant-numeric:tabular-nums;line-height:1}
+.ev.past{opacity:.45}
+.ev[aria-pressed="true"]{background:var(--sel);color:var(--sel-fg);opacity:1}
+.ev[aria-pressed="true"] .t{color:inherit}
+.ev{position:relative;--hot:transparent}
+.ev::after{content:"";position:absolute;left:9px;right:9px;bottom:3px;height:4px;border-radius:2px;background:var(--hot)}
+.scored .ev{background:linear-gradient(to top,var(--hot),transparent 70%)}
+.scored .ev[aria-pressed="true"]{background:var(--sel)}
+.ev[data-pct]::before{content:attr(data-pct) "%";position:absolute;top:1px;inset-inline-end:1px;font:700 11.5px/16px var(--f-display);padding:0 4px;border-radius:7px;background:var(--hot);color:#fff;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+
+/* side buttons: bottom right, above the timeline */
+.side{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--tl-b) + var(--tl-h) + 12px);z-index:1100;display:flex;flex-direction:column;gap:8px}
+.side button{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--fg);position:relative}
+.side button[aria-expanded="true"]{background:var(--sel);color:var(--sel-fg)}
+.side svg{width:21px;height:21px}
+.badge{position:absolute;top:-6px;left:-8px;min-width:20px;padding:1px 5px;border-radius:999px;font:700 11px/16px var(--f-display);color:#fff;background:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+
+/* panels */
+.panel{position:fixed;right:calc(max(12px,env(safe-area-inset-right,0px)) + 52px);bottom:calc(var(--tl-b) + var(--tl-h) + 12px);z-index:1100;
+  width:min(330px,calc(100vw - 84px));border-radius:18px;padding:14px;box-sizing:border-box;max-height:calc(100% - var(--tl-h) - 90px);overflow:auto}
+.panel h3{margin:0 0 8px;font:500 14px/1 var(--f-body);letter-spacing:.06em;color:var(--muted)}
+.panel h3:not(:first-child){margin-top:14px}
+.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.maps button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:var(--muted)}
+.maps .th{width:100%;aspect-ratio:1;border-radius:10px;background-size:cover;background-position:center;border:2px solid transparent;box-sizing:border-box}
+.maps button[aria-pressed="true"]{color:var(--fg);font-weight:500}
+.maps button[aria-pressed="true"] .th{border-color:var(--accent)}
+.tog{display:flex;align-items:center;gap:10px;width:100%;padding:8px 2px;font-size:16.5px;text-align:start}
+.tog .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.tog .ic svg{width:19px;height:19px}
+.tog .nm{flex:1}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:right .15s}
+.tog[aria-checked="true"] .sw{background:var(--accent)}
+.tog[aria-checked="true"] .sw::after{right:16px}
+.links{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
+.help{font-size:15px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:0}
+
+.pt-head{display:flex;align-items:baseline;gap:8px}
+.score{font:700 34.5px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.verdict{font:500 17px/1.2 var(--f-display)}
+.pt-sub{font-size:14.5px;color:var(--muted);margin-top:3px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:12px;font-size:16px}
+.kv .v{font-weight:500;font-variant-numeric:tabular-nums}
+.rose{display:block;margin:6px auto 0;width:196px;height:196px}
+.rose text{font:500 10.5px var(--f-body);fill:var(--muted)}
+.facing{font-size:15.5px;text-align:center;margin-top:2px}
+.empty{font-size:16px;color:var(--muted)}
+
+/* favourites */
+.favrow{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.star{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:15.5px;font-weight:500;background:var(--line);flex:none}
+.star svg{width:18px;height:18px}
+.star[aria-pressed="true"]{background:#ffb54733;color:#b86a00}
+.favrow input{flex:1;min-width:0;font:inherit;font-size:18.5px;color:var(--fg);background:transparent;border:0;border-bottom:1px dashed var(--line);padding:4px 2px}
+.favrow input:focus{outline:none;border-bottom-color:var(--accent)}
+.fav{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.fav:last-child{border-bottom:0}
+.fav .go{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:start;min-width:0}
+.fav .nm{font-weight:500;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fav .best{font-size:14.5px;color:var(--muted)}
+.fav .best b{color:var(--good)}
+.strip{display:flex;gap:2px}
+.strip i{width:16px;height:9px;border-radius:2px;background:var(--line)}
+.strip i:nth-child(2n){margin-inline-end:4px}
+.strip i.past{opacity:.35}
+.fav .del{width:34px;height:34px;border-radius:50%;color:var(--muted);font-size:20.5px;line-height:1}
+.dot{position:absolute;top:-3px;left:-3px;width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid var(--panel-solid)}
+
+/* sun direction overlay (screen space) */
+#sunsvg{position:fixed;inset:0;width:100%;height:100%;z-index:500;pointer-events:none}
+/* info sheet */
+.sheet{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:rgba(10,12,20,.35);padding:16px}
+.sheet .box{max-width:min(440px,100%);box-sizing:border-box;border-radius:20px;padding:22px 22px 18px;background:var(--panel-solid);box-shadow:var(--shadow)}
+.sheet h2{font:700 23px/1.2 var(--f-display);margin:0 0 10px;text-wrap:balance}
+.sheet p{margin:0 0 10px}
+.sheet .small{font-size:14.5px;color:var(--muted)}
+.share{margin-inline-start:auto}
+.sheet .box.sharebox{width:100%;max-width:400px;position:relative;padding:14px 14px 16px;max-height:calc(100dvh - 32px);overflow:auto}
+#shareCv{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain;border-radius:14px;background:#1b1d2b}
+.shareplace{display:flex;align-items:center;gap:8px;margin:12px 2px 4px;font-size:15px;color:var(--muted)}
+.shareplace input{flex:1;min-width:0;font:inherit;font-size:18.5px;color:var(--fg);background:transparent;border:0;border-bottom:1px dashed var(--line);padding:5px 2px}
+.shareplace input:focus{outline:none;border-bottom-color:var(--accent)}
+.sharetext{font-size:14.5px;color:var(--muted);margin:2px 2px 10px;white-space:pre-line;overflow-wrap:anywhere}
+.sharebtns{display:flex;flex-wrap:wrap;gap:8px}
+.sharebtns button{padding:9px 14px;border-radius:999px;background:var(--line);font-weight:500;font-size:16px}
+.sharebtns button.ok{margin:0;background:var(--accent);color:#fff;flex:1}
+.sheet .x{position:absolute;top:20px;left:20px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:23px;line-height:1}
+.sheet .ok{margin-top:6px;padding:9px 18px;border-radius:999px;background:var(--sel);color:var(--sel-fg);font-weight:500}
+
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translateX(-50%);z-index:1500;padding:8px 14px;border-radius:12px;font-size:16px;max-width:calc(100% - 32px)}
+/* small, out-of-the-way note while the detailed forecast is still coming in */
+.finer .spin{width:13px;height:13px}
+.finer{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(var(--tl-b) + var(--tl-h) + 12px);z-index:1050;display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:13px;color:var(--muted);pointer-events:none}
+.toast button{color:var(--accent);font-weight:700;margin-inline-start:8px}
+
+.leaflet-control-attribution{font-size:10px;background:var(--panel)!important;color:var(--muted)}
+.leaflet-control-attribution a{color:var(--muted)}
+.pin{width:40px;height:52px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.pin svg{display:block;width:100%;height:100%}
+/* the user's position: blue dot, pale accuracy ring, and a fan pointing where the phone faces */
+.me{position:relative;width:26px;height:26px}
+.me .dotc{position:absolute;inset:0;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);box-sizing:border-box;z-index:2}
+.me .cone{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+  background:conic-gradient(from -32deg, rgba(26,115,232,0), rgba(26,115,232,.8) 32deg, rgba(26,115,232,0) 64deg, transparent 0);
+  -webkit-mask:radial-gradient(circle, #000 0, #000 25%, transparent 70%);mask:radial-gradient(circle, #000 0, #000 25%, transparent 70%);transition:transform .2s linear}
+.me .cone[hidden]{display:none}
+.helpq{font:700 19px/1 var(--f-display)}
+.sheet .box.helpbox{max-height:calc(100dvh - 32px);overflow:auto}
+.sheet ol{margin:0 0 12px;padding-inline-start:20px}
+.sheet li{margin-bottom:6px}
+.sheet h2.sub{font-size:18.5px;margin-top:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}
+  .spin{animation:sp 1.6s linear infinite!important} /* a loading spinner must still turn, just slower */}
+</style>
+</head>
+<body>
+<div id="map" aria-label="מפה"></div>
+
+<svg id="sunsvg" aria-hidden="true"></svg>
+<div class="top" id="top">
+  <form class="search glass" id="searchForm" role="search" autocomplete="off">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+    <input id="searchIn" type="search" enterkeyhint="search" placeholder="חיפוש מקום" aria-label="חיפוש מקום">
+    <span class="spin" id="topSpin"></span>
+    <button type="button" class="clr" id="searchClr" aria-label="ניקוי" hidden>×</button>
+  </form>
+  <div class="results glass" id="results" hidden></div>
+</div>
+<div class="tl" id="tl" role="toolbar" aria-label="ציר זמן: זריחות ושקיעות"><div class="track" id="track"></div></div>
+
+<div class="side">
+  <button class="glass helpq" id="helpBtn" title="איך משתמשים" aria-label="איך משתמשים">?</button>
+  <button class="glass" id="layersBtn" aria-expanded="false" aria-controls="layersPanel" title="שכבות" aria-label="שכבות">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5" opacity=".55"/></svg>
+  </button>
+  <button class="glass" id="pointBtn" aria-expanded="false" aria-controls="pointPanel" title="נתוני הנקודה" aria-label="נתוני הנקודה">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+    <span class="badge" id="badge" hidden></span>
+  </button>
+  <button class="glass" id="favBtn" aria-expanded="false" aria-controls="favPanel" title="המקומות שלי" aria-label="המקומות שלי">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
+    <span class="dot" id="favDot" hidden></span>
+  </button>
+  <button class="glass" id="locate" title="המיקום שלי" aria-label="המיקום שלי">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+  </button>
+</div>
+
+<div class="panel glass" id="layersPanel" hidden>
+  <h3>סוג מפה</h3>
+  <div class="maps" id="maps"></div>
+  <h3>שכבות מידע</h3>
+  <div id="toggles"></div>
+  <div class="links">
+    <button class="help" id="installBtn" hidden>התקנה בטלפון</button>
+  </div>
+</div>
+
+<div class="panel glass" id="pointPanel" hidden>
+  <div class="favrow" id="favRow" hidden>
+    <button class="star" id="starBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>שמירה</span></button>
+    <input id="favName" placeholder="שם המקום" aria-label="שם המקום" hidden maxlength="40">
+    <button class="star share" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg><span>שיתוף</span></button>
+  </div>
+  <div id="pointBody"></div>
+</div>
+<div class="panel glass" id="favPanel" hidden></div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="box helpbox">
+    <h2>איך משתמשים</h2>
+    <ol>
+      <li>בחרו מיקום: הקישו על המפה, חפשו מקום בשורת החיפוש למעלה, או לחצו על כפתור המיקום כדי לבחור את המקום שבו אתם נמצאים.</li>
+      <li>הסתכלו על ציר הזמן למטה. כל זריחה ושקיעה בו נצבעת לפי הסיכוי לשמיים אדומים במקום שבחרתם, כך שרואים מיד מתי כדאי לצאת. גוררים אותו הצידה כדי לראות את הימים הבאים.</li>
+      <li>הקישו על זריחה או שקיעה בציר הזמן כדי לראות אותה על המפה. המפה נצבעת באדום במקומות שבהם יש סיכוי, והקו המקווקו מהנקודה מראה את כיוון השמש.</li>
+      <li>השכבה הכחולה סביב הנקודה היא שדה הראייה: היא מסמנת את השטח שרואים מהנקודה עד האופק, לפי גובה פני השטח. כך אפשר לבדוק שאין הר או רכס שחוסם את הנוף לכיוון השמש.</li>
+      <li>כפתור הנקודה בצד פותח את הנתונים שלה: הסיכוי, העננים, והאם האופק לכיוון השמש פתוח.</li>
+      <li>הנקודות הירוקות הן נקודות תצפית מוכרות. נקודה כתומה או אדומה מסמנת שאפשר לראות ממנה שמיים אדומים באותה זריחה או שקיעה, מעליה או במרחק לכיוון השמש: אדום כשהם חזקים וקרובים, כתום כשהם חלשים יותר או רחוקים. נקודה סגולה צופה אל עננים אדומים בצד שמול השמש, שהשמש מאירה מלפנים. הקשה על נקודה בוחרת אותה.</li>
+      <li>הכוכב שומר את המקום. מקומות שמורים נבדקים בכל פתיחה, וכשיש סיכוי טוב מופיעה הודעה.</li>
+      <li>כפתור השיתוף יוצר תמונה של התחזית עם קישור ניווט למקום.</li>
+    </ol>
+    <h2 class="sub">איך מזהים שמיים אדומים</h2>
+    <p>עננים נצבעים באדום אחרי השקיעה (או לפני הזריחה), כשהשמש כבר מתחת לאופק אבל הקרניים שלה עדיין מגיעות אל העננים מלמטה.</p>
+    <p>לכל נקודה במפה נבדקים שני דברים: האם יש מעליה עננים שיכולים להיצבע (נמוכים מגובה 1 ק״מ, בינוניים, וגבוהים כמו ענני נוצה בגובה 8 ק״מ), והאם הדרך של קרני השמש אליהם, לאורך מאות קילומטרים לכיוון השמש, פנויה מעננים שיחסמו את האור. כשבוחרים נקודה, התחזית לאורך כיוון השמש שלה נשלפת בצפיפות גבוהה יותר, כדי לדייק את הסיכוי. עננים נמוכים מסתירים את השמיים שמעליהם רק כשהם כמעט סוגרים אותם, מ-90% כיסוי ומעלה, ורק אז הם מורידים את הסיכוי.</p>
+    <p>הקישו על המפה כדי לבחור נקודה, ופתחו את כפתור הנקודה בצד כדי לראות את הנתונים שלה.</p>
+    <p>ציר הזמן למטה נצבע לפי הסיכוי בנקודה שבחרתם, כך שרואים מיד באיזו זריחה או שקיעה כדאי לצאת. מקומות ששומרים בכוכב נבדקים בכל פתיחה של האפליקציה, וכשיש סיכוי טוב באחד מהם תופיע הודעה.</p>
+    <p class="small">תחזית עננים: Open-Meteo. גובה פני השטח: Terrain Tiles (AWS). שמות מקומות ונקודות תצפית: OpenStreetMap (Nominatim, Overpass, Photon). זו הערכה מבוססת תחזית, לא הבטחה.</p>
+    <button class="ok" id="sheetOk">הבנתי</button>
+  </div>
+</div>
+<div class="sheet" id="installSheet" hidden>
+  <div class="box">
+    <h2>התקנה בטלפון</h2>
+    <p id="installText"></p>
+    <button class="ok" id="installOk">סגירה</button>
+  </div>
+</div>
+<div class="sheet" id="shareSheet" hidden>
+  <div class="box sharebox">
+    <canvas id="shareCv" width="1080" height="1350" aria-label="כרטיס התחזית לשיתוף"></canvas>
+    <button class="x" id="shareClose" aria-label="סגירה">×</button>
+    <label class="shareplace"><span>מאיפה</span><input id="sharePlace" maxlength="60" placeholder="שם המקום"></label>
+    <div class="sharetext" id="shareText"></div>
+    <div class="sharebtns"><button class="ok" id="shareGo">שיתוף</button><button id="shareCopy">העתקת טקסט</button><button id="shareSave">שמירת תמונה</button></div>
+  </div>
+</div>
+<div class="toast glass" id="toast" hidden></div>
+<div class="finer glass" id="finer" hidden><span class="spin"></span>טוען מידע מדויק יותר</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
+<script>
+"use strict";
+const D2R = Math.PI/180, R_EARTH = 6371, R_EFF = R_EARTH*1.15; // refraction ~ k=0.13
+const MAX_POINTS = 200, PATH_KM = 600, PATH_STEP = 25, DAYS = 5;
+
+const store = { get(k,d){ try{ const v=localStorage.getItem('redsky.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+                set(k,v){ try{ localStorage.setItem('redsky.'+k, JSON.stringify(v)); }catch(e){} } };
+const state = { mode:'sunset', day:0, point:null, F:null, view:null, reqId:0,
+  basemap: store.get('basemap','streets'), show: Object.assign({red:true, vp:true, view:true}, store.get('show',{}), {clouds:false}) };
+const $ = id => document.getElementById(id);
+const isDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+
+/* ---------- map & basemaps ---------- */
+const map = L.map('map', {zoomControl:false, minZoom:5, maxZoom:18, attributionControl:false}).setView([31.6, 34.95], 8);
+L.control.attribution({position:'topleft', prefix:false}).addTo(map);
+map.createPane('vp'); map.getPane('vp').style.zIndex=430;
+map.createPane('labels'); map.getPane('labels').style.zIndex=450; map.getPane('labels').style.pointerEvents='none';
+const esri = s => `https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`;
+const BASEMAPS = {
+  streets: { name:'רחובות', thumb:()=>'https://tile.openstreetmap.org/12/2450/1665.png',
+    layers:()=>[ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}) ] },
+  topo: { name:'טופוגרפית', thumb:()=>'https://a.tile.opentopomap.org/9/306/208.png',
+    layers:()=>[ L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{subdomains:'abc',maxZoom:18,maxNativeZoom:17,attribution:'© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'}) ] },
+  satellite: { name:'לוויין', thumb:()=>esri('World_Imagery').replace('{z}/{y}/{x}','9/208/306'),
+    layers:()=>[ L.tileLayer(esri('World_Imagery'),{maxZoom:18,attribution:'Esri, Maxar, Earthstar Geographics'}),
+                 L.tileLayer(esri('Reference/World_Boundaries_and_Places'),{maxZoom:18,pane:'labels'}) ] },
+};
+let baseLayers = [];
+function setBase(){
+  if(!BASEMAPS[state.basemap]) state.basemap='streets';
+  baseLayers.forEach(l=>map.removeLayer(l));
+  baseLayers = BASEMAPS[state.basemap].layers(); baseLayers.forEach(l=>l.addTo(map)); baseLayers[0].bringToBack();
+}
+function buildMaps(){
+  const el=$('maps'); el.innerHTML='';
+  for(const [k,b] of Object.entries(BASEMAPS)){
+    const btn=document.createElement('button'); btn.id='map-'+k; btn.dataset.k=k; btn.setAttribute('aria-pressed',String(k===state.basemap));
+    btn.innerHTML=`<span class="th" style="background-image:url('${b.thumb()}')"></span>${b.name}`; el.appendChild(btn);
+  }
+}
+$('maps').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+  state.basemap=b.dataset.k; store.set('basemap',state.basemap);
+  [...$('maps').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); setBase(); render(); });
+setBase(); buildMaps();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ setBase(); buildMaps(); render(); });
+
+/* ---------- info layers toggles ---------- */
+const TOGGLES = [
+  {k:'red', name:'שמיים אדומים', color:'#e8553f', icon:'<path d="M3 17h18M6 21h12"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><path d="M12 6v2.5M5.6 9.6l1.6 1.6M18.4 9.6l-1.6 1.6"/>'},
+  {k:'vp', name:'נקודות תצפית', color:'#2e8b57', icon:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>'},
+  {k:'view', name:'שדה ראייה', color:'#138f9e', icon:'<path d="M2 19l6-9 4 5 3-3 7 7z"/><circle cx="17" cy="6" r="2"/>'},
+];
+function buildToggles(){
+  $('toggles').innerHTML = TOGGLES.map(t=>`<button class="tog" role="switch" id="tog-${t.k}" data-k="${t.k}" aria-checked="${state.show[t.k]}">
+    <span class="ic" style="background:${t.color}22;color:${t.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg></span>
+    <span class="nm">${t.name}</span><span class="sw"></span></button>`).join('');
+}
+buildToggles();
+$('toggles').addEventListener('click', e=>{ const b=e.target.closest('.tog'); if(!b) return;
+  const k=b.dataset.k; state.show[k]=!state.show[k]; b.setAttribute('aria-checked',String(state.show[k])); store.set('show',state.show);
+  if(k==='vp'){ renderVP(); if(state.show.vp && map.getZoom()<VP_ZOOM) toast('נקודות התצפית מופיעות כשמתקרבים במפה'); return; }
+  if(k==='view'){ renderView(); if(state.show.view && !state.point) toast('הקישו על המפה כדי לבחור נקודת תצפית'); } else render();
+});
+
+/* ---------- panels ---------- */
+function openPanel(which){
+  for(const n of ['layers','point','fav']){ const btn=$(n+'Btn'), pan=$(n+'Panel'), on = n===which && pan.hidden; pan.hidden=!on; btn.setAttribute('aria-expanded',String(on)); }
+  if(which==='point' && !$('pointPanel').hidden) updatePoint();
+  if(which==='fav' && !$('favPanel').hidden) renderFavs();
+}
+$('layersBtn').onclick=()=>openPanel('layers');
+$('pointBtn').onclick=()=>openPanel('point');
+$('favBtn').onclick=()=>openPanel('fav');
+const anyPanel = () => ['layers','point','fav'].find(n=>!$(n+'Panel').hidden);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ const n=anyPanel(); if(n) openPanel(n); $('sheet').hidden=true; $('shareSheet').hidden=true; hideResults(); }});
+$('helpBtn').onclick = ()=>{ $('sheet').hidden=false; };
+$('sheetOk').onclick = ()=>{ $('sheet').hidden=true; };
+$('sheet').onclick = e=>{ if(e.target.id==='sheet') $('sheet').hidden=true; };
+
+/* ---------- time & sun ---------- */
+function eventFor(lat, lon, day=state.day, mode=state.mode){
+  const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+day);
+  const t = SunCalc.getTimes(d, lat, lon)[mode];
+  if(!t || isNaN(t)) return null;
+  const p = SunCalc.getPosition(t, lat, lon);
+  return { time:t, az:((p.azimuth/D2R)+180+360)%360 };
+}
+const fmtTime = t => t.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const DIRS = ['צפון','צפון-מזרח','מזרח','דרום-מזרח','דרום','דרום-מערב','מערב','צפון-מערב'];
+const compass = az => DIRS[Math.round(az/45)%8];
+
+/* ---------- timeline (bottom): today sunrise, today sunset, tomorrow sunrise… ---------- */
+const sunIcon = up => `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 20h22"/><path d="M8.5 20a5.5 5.5 0 0 1 11 0" fill="#ffb547" fill-opacity=".35"/>
+  <path d="M14 10.5v-1.5M7 13l-1-1M21 13l1-1"/>${up?'<path d="M14 7V2.5M11.8 4.6 14 2.5l2.2 2.1"/>':'<path d="M14 2.5V7M11.8 4.9 14 7l2.2-2.1"/>'}
+  <path d="M7 24h14" opacity=".45"/></svg>`;
+function buildTimeline(){
+  const tr=$('track'); tr.innerHTML='';
+  for(let i=0;i<DAYS;i++){
+    const d=new Date(); d.setDate(d.getDate()+i);
+    const name = i===0?'היום':i===1?'מחר':d.toLocaleDateString('he-IL',{weekday:'long'}).replace(/^יום /,'');
+    const day=document.createElement('div'); day.className='day glass';
+    day.innerHTML=`<button class="ev" data-day="${i}" data-mode="sunrise" aria-label="זריחה, ${name}">${sunIcon(true)}<span class="t"></span></button>
+      <div class="dn">${name}<small>${d.getDate()}.${d.getMonth()+1}</small></div>
+      <button class="ev" data-day="${i}" data-mode="sunset" aria-label="שקיעה, ${name}">${sunIcon(false)}<span class="t"></span></button>`;
+    tr.appendChild(day);
+  }
+}
+function updateTimeline(){
+  const c=map.getCenter(), now=Date.now();
+  for(const b of $('track').querySelectorAll('.ev')){
+    const ev=eventFor(c.lat,c.lng,+b.dataset.day,b.dataset.mode);
+    b.querySelector('.t').textContent = ev?fmtTime(ev.time):'–';
+    b.classList.toggle('past', !!ev && ev.time.getTime()<now-20*60000);
+    b.setAttribute('aria-pressed', String(+b.dataset.day===state.day && b.dataset.mode===state.mode));
+    // colour each sunrise/sunset by the red-sky chance at the chosen point
+    const r=state.point ? fineScore(+b.dataset.day,b.dataset.mode) : null;
+    if(r){ const c=ramp(RED_STOPS, r.s); b.style.setProperty('--hot',`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${(Math.max(c[3],0)/255).toFixed(2)})`);
+      if(r.s>=0.3) b.dataset.pct=Math.round(r.s*100); else delete b.dataset.pct; b.title=`סיכוי ${Math.round(r.s*100)}%`; }
+    else { b.style.removeProperty('--hot'); delete b.dataset.pct; b.removeAttribute('title'); }
+  }
+  $('track').classList.toggle('scored', !!(state.point && fineScore()));
+}
+function pickNext(){ // start on the next sunrise/sunset still to come (or within the last 20 minutes)
+  const c=map.getCenter(), now=Date.now()-20*60000;
+  for(let d=0; d<DAYS; d++) for(const m of ['sunrise','sunset']){ const ev=eventFor(c.lat,c.lng,d,m); if(ev && ev.time.getTime()>now){ state.day=d; state.mode=m; return; } }
+}
+function scrollToSelected(smooth){
+  const b=$('track').querySelector('.ev[aria-pressed="true"]'); if(!b) return;
+  const tl=$('tl'), br=b.closest('.day').getBoundingClientRect(), tr=tl.getBoundingClientRect();
+  tl.scrollBy({left:(br.left+br.width/2)-(tr.left+tr.width/2), behavior:smooth?'smooth':'auto'});
+}
+buildTimeline(); pickNext(); updateTimeline(); // the strip opens at today; later days are a drag away
+(function dragScroll(){ // touch scrolls natively; a mouse drags the strip, and the wheel scrolls it sideways
+  const tl=$('tl'); let x0=null, s0=0, moved=false;
+  tl.addEventListener('pointerdown', e=>{ if(e.pointerType!=='mouse') return; x0=e.clientX; s0=tl.scrollLeft; moved=false; });
+  addEventListener('pointermove', e=>{ if(x0==null) return; const dx=e.clientX-x0; if(Math.abs(dx)>4){ moved=true; tl.classList.add('drag'); } if(moved) tl.scrollLeft=s0-dx; });
+  addEventListener('pointerup', ()=>{ x0=null; tl.classList.remove('drag'); });
+  tl.addEventListener('click', e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved=false; } }, true);
+  tl.addEventListener('wheel', e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ tl.scrollLeft+=(document.dir==='rtl'?-1:1)*e.deltaY; e.preventDefault(); } }, {passive:false});
+})();
+$('track').addEventListener('click', e=>{ const b=e.target.closest('.ev'); if(!b) return;
+  state.day=+b.dataset.day; state.mode=b.dataset.mode; updateTimeline(); scrollToSelected(true);
+  if(state.point) computeView(); load(); });
+/* ---------- my location: blue dot with the direction the phone faces ---------- */
+const me = {marker:null, ring:null, ll:null, heading:null, watch:null, orient:false};
+function drawMe(){
+  if(!me.ll) return;
+  if(!me.marker){
+    me.ring=L.circle(me.ll,{radius:me.acc||0,color:'#1a73e8',weight:1,opacity:.35,fillColor:'#1a73e8',fillOpacity:.12,interactive:false}).addTo(map);
+    me.marker=L.marker(me.ll,{icon:L.divIcon({className:'',html:'<div class="me"><div class="cone" hidden></div><div class="dotc"></div></div>',iconSize:[26,26],iconAnchor:[13,13]}),keyboard:false,interactive:false,zIndexOffset:500}).addTo(map);
+  } else { me.marker.setLatLng(me.ll); me.ring.setLatLng(me.ll).setRadius(me.acc||0); }
+  const cone=me.marker.getElement()?.querySelector('.cone');
+  if(cone){ cone.hidden=me.heading==null; if(me.heading!=null) cone.style.transform=`rotate(${me.heading}deg)`; }
+}
+function onOrient(e){
+  let h = e.webkitCompassHeading!=null ? e.webkitCompassHeading            // iOS: degrees from north
+        : (e.absolute || e.type==='deviceorientationabsolute') && e.alpha!=null ? 360-e.alpha : null; // Android
+  if(h==null) return;
+  h=(h+((screen.orientation&&screen.orientation.angle)||0)+360)%360;
+  if(me.heading==null || Math.abs(((h-me.heading+540)%360)-180)>2){ me.heading=h; drawMe(); }
+}
+function startOrientation(){ // iOS asks permission, and only from a tap
+  if(me.orient) return;
+  const go=()=>{ me.orient=true; addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation', onOrient, true); };
+  if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function')
+    DeviceOrientationEvent.requestPermission().then(r=>{ if(r==='granted') go(); }).catch(()=>{});
+  else if(window.DeviceOrientationEvent) go();
+}
+function watchMe(onFirst){
+  if(me.watch!=null){ if(onFirst && me.ll) onFirst(me.ll); return; }
+  let first=onFirst;
+  me.watch=navigator.geolocation.watchPosition(p=>{
+    me.ll=L.latLng(p.coords.latitude,p.coords.longitude); me.acc=p.coords.accuracy;
+    if(!me.orient && p.coords.heading!=null && !isNaN(p.coords.heading) && p.coords.speed>1) me.heading=p.coords.heading;
+    drawMe(); if(first){ first(me.ll); first=null; }
+  }, err=>{ if(first) toast('לא הצלחנו לאתר את המיקום'); navigator.geolocation.clearWatch(me.watch); me.watch=null; first=null; },
+  {enableHighAccuracy:true, timeout:15000, maximumAge:10000});
+}
+$('locate').onclick = ()=>{
+  if(!navigator.geolocation) return toast('הדפדפן לא מאפשר איתור מיקום');
+  startOrientation();
+  watchMe(ll=>{ map.setView(ll, Math.max(map.getZoom(),12)); selectPoint(ll); });
+};
+// if location was already allowed, show the blue dot right away (no prompt)
+try{ navigator.permissions && navigator.permissions.query({name:'geolocation'}).then(r=>{ if(r.state==='granted') watchMe(); }).catch(()=>{}); }catch(e){}
+
+/* ---------- top bar: the chosen place's name, and search by name ---------- */
+let searchQ=null;
+function showPlaceName(){
+  const inp=$('searchIn'), p=state.point; if(document.activeElement===inp) return;
+  $('searchClr').hidden=!p;
+  if(!p){ inp.value=''; return; }
+  const fav=state.favs.find(f=>f.id===state.favId);
+  if(fav && fav.named){ inp.value=fav.name; return; }
+  inp.value=p._place || fav?.name || '';
+  if(!p._place) placeFor(p).then(n=>{ if(state.point===p && document.activeElement!==inp) inp.value=n || fav?.name || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`; });
+}
+const hideResults=()=>{ $('results').hidden=true; $('results').innerHTML=''; };
+$('searchIn').addEventListener('focus', e=>{ e.target.select(); $('searchClr').hidden=false; });
+// Suggestions as you type come from Photon (OpenStreetMap search built for this; fair use, no key).
+let picking=false, sugT=null, sugCtl=null;
+$('results').addEventListener('pointerdown', ()=>{ picking=true; });
+$('searchIn').addEventListener('blur', ()=>setTimeout(()=>{
+  if(picking || document.activeElement===$('searchIn')) return;
+  hideResults(); showPlaceName(); window.scrollTo(0,0);
+}, 250));
+$('searchClr').onclick=()=>{ hideResults(); $('searchIn').value=''; if(document.activeElement!==$('searchIn')) clearPoint(); $('searchIn').focus(); };
+function photonLabel(pr){
+  const title = pr.name || [pr.street, pr.housenumber].filter(Boolean).join(' ') || '';
+  const sub=[]; for(const v of [pr.name && pr.street ? pr.street : null, pr.city, pr.county, pr.state, pr.country]) if(v && v!==title && !sub.includes(v)) sub.push(v);
+  return {title, sub:sub.join(', ')};
+}
+async function suggest(q, all){
+  if(sugCtl) sugCtl.abort(); const ctl=sugCtl=new AbortController();
+  try{
+    const c=map.getCenter();
+    const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lang=default&limit=6&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}`, {signal:ctl.signal});
+    if(!r.ok) throw new Error(r.status);
+    const feats=(await r.json()).features||[], box=$('results'); box.innerHTML='';
+    if(ctl!==sugCtl || document.activeElement!==$('searchIn')) return;
+    if(!feats.length){ if(all) box.innerHTML='<div class="none">לא נמצאו תוצאות</div>'; else { hideResults(); return; } }
+    for(const f of feats){
+      const {title, sub}=photonLabel(f.properties||{}); if(!title) continue;
+      const btn=document.createElement('button'); btn.type='button';
+      const t=document.createElement('span'); t.textContent=title;
+      const sm=document.createElement('small'); sm.textContent=sub; btn.append(t, sm);
+      btn.onclick=()=>{
+        picking=false; hideResults();
+        const [lon,lat]=f.geometry.coordinates, ll=L.latLng(lat,lon); ll._place=title;
+        const big=['city','town','country','state','county','region'].includes(f.properties.osm_value) || f.properties.type==='city';
+        $('searchIn').blur(); window.scrollTo(0,0);
+        map.setView(ll, Math.max(map.getZoom(), big?11:13)); selectPoint(ll);
+      };
+      box.append(btn);
+    }
+    box.hidden=false;
+  }catch(err){ if(err.name!=='AbortError' && all) toast('החיפוש לא הצליח'); }
+  finally{ picking=false; }
+}
+$('searchIn').addEventListener('input', e=>{
+  const q=e.target.value.trim(); clearTimeout(sugT);
+  if(q.length<2){ if(sugCtl) sugCtl.abort(); hideResults(); return; }
+  sugT=setTimeout(()=>suggest(q), 250);
+});
+$('searchForm').addEventListener('submit', e=>{
+  e.preventDefault(); clearTimeout(sugT); const q=$('searchIn').value.trim(); if(q.length>=2) suggest(q, true);
+});
+let toastTimer;
+function toast(msg, retry, ms=3500){
+  const t=$('toast'); t.innerHTML=''; t.append(msg);
+  if(retry){ const b=document.createElement('button'); b.textContent='נסו שוב'; b.onclick=()=>{t.hidden=true; retry();}; t.append(b); }
+  t.hidden=false; clearTimeout(toastTimer); if(!retry) toastTimer=setTimeout(()=>t.hidden=true, ms);
+}
+function setStatus(msg, loading){ $('topSpin').hidden=!loading; if(msg && !loading) toast(msg); }
+
+/* ---------- legend & colors ---------- */
+const RED_STOPS = [[0,[255,175,90,0]],[0.15,[255,180,95,0]],[0.3,[255,165,80,70]],[0.5,[255,125,55,135]],[0.7,[236,60,50,185]],[0.88,[190,25,75,210]],[1,[140,20,95,225]]];
+function ramp(stops, v){
+  if(v<=stops[0][0]) return stops[0][1];
+  for(let i=1;i<stops.length;i++){ if(v<=stops[i][0]){ const [p0,c0]=stops[i-1],[p1,c1]=stops[i], f=(v-p0)/(p1-p0);
+    return c0.map((x,j)=>x+(c1[j]-x)*f); } }
+  return stops[stops.length-1][1];
+}
+
+/* ---------- cloud forecast (Open-Meteo) ---------- */
+// One request per grid point brings 5 days of hourly data, so switching day or sunset/sunrise costs nothing.
+// Open-Meteo counts every location as one call (free: 600/min, 5,000/hour, 10,000/day, per IP). To stay well inside:
+//  · forecasts are kept on the device (IndexedDB) for CACHE_TTL, so reopening the app costs nothing; older ones,
+//    up to KEEP_TTL, are still shown at once on opening and refreshed quietly behind the map;
+//  · grid spacings are powers of two, so a coarse grid is a subset of a finer one and zooming reuses points;
+//  · every request goes through one paced queue that stays under our own per-minute/hour budget.
+const CACHE_TTL = 2*3600e3, KEEP_TTL = 12*3600e3, BUDGET_MIN = 480, BUDGET_HOUR = 4500;
+const cache = new Map(); // `${lat},${lon}` -> {t0, low[], mid[], high[], low2[], mid2[], high2[], at}
+// Two forecast models, scored separately and averaged. One model alone missed a red sunset across the whole
+// country (26.11.2026): the models disagree most about scattered low clouds over the sea, which decide whether
+// the light gets through. Open-Meteo prices a request by variables × models, so 3 × 2 = 6 (≤ 10) is still one call.
+const MODELS = ['ecmwf_ifs','icon_seamless'], SUF = ['','2'], LAYERS = ['low','mid','high'];
+const LAYERS_ALL = SUF.flatMap(s=>LAYERS.map(l=>l+s));
+const fresh = k => { const r=cache.get(k); return !!r && !!r.low2 && Date.now()-r.at < CACHE_TTL; };
+const keyPt = k => { const [a,b]=k.split(',').map(Number); return [a,b,k]; };
+function offset(lat, lon, az, km){
+  return [lat + km*Math.cos(az*D2R)/111.32, lon + km*Math.sin(az*D2R)/(111.32*Math.cos(lat*D2R))];
+}
+const idb = (()=>{ // tiny IndexedDB wrapper; silently does nothing where storage is unavailable
+  let dbp=null;
+  const open=()=>dbp||(dbp=new Promise((res,rej)=>{ const r=indexedDB.open('redsky',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('fc'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }));
+  return {
+    async loadAll(){ try{ const db=await open(); return await new Promise(res=>{ const out=[], tx=db.transaction('fc','readwrite');
+      tx.objectStore('fc').openCursor().onsuccess=e=>{ const c=e.target.result; if(!c) return res(out);
+        if(Date.now()-c.value.at>KEEP_TTL) c.delete(); else out.push([c.key,c.value]); c.continue(); };
+      tx.onerror=()=>res(out); }); }catch(e){ return []; } },
+    async put(entries){ try{ const db=await open(), st=db.transaction('fc','readwrite').objectStore('fc'); entries.forEach(([k,v])=>st.put(v,k)); }catch(e){} },
+  };
+})();
+async function fetchChunk(pts){
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p[0].toFixed(3)).join(',')
+    +'&longitude='+pts.map(p=>p[1].toFixed(3)).join(',')
+    +'&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&models='+MODELS.join(',')+'&timezone=GMT&timeformat=unixtime&past_days=1&forecast_days=5';
+  const r = await fetch(url);
+  if(r.status===429) throw Object.assign(new Error('rate'),{rate:true});
+  if(!r.ok) throw new Error('forecast '+r.status);
+  let j = await r.json(); if(!Array.isArray(j)) j=[j];
+  const f = a => Float32Array.from(a, v => v==null?0:v/100), now=Date.now(), put=[];
+  j.forEach((loc,i)=>{ const H=loc.hourly, rec={t0:H.time[0]/3600, at:now};
+    MODELS.forEach((m,n)=>{ for(const l of LAYERS) rec[l+SUF[n]]=f(H['cloud_cover_'+l+'_'+m]); });
+    cache.set(pts[i][2], rec); put.push([pts[i][2], rec]); });
+  idb.put(put);
+}
+// paced queue: one request at a time, never more than our budget per minute / hour
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const sent = store.get('sent', []).filter(([t])=>Date.now()-t<3600e3); // [time, locations] — survives reopening
+const used = ms => sent.reduce((a,[t,n])=>Date.now()-t<ms?a+n:a, 0);
+const inflight = new Map(); let chain = Promise.resolve();
+// the "loading more detail" pill: on while any reason holds it
+const finerWhy = new Set();
+function finer(why, on){ on ? finerWhy.add(why) : finerWhy.delete(why); $('finer').hidden = !finerWhy.size; }
+function ensure(pts, alive=()=>true){
+  const waits=new Set(), todo=[];
+  for(const p of pts){ if(fresh(p[2])) continue; const j=inflight.get(p[2]); if(j){ j.alive.push(alive); waits.add(j.pr); } else todo.push(p); }
+  for(let i=0;i<todo.length;i+=100){
+    const job={pts:todo.slice(i,i+100), alive:[alive]};
+    job.pr = chain = chain.catch(()=>{}).then(()=>runJob(job));
+    job.pts.forEach(p=>inflight.set(p[2],job));
+    job.pr.catch(()=>{}).finally(()=>job.pts.forEach(p=>{ if(inflight.get(p[2])===job) inflight.delete(p[2]); }));
+    waits.add(job.pr);
+  }
+  return Promise.all(waits);
+}
+async function runJob(job){
+  for(let tries=0;;tries++){
+    if(!job.alive.some(f=>f())) return;               // nobody needs these points any more (map moved on)
+    const pts=job.pts.filter(p=>!fresh(p[2])); if(!pts.length) return;
+    if(used(3600e3)+pts.length>BUDGET_HOUR) throw Object.assign(new Error('hour'),{rate:true,hour:true});
+    if(used(60e3)+pts.length>BUDGET_MIN){              // wait for the oldest requests to leave the 1-minute window
+      await sleep(2000);  // no indicator here: the map pill shows only while part of the screen has no data at all
+      tries--; continue;
+    }
+    sent.push([Date.now(), pts.length]); store.set('sent', sent.filter(([t])=>Date.now()-t<3600e3));
+    try{ return await fetchChunk(pts); }
+    catch(e){ if(e.rate && tries<6){   /* the limit is per network address: another device on the same Wi-Fi can use it up */ toast('שירות התחזית מגביל בקשות כרגע. ממשיך אוטומטית בעוד דקה…'); await sleep(61000); continue; } throw e; }
+  }
+}
+function at(rec, layer, hourF){
+  const a=rec[layer], x=Math.max(0,Math.min(a.length-1.001, hourF-rec.t0)), i=Math.floor(x);
+  return a[i]+(a[i+1]-a[i])*(x-i);
+}
+// grids: spacing from NEST (powers of two) so coarse points are always also fine points
+const NEST = [0.125, 0.25, 0.5, 1, 2, 4], NEAR_MAX = 620, FAR_MAX = 200;
+// Israel and its edges: here the near grid is always kept at full detail (0.125°, ≈ the forecast model's own
+// spacing), whatever the zoom. Red patches are often only 20–50 km wide and vanish on a coarser grid, so a
+// zoomed-out map used to look far calmer than the same place zoomed in. The whole region is ~600 points,
+// fetched once per 2 h and shared by every zoom, sunrise and sunset.
+const REGION = [29.4, 34.2, 33.45, 36.0];
+function lattice(box, step){
+  const [s,w,n,e]=box, lat0=Math.floor(s/step)*step, lon0=Math.floor(w/step)*step;
+  const nLat=Math.floor(n/step)-Math.floor(s/step)+2, nLon=Math.floor(e/step)-Math.floor(w/step)+2, keys=[];
+  for(let i=0;i<nLat;i++) for(let k=0;k<nLon;k++) keys.push(+(lat0+i*step).toFixed(3)+','+(+(lon0+k*step).toFixed(3)));
+  return {lat0,lon0,step,nLat,nLon,keys};
+}
+const stepFor = (box, max, min=0) => NEST.find(st=>st>=min && lattice(box,st).keys.length<=max) || 4;
+function fill(g, hourF, fallback){ // values at the event time; points not loaded (yet) borrow from the coarser grid
+  const N=g.keys.length; for(const l of LAYERS_ALL) g[l]=new Float32Array(N);
+  g.keys.forEach((k,i)=>{ const r=cache.get(k);
+    if(r && r.low2){ for(const l of LAYERS_ALL) g[l][i]=at(r,l,hourF); }
+    else if(fallback){ const [la,lo]=k.split(',').map(Number); for(const l of LAYERS_ALL) g[l][i]=sampleGrid(fallback,l,la,lo); } });
+  return g;
+}
+async function load(){
+  const id = ++state.reqId, alive = () => id===state.reqId; updateTimeline();
+  finer('load', false);
+  const c = map.getCenter(), ev = eventFor(c.lat, c.lng);
+  if(!ev){ setStatus('אין שקיעה או זריחה ביום הזה כאן'); return; }
+  const hourF = ev.time.getTime()/3600000;
+  // near grid: the screen, fine. far grid: screen + the stretch toward the sun the light crosses, coarse (≥1°)
+  const b = map.getBounds().pad(0.08), clamp = v => Math.max(-85, Math.min(85, v));
+  const view=[clamp(b.getSouth()), b.getWest(), clamp(b.getNorth()), b.getEast()];
+  const cut=[Math.max(view[0],REGION[0]), Math.max(view[1],REGION[1]), Math.min(view[2],REGION[2]), Math.min(view[3],REGION[3])];
+  const near = cut[0]<cut[2] && cut[1]<cut[3] ? cut : view;   // over Israel: just the part of the screen inside the region
+  const corners=[[near[0],near[1]],[near[0],near[3]],[near[2],near[1]],[near[2],near[3]]], all=corners.concat(corners.map(([la,lo])=>offset(la,lo,ev.az,PATH_KM*0.85)), corners.map(([la,lo])=>offset(la,lo,ev.az+180,150)));
+  const far=[clamp(Math.min(...all.map(p=>p[0]))), Math.min(...all.map(p=>p[1])), clamp(Math.max(...all.map(p=>p[0]))), Math.max(...all.map(p=>p[1]))];
+  const N = lattice(near, stepFor(near, NEAR_MAX)), G = lattice(far, stepFor(far, FAR_MAX, Math.max(1, N.step)));
+  const need = g => g.keys.filter(k=>!fresh(k)).map(keyPt);   // not loaded, or older than CACHE_TTL
+  const missing = g => g.keys.filter(k=>!cache.has(k)).length; // nothing saved at all
+  const show = (nearG, farG) => { setStatus(''); /* a map is up: the top spinner goes, the pill tells the rest */ scoreGrids(nearG, farG, ev.az); state.F={near:nearG, far:farG, az:ev.az, time:ev.time}; render(); updatePoint(); };
+  try{
+    // Saved forecasts (even a few hours old) go on the map at once; fresh ones replace them quietly.
+    const quick = !missing(G);
+    if(quick) show(fill(N, hourF, fill(G, hourF)), G);
+    else setStatus('', true);
+    await ensure(need(G), alive); if(!alive()) return;
+    fill(G, hourF);
+    // Stage 1: the finest grid whose missing points fit in what's left of this minute's budget, so a first map
+    // arrives without waiting. Stage 2: the full-detail grid fills in behind it (it can take up to a minute).
+    let base = G;
+    if(missing(N)){   // part of the screen has no data yet: coarse first, then the pill while the detail fills in
+      const room = Math.max(40, BUDGET_MIN - used(60e3));
+      const st = NEST.find(x=>x>=N.step && lattice(near,x).keys.filter(k=>!fresh(k)).length<=room) || G.step;
+      if(st>N.step && st<G.step){
+        const M = lattice(near, st);
+        show(fill(M, hourF, G), G);
+        await ensure(need(M), alive); if(!alive()) return;
+        base = fill(M, hourF, G); show(base, G);
+      } else show(fill(N, hourF, G), G);
+      finer('load', true);
+      const tick=setInterval(()=>{ if(alive()) show(fill(N, hourF, base), G); }, 2500);
+      try{ await ensure(need(N), alive); } finally{ clearInterval(tick); if(alive()) finer('load', false); }
+      if(!alive()) return;
+    } else if(need(N).length){  // everything is on the map, just not up to date: refresh without the pill
+      if(!quick) show(fill(N, hourF, G), G);
+      setStatus('');
+      await ensure(need(N), alive); if(!alive()) return;
+    }
+    show(fill(N, hourF, G), G); setStatus('');
+  }catch(err){
+    console.error('forecast load failed', err);
+    if(!alive()) return;
+    setStatus('');
+    if(err.hour) toast('הגענו למכסת הבקשות לשעה הזו. נסו שוב מאוחר יותר.');
+    else toast('לא הצלחנו לטעון את תחזית העננים.', load);
+  }
+}
+
+/* ---------- sampling & red-sky model ---------- */
+function sampleGrid(g, layer, lat, lon){
+  let y=(lat-g.lat0)/g.step, x=(lon-g.lon0)/g.step;
+  y=Math.max(0,Math.min(g.nLat-1.001,y)); x=Math.max(0,Math.min(g.nLon-1.001,x));
+  const i=Math.floor(y), k=Math.floor(x), fy=y-i, fx=x-k, W=g.nLon, arr=g[layer];
+  const a=arr[i*W+k], b=arr[i*W+k+1], c=arr[(i+1)*W+k], d=arr[(i+1)*W+k+1];
+  return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;
+}
+const inGrid = (g, lat, lon) => lat>=g.lat0 && lon>=g.lon0 && lat<=g.lat0+(g.nLat-1)*g.step && lon<=g.lon0+(g.nLon-1)*g.step;
+const sample = (layer, lat, lon) => sampleGrid(state.F.near, layer, lat, lon);
+const sampleAny = (layer, lat, lon) => { const F=state.F; return sampleGrid(inGrid(F.near,lat,lon)?F.near:F.far, layer, lat, lon); };
+/* The chance of red clouds above a spot = (is there cloud to paint) × (does sunlight reach it in the glow)
+   × (can it be seen from the ground), computed for each forecast model and averaged (scoreBoth).
+   Open-Meteo layers are 0–3, 3–8 and 8+ km, but clouds don't fill a layer: they sit in a slab inside it. */
+const SLAB = {low:[0.5,2], mid:[3,6], high:[8,11]};   // km
+const OPAC = {low:0.95, mid:0.9, high:0.5};            // chance a cloud stops the light; cirrus is thin
+const RUN_KM = 40;     // a ray running sideways through a slab meets a new, independent cloud every ~40 km
+const HIGH_H = SLAB.high[0], RAY_STEP = 20, RAYS = 5;
+// Sunlight reaching the base of a cloud at height h (km) while the sun is δ below the horizon: the ray leaves the
+// cloud heading down toward the sun, passes its lowest point δ·R away and climbs again. Each slab it crosses stops
+// it with chance OPAC·cover, and every RUN_KM it runs inside a slab adds another such chance.
+// δ is stepped over the whole glow (sunset → the cloud's last light); the result is half the best moment, half the average.
+function pathLight(h, cloudAt){
+  const dmax=Math.sqrt(2*h/R_EFF); let best=0, sum=0;
+  for(let k=1;k<=RAYS;k++){
+    const del=dmax*k/(RAYS+1), zAt=x=>h-x*del+x*x/(2*R_EFF), inside={}; let T=1;
+    for(let x=0; x<PATH_KM && T>0.005; x+=RAY_STEP){
+      const z0=zAt(x), z1=zAt(x+RAY_STEP), lo=Math.min(z0,z1), hi=Math.max(z0,z1);
+      if(lo>SLAB.high[1]) break;                          // above all clouds
+      for(const L in SLAB){
+        const [a,b]=SLAB[L], ov=Math.min(hi,b)-Math.max(lo,a);
+        if(ov<=0){ inside[L]=false; continue; }
+        const c=OPAC[L]*cloudAt(L, x+RAY_STEP/2);
+        if(!inside[L]) T*=1-c;                            // entering the slab
+        T*=Math.pow(1-c, ov/(hi-lo)*RAY_STEP/RUN_KM);     // running inside it
+        inside[L]=true;
+      }
+    }
+    best=Math.max(best,T); sum+=T;
+  }
+  return 0.5*best+0.5*sum/RAYS;
+}
+// How much colour a layer of cover c can show: scattered patches little, broken 40–70% the most. A full mid deck
+// shows less (lit only at a grazing angle, no blue sky for contrast). A full high sheet is thin cirrus that glows
+// through, so it keeps full value (26.11.2026: a full cirrus sheet with a clear edge 450 km west lit the whole country).
+const canvas = (c, thin) => c<=0.1 ? 0 : c<0.4 ? (c-0.1)/0.3 : (c<=0.7||thin) ? 1 : 1-0.4*(c-0.7)/0.3;
+// Calibration: the raw score is raised to this power so that only clearly good setups get high numbers
+// (raw 0.5 → 35%, 0.7 → 59%, 0.9 → 85%).
+const PICKY = 1.5;
+// Low clouds from ~1 km up take the colour too. A low deck hides the clouds above only when it is nearly closed (90%+).
+const LOW_CANVAS_H = 1.0;
+const lowHide = low => 1 - 0.9*Math.min(1, Math.max(0, (low - 0.9)/0.1));
+function scoreFrom(low, mid, high, cloudAt){
+  const cl=canvas(low), cm=canvas(mid), ch=canvas(high,true);
+  const sLow  = cl>0 ? cl*pathLight(LOW_CANVAS_H, cloudAt) : 0;
+  const sMid  = cm>0 ? cm*pathLight(SLAB.mid[0], cloudAt) : 0;
+  const sHigh = ch>0 ? ch*pathLight(SLAB.high[0], cloudAt)*(1-OPAC.mid*mid) : 0; // a mid deck below hides the high clouds
+  const upper = 1-(1-sMid)*(1-sHigh);
+  return {s:Math.pow(1-(1-sLow)*(1-upper*lowHide(low)), PICKY), low, mid, high};
+}
+// The chance is computed at the forecast grid points themselves and then interpolated between them.
+// Interpolating the clouds first and scoring after made the map depend on the zoom: a coarse grid averages
+// overcast and clear patches into "partly cloudy", which scores higher than either. The light path toward
+// the sun always reads the far grid (≥1°), so it's the same at every zoom too.
+// Both models scored on their own clouds (never mixed), then averaged. get(layer) reads this point, cloudAt(layer, x) the path.
+function scoreBoth(get, cloudAt){
+  let s=0; const r={low:0, mid:0, high:0};
+  SUF.forEach(u=>{ s+=scoreFrom(get('low'+u), get('mid'+u), get('high'+u), (layer,x)=>cloudAt(layer+u,x)).s;
+    for(const l of LAYERS) r[l]+=get(l+u)/SUF.length; });
+  r.s=s/SUF.length; return r;
+}
+function scoreGrids(near, far, az){
+  for(const g of [far, near]){
+    g.s=new Float32Array(g.keys.length);
+    g.keys.forEach((k,i)=>{ const [lat,lon]=k.split(',').map(Number), dLat=Math.cos(az*D2R)/111.32, dLon=Math.sin(az*D2R)/(111.32*Math.cos(lat*D2R));
+      g.s[i]=scoreBoth(l=>g[l][i], (layer,x)=>sampleGrid(far, layer, lat+x*dLat, lon+x*dLon)).s; });
+  }
+}
+function redScore(lat, lon){
+  const avg = l => SUF.reduce((a,u)=>a+sampleAny(l+u,lat,lon),0)/SUF.length; // shown cloud cover: mean of the models
+  return {s:sampleAny('s',lat,lon), low:avg('low'), mid:avg('mid'), high:avg('high')};
+}
+
+/* ---------- point refinement: dense forecast along the chosen point's sunrise and sunset directions ----------
+   One fetch covers every sunrise and sunset in the timeline: the sun's azimuth drifts well under 1° over 5 days,
+   so each direction's line is laid out once (for the middle day) and reused for all days. */
+const FINE = 0.05, MODES = ['sunrise','sunset'];
+// distances along the sun line: every 10 km up to 150 km, then every 30 km (far clouds matter, but not at fine detail)
+const LINE_X = [...Array.from({length:16},(_,i)=>i*10), ...Array.from({length:15},(_,i)=>180+i*30)];
+const snap = v => +(Math.round(v/FINE)*FINE).toFixed(3);
+async function fetchFine(p){
+  const K=(a,b)=>a+','+b, lines={};
+  for(const m of MODES){ const ev=eventFor(p.lat,p.lng,2,m); if(!ev) continue; lines[m]=[];
+    for(const x of LINE_X){ const [la,lo]=offset(p.lat,p.lng,ev.az,x), sn=x<=150?snap:v=>+(Math.round(v/0.25)*0.25).toFixed(3); lines[m].push(K(sn(la),sn(lo))); } }
+  const la0=+(Math.floor(p.lat/FINE)*FINE).toFixed(3), lo0=+(Math.floor(p.lng/FINE)*FINE).toFixed(3), la1=+(la0+FINE).toFixed(3), lo1=+(lo0+FINE).toFixed(3);
+  const box=[K(la0,lo0),K(la0,lo1),K(la1,lo0),K(la1,lo1)];
+  const keys=[...new Set([...Object.values(lines).flat(),...box])];
+  await ensure(keys.map(keyPt));
+  if(keys.some(k=>!cache.has(k))) throw new Error('missing');
+  return {p, n:keys.length, lines, box, fy:(p.lat-la0)/FINE, fx:(p.lng-lo0)/FINE, memo:new Map()};
+}
+function scoreOf(f, day, mode){
+  if(!f.lines[mode]) return null;
+  const id=day+mode; if(f.memo.has(id)) return f.memo.get(id);
+  const ev=eventFor(f.p.lat,f.p.lng,day,mode); if(!ev) return null;
+  const hF=ev.time.getTime()/3600000, v=(k,l)=>at(cache.get(k),l,hF), b=f.box, fx=f.fx, fy=f.fy;
+  const bil=l=>(v(b[0],l)*(1-fx)+v(b[1],l)*fx)*(1-fy)+(v(b[2],l)*(1-fx)+v(b[3],l)*fx)*fy;
+  const line={}; for(const l of LAYERS_ALL) line[l]=f.lines[mode].map(k=>v(k,l));
+  const along=(arr,x)=>{ let k=0; while(k<LINE_X.length-2 && LINE_X[k+1]<x) k++; const t=Math.min(1,Math.max(0,(x-LINE_X[k])/(LINE_X[k+1]-LINE_X[k]))); return arr[k]+(arr[k+1]-arr[k])*t; };
+  const r=scoreBoth(bil, (layer,x)=>along(line[layer], x));
+  r.time=ev.time; f.memo.set(id,r); return r;
+}
+async function refinePoint(){
+  const p=state.point; if(!p) return;
+  state.fine={p, loading:true}; updatePoint();
+  try{ const f=await fetchFine(p); if(state.point!==p) return; state.fine=f; if(state.favId!=null && !favData.has(state.favId)) favData.set(state.favId, f); }
+  catch(err){ if(state.point!==p) return; state.fine={p, error:true}; }
+  updatePoint();
+}
+function fineScore(day=state.day, mode=state.mode){
+  const f=state.fine; if(!f || f.p!==state.point || f.loading || f.error) return null;
+  return scoreOf(f, day, mode);
+}
+
+/* ---------- favourite places (kept on this device) ---------- */
+// Each saved place gets the same dense forecast as a selected point; on opening the app we look for good chances.
+const GOOD = 0.55;
+state.favs = store.get('favs', []); state.favId = null;
+const favData = new Map(); // id -> fine forecast object, or {error}
+const saveFavs = () => store.set('favs', state.favs.map(({id,name,lat,lng,named})=>({id,name,lat,lng,named})));
+const dayName = i => { const d=new Date(); d.setDate(d.getDate()+i); return i===0?'היום':i===1?'מחר':'ב'+d.toLocaleDateString('he-IL',{weekday:'long'}); };
+const modeName = m => m==='sunset'?'שקיעה':'זריחה';
+function favEvents(f){ // every upcoming sunrise/sunset with its score
+  const out=[], now=Date.now()-20*60000;
+  for(let d=0; d<DAYS; d++) for(const m of MODES){ const r=scoreOf(f,d,m); out.push({d, m, r, past:!r || r.time.getTime()<now}); }
+  return out;
+}
+function favBest(f){ return favEvents(f).filter(e=>!e.past).sort((a,b)=>b.r.s-a.r.s)[0]; }
+async function refreshFavs(only){
+  for(const fav of state.favs){
+    if(only && fav.id!==only) continue;
+    try{ favData.set(fav.id, await fetchFine(L.latLng(fav.lat,fav.lng))); }
+    catch(e){ favData.set(fav.id, {error:true}); if(e.rate) break; }
+    if(!$('favPanel').hidden) renderFavs();
+  }
+  favAlert(!only);
+}
+function favAlert(announce){
+  const good=state.favs.map(fav=>{ const f=favData.get(fav.id); const b=f&&!f.error?favBest(f):null; return b&&b.r.s>=GOOD?{fav,b}:null; })
+    .filter(Boolean).sort((a,b)=>a.b.d-b.b.d || b.b.r.s-a.b.r.s);
+  $('favDot').hidden=!good.length;
+  if(announce && good.length){ const {fav,b}=good[0];
+    toast(`סיכוי טוב לשמיים אדומים ב${fav.name}: ${dayName(b.d)} ב${modeName(b.m)} (${Math.round(b.r.s*100)}%)`+(good.length===2?', ובעוד מקום אחד':good.length>2?`, ובעוד ${good.length-1} מקומות`:''), null, 7000); }
+}
+function renderFavs(){
+  const el=$('favPanel');
+  if(!state.favs.length){ el.innerHTML='<h3>המקומות שלי</h3><div class="empty">עוד לא שמרתם מקומות. בחרו נקודה במפה, פתחו את נתוני הנקודה ולחצו על "שמירה".</div>'; return; }
+  el.innerHTML='<h3>המקומות שלי</h3>'+state.favs.map(fav=>{
+    const f=favData.get(fav.id); let strip='', best='<span class="spin" style="display:inline-block;vertical-align:-1px"></span>';
+    if(f && f.error) best='לא הצלחנו לטעון תחזית';
+    else if(f){
+      strip='<span class="strip">'+favEvents(f).map(e=>{ const c=e.r?ramp(RED_STOPS,e.r.s):null;
+        return `<i class="${e.past?'past':''}" title="${dayName(e.d)}, ${modeName(e.m)}${e.r?' '+Math.round(e.r.s*100)+'%':''}" style="${c&&c[3]>20?`background:rgba(${c[0]|0},${c[1]|0},${c[2]|0},${(c[3]/255).toFixed(2)})`:''}"></i>`; }).join('')+'</span>';
+      const b=favBest(f);
+      best = b && b.r.s>=0.3 ? `הכי טוב: ${dayName(b.d)} ב${modeName(b.m)} <b>${Math.round(b.r.s*100)}%</b>` : 'אין סיכוי של ממש בימים הקרובים';
+    }
+    return `<div class="fav"><button class="go" data-id="${fav.id}"><span class="nm"></span>${strip}<span class="best">${best}</span></button>
+      <button class="del" data-del="${fav.id}" aria-label="מחיקה" title="מחיקה">×</button></div>`;
+  }).join('');
+  [...el.querySelectorAll('.go .nm')].forEach((n,i)=>n.textContent=state.favs[i].name); // names are user text: set safely
+}
+$('favPanel').addEventListener('click', e=>{
+  const del=e.target.closest('[data-del]'), go=e.target.closest('.go');
+  if(del){ const id=+del.dataset.del; state.favs=state.favs.filter(f=>f.id!==id); favData.delete(id); saveFavs();
+    if(state.favId===id) state.favId=null; renderFavs(); favAlert(false); updateFavRow(); return; }
+  if(go){ const fav=state.favs.find(f=>f.id===+go.dataset.id); if(!fav) return; openPanel('fav');
+    const ll=L.latLng(fav.lat,fav.lng); map.setView(ll, Math.max(map.getZoom(),10)); selectPoint(ll, fav.id); openPanel('point'); }
+});
+// Default name for a saved place. Two OpenStreetMap lookups:
+//  1. Nominatim (fast, reliable): the settlement or neighbourhood the point is in.
+//  2. Overpass (public servers are often busy, so it's optional): the nearest named settlement, junction or
+//     landmark within a few km; replaces the first name when it answers in time.
+async function settlementName(lat, lng){
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=he&lat=${lat}&lon=${lng}`);
+  if(!r.ok) throw new Error('nominatim '+r.status);
+  const j=await r.json(), a=j.address||{};
+  return a.village||a.town||a.city||a.hamlet||a.isolated_dwelling||a.suburb||a.neighbourhood||a.locality||a.natural||null;
+}
+async function nearestFeature(lat, lng){
+  const A=r=>`(around:${r},${lat},${lng})`;
+  const q=`[out:json][timeout:8];(
+    node${A(6000)}[place~"^(city|town|village|hamlet|suburb|neighbourhood|quarter|locality|isolated_dwelling|farm)$"][name];
+    node${A(4000)}[highway=motorway_junction][name];
+    node${A(4000)}[junction][name];
+    node${A(3000)}[natural~"^(peak|spring|cape|cliff)$"][name];
+    node${A(3000)}[tourism~"^(viewpoint|attraction)$"][name];
+    node${A(3000)}[historic~"^(archaeological_site|ruins|castle|fort|monument)$"][name];
+  );out tags 300;`;
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(), 9000);
+  try{
+    const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',signal:ctl.signal,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+    if(!r.ok) return null;
+    const k=Math.cos(lat*D2R); let best=null, bd=Infinity;
+    for(const e of (await r.json()).elements||[]){
+      const name=e.tags['name:he']||e.tags.name, d=Math.hypot(e.lat-lat,(e.lon-lng)*k);
+      if(name && d<bd){ bd=d; best=name; }
+    }
+    return best;
+  } finally { clearTimeout(to); }
+}
+function autoName(fav){
+  const apply=name=>{
+    if(!name || fav.named || !state.favs.includes(fav)) return;
+    let n=name, i=2; while(state.favs.some(f=>f!==fav && f.name===n)) n=`${name} ${i++}`;
+    fav.name=n; saveFavs();
+    const inp=$('favName');
+    if(state.favId===fav.id){ const sel=document.activeElement===inp; inp.value=n; if(sel) inp.select(); }
+    if(!$('favPanel').hidden) renderFavs();
+  };
+  let precise=false;
+  nearestFeature(fav.lat, fav.lng).then(n=>{ if(n){ precise=true; apply(n); } }).catch(()=>{});
+  settlementName(fav.lat, fav.lng).then(n=>{ if(!precise) apply(n); }).catch(err=>console.warn('place name lookup failed', err));
+}
+function updateFavRow(){
+  const row=$('favRow'), p=state.point; row.hidden=!p; if(!p) return;
+  const fav=state.favs.find(f=>f.id===state.favId);
+  $('starBtn').setAttribute('aria-pressed', String(!!fav)); $('starBtn').querySelector('span').textContent = fav?'שמור':'שמירה';
+  $('starBtn').querySelector('path').setAttribute('fill', fav?'currentColor':'none');
+  const inp=$('favName'); inp.hidden=!fav; if(fav && document.activeElement!==inp) inp.value=fav.name;
+}
+$('starBtn').onclick=()=>{
+  const p=state.point; if(!p) return;
+  if(state.favId!=null){ const id=state.favId; state.favs=state.favs.filter(f=>f.id!==id); favData.delete(id); state.favId=null; }
+  else { let n=state.favs.length+1; while(state.favs.some(f=>f.name==='מקום '+n)) n++;
+    const fav={id:Date.now(), name:'מקום '+n, lat:+p.lat.toFixed(5), lng:+p.lng.toFixed(5)}; state.favs.push(fav); state.favId=fav.id; autoName(fav);
+    if(state.fine && state.fine.p===p && !state.fine.loading && !state.fine.error) favData.set(fav.id, state.fine); else refreshFavs(fav.id);
+    setTimeout(()=>{ $("favName").focus(); $("favName").select(); }, 80); }
+  saveFavs(); updateFavRow(); favAlert(false);
+};
+$('favName').addEventListener('input', e=>{ const fav=state.favs.find(f=>f.id===state.favId); if(!fav) return; fav.name=e.target.value.trim()||fav.name; fav.named=true; saveFavs(); showPlaceName(); });
+$('favName').addEventListener('keydown', e=>{ if(e.key==='Enter') e.target.blur(); });
+
+/* ---------- rendering ---------- */
+let redOverlay=null, viewOverlay=null, pinMarker=null;
+function paint(fn, stops){
+  const size=map.getSize(), cols=Math.min(140,Math.max(60,Math.round(size.x/9))), rows=Math.max(20,Math.round(cols*size.y/size.x));
+  const cv=document.createElement('canvas'); cv.width=cols; cv.height=rows;
+  const ctx=cv.getContext('2d'), img=ctx.createImageData(cols,rows);
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const ll=map.containerPointToLatLng([(c+0.5)/cols*size.x,(r+0.5)/rows*size.y]);
+    const col=ramp(stops,fn(ll.lat,ll.lng)), o=(r*cols+c)*4;
+    img.data[o]=col[0]; img.data[o+1]=col[1]; img.data[o+2]=col[2]; img.data[o+3]=col[3];
+  }
+  ctx.putImageData(img,0,0);
+  return L.imageOverlay(cv.toDataURL(), map.getBounds(), {interactive:false}).addTo(map);
+}
+function render(){
+  if(redOverlay) map.removeLayer(redOverlay); redOverlay=null;
+  if(!state.F) return;
+  if(state.show.red) redOverlay=paint((la,lo)=>redScore(la,lo).s, RED_STOPS);
+  colorVP();
+}
+
+/* ---------- viewpoints (OpenStreetMap tourism=viewpoint, saved in viewpoints.json) ----------
+   Shown from VP_ZOOM in; each dot is filled by the red-sky chance there for the chosen sunrise/sunset. */
+const VP_ZOOM = 10, VP_ALL = 13; // named viewpoints from zoom 10, the unnamed ones too from zoom 13
+let vpData=null, vpNamed=null, vpRest=null, vpLoading=null;
+const vpRenderer = L.canvas({pane:'vp', padding:0.3});
+function loadVP(){
+  return vpLoading ||= fetch('viewpoints.json').then(r=>r.json()).then(j=>{ vpData=j.v; }).catch(()=>{ vpLoading=null; toast('לא הצלחנו לטעון את נקודות התצפית'); });
+}
+const vpRadius = () => map.getZoom()>=VP_ALL ? 7 : 5.5;
+function vpMarker([la,lo,name,dir]){
+  const m=L.circleMarker([la,lo],{renderer:vpRenderer, radius:vpRadius(), weight:2, color:'#fff', fillColor:'#2e8b57', fillOpacity:1, bubblingMouseEvents:false});
+  m.vpName=name; m.vpDir=parseDir(dir);
+  if(name) m.bindTooltip(name,{direction:'top', offset:[0,-6]});
+  m.on('click', ()=>{ const ll=L.latLng(la,lo); if(name) ll._place=name; const open=anyPanel(); if(open && open!=='point') openPanel(open); selectPoint(ll); });
+  return m;
+}
+function renderVP(){
+  const z=map.getZoom(), on=state.show.vp;
+  if(on && z>=VP_ZOOM && !vpData){ loadVP().then(()=>{ if(vpData) renderVP(); }); return; }
+  if(vpData && !vpNamed){ vpNamed=L.layerGroup(vpData.filter(v=>v[2]).map(vpMarker)); vpRest=L.layerGroup(vpData.filter(v=>!v[2]).map(vpMarker)); }
+  if(!vpNamed) return;
+  for(const [g,minZ] of [[vpNamed,VP_ZOOM],[vpRest,VP_ALL]]){
+    const want=on && z>=minZ;
+    if(want && !map.hasLayer(g)) g.addTo(map); else if(!want && map.hasLayer(g)) map.removeLayer(g);
+  }
+  colorVP();
+}
+// OSM "direction" of a viewpoint: a compass word, degrees, or a range like 200-300. Returns [from,to] in degrees.
+const CMP={N:0,NNE:22.5,NE:45,ENE:67.5,E:90,ESE:112.5,SE:135,SSE:157.5,S:180,SSW:202.5,SW:225,WSW:247.5,W:270,WNW:292.5,NW:315,NNW:337.5};
+function parseDir(d){
+  if(!d) return null; d=String(d).trim().toUpperCase().split(';')[0];
+  const one=v=>CMP[v]!=null?CMP[v]:isFinite(+v)&&v!==''?+v:null;
+  if(d.includes('-')){ const [a,b]=d.split('-').map(one); return a!=null&&b!=null?[a,b]:null; }
+  const v=one(d); return v==null?null:[v-45,v+45]; // a single direction ≈ a 90° view
+}
+const angIn=(az,[a,b])=>{ const w=((b-a)%360+360)%360||360, x=((az-a)%360+360)%360; return x<=w+20 || x>=360-20; };
+// Red sky a viewpoint can see: the chance overhead, or further out toward the sun, worth less the further it is
+// (distant clouds sit low over the horizon). Red = strong and near, orange = weaker or further away.
+const VP_X=[0,10,20,35,50,70,100,140];
+const vpWeight=d=>d<=15?1:Math.max(0.25,1-(d-15)/120*0.75);
+function scoreAny(lat, lon){ return {s:sampleAny('s',lat,lon)}; }
+// Directions a viewpoint looks for red sky: toward the sun, and away from it, where clouds are lit from the front
+// (e.g. the Dead Sea shore looking east at sunset). Front-lit clouds glow less and only nearby ones impress,
+// so that side counts 0.7, only up to 50 km, and marks a viewpoint (purple) only from 40%.
+const VP_SIDES=[{off:0,f:1,max:Infinity},{off:180,f:0.7,max:50}], VP_ANTI_MIN=0.4;
+const HE_DIR=['צפון','צפון-מזרח','מזרח','דרום-מזרח','דרום','דרום-מערב','מערב','צפון-מערב'];
+const heDir=az=>HE_DIR[Math.round((((az%360)+360)%360)/45)%8];
+function vpSeen(m){
+  const ll=m.getLatLng(), F=state.F; let sun={v:redScore(ll.lat,ll.lng).s, d:0, az:null}, anti={v:0, d:0, az:null};
+  for(const {off,f,max} of VP_SIDES){
+    const az=F.az+off;
+    if(m.vpDir && !angIn(((az%360)+360)%360, m.vpDir)) continue;   // a viewpoint tagged as facing elsewhere doesn't see this side
+    for(const x of VP_X){ if(!x) continue; if(x>max) break;
+      const [la,lo]=offset(ll.lat,ll.lng,az,x);
+      if(!inGrid(F.near,la,lo) && !inGrid(F.far,la,lo)) break;    // no forecast out there
+      const s=scoreAny(la,lo).s*vpWeight(x)*f;
+      if(off){ if(s>anti.v) anti={v:s,d:x,az}; } else if(s>sun.v) sun={v:s,d:x,az:null};
+    }
+  }
+  return anti.v>=VP_ANTI_MIN && anti.v>sun.v ? anti : sun;
+}
+function colorVP(){
+  if(!vpNamed) return;
+  const b=map.getBounds().pad(0.2), r=vpRadius();
+  for(const g of [vpNamed,vpRest]) if(map.hasLayer(g)) g.eachLayer(m=>{
+    if(!b.contains(m.getLatLng())) return;
+    const {v,d,az}=state.F ? vpSeen(m) : {v:0,d:0,az:null};
+    m.setStyle({fillColor: v<0.3?'#2e8b57':az!=null?'#8e44c9':v>=0.55?'#e5322d':'#f08a3c', radius: v>=0.55?r+1.5:r});   // purple: front-lit clouds on the side away from the sun
+    const note = v>=0.3 ? (d ? `שמיים אדומים במרחק כ-${d} ק״מ ${az==null?`לכיוון ה${state.mode==='sunset'?'שקיעה':'זריחה'}`:`לכיוון ${heDir(az)}`}` : 'סיכוי לשמיים אדומים מעל הנקודה') : '';
+    const tip=[m.vpName, note].filter(Boolean).join(' · ');
+    if(tip){ if(m.getTooltip()) m.setTooltipContent(tip); else m.bindTooltip(tip,{direction:'top', offset:[0,-6]}); }
+    else if(m.getTooltip()) m.unbindTooltip();
+  });
+}
+map.on('zoomend', renderVP); map.on('moveend', colorVP); renderVP();
+
+/* ---------- selected point ---------- */
+function verdict(s){ return s>=0.75?['מרהיב','var(--good)']:s>=0.55?['טוב','var(--good)']:s>=0.3?['בינוני','var(--mid)']:['נמוך','var(--low)']; }
+function selectPoint(ll, favId=null){
+  state.point=ll; state.favId=favId;
+  if(!pinMarker) pinMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="pin"><svg viewBox="0 0 34 44"><path d="M17 43C17 43 3 26.5 3 16a14 14 0 0 1 28 0c0 10.5-14 27-14 27z" fill="#e5322d" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="5.2" fill="#fff"/></svg></div>',iconSize:[40,52],iconAnchor:[20,51]}),keyboard:false,interactive:false,zIndexOffset:1000}).addTo(map);
+  else pinMarker.setLatLng(ll);
+  state.view=null; renderView(); updatePoint(); computeView(); showPlaceName();
+  const known=favId!=null && favData.get(favId);   // a saved place may already have its forecast
+  if(known && !known.error){ known.p=ll; known.memo.clear(); state.fine=known; updatePoint(); } else refinePoint();
+}
+map.on('click', e=>{
+  // a tap on the map while a panel is open only closes it; the point panel reopens from its button
+  const open=anyPanel(); if(open){ openPanel(open); return; }
+  selectPoint(e.latlng);
+});
+function clearPoint(){
+  state.point=null; state.view=null;
+  [pinMarker,viewOverlay].forEach(l=>l&&map.removeLayer(l)); pinMarker=viewOverlay=null; updatePoint(); showPlaceName();
+}
+function drawSunLine(){
+  const svg=$('sunsvg'); svg.innerHTML='';
+  if(!state.point) return; const ev=eventFor(state.point.lat,state.point.lng); if(!ev) return;
+  const W=innerWidth, H=innerHeight, r=$('map').getBoundingClientRect();
+  const P=map.latLngToContainerPoint(state.point), px=P.x+r.left, py=P.y+r.top;
+  const ux=Math.sin(ev.az*D2R), uy=-Math.cos(ev.az*D2R); // Mercator keeps angles, so azimuth maps straight to screen
+  const top=$('searchForm').getBoundingClientRect().bottom+20, bot=$('tl').getBoundingClientRect().top-14, M=26;
+  const box=[M, top, W-M, bot]; // usable screen area
+  // slab intersection of the ray P + t·u with the box
+  let t0=0, t1=Infinity;
+  for(const [p,u,lo,hi] of [[px,ux,box[0],box[2]],[py,uy,box[1],box[3]]]){
+    if(Math.abs(u)<1e-9){ if(p<lo||p>hi) return; continue; }
+    let a=(lo-p)/u, b=(hi-p)/u; if(a>b) [a,b]=[b,a]; t0=Math.max(t0,a); t1=Math.min(t1,b);
+  }
+  if(!(t1>t0+40)) return;
+  const S=16, ex=px+ux*(t1-S), ey=py+uy*(t1-S);           // sun icon centre, just inside the edge
+  const ax=px+ux*(t1-S-22), ay=py+uy*(t1-S-22);           // arrow tip
+  const sx=px+ux*t0, sy=py+uy*t0;
+  const ang=Math.atan2(uy,ux)/D2R, up=state.mode==='sunrise';
+  svg.innerHTML=`<defs><radialGradient id="sg"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffaa50" stop-opacity="0"/></radialGradient></defs>
+    <line x1="${sx}" y1="${sy}" x2="${ax-ux*6}" y2="${ay-uy*6}" stroke="#ff9a3c" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <path d="M-9,-6 L0,0 L-9,6" transform="translate(${ax},${ay}) rotate(${ang})" fill="none" stroke="#ff9a3c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${ex}" cy="${ey}" r="24" fill="url(#sg)"/>
+    <g transform="translate(${ex-14},${ey-14})" color="#7a3d00"><circle cx="14" cy="14" r="13" fill="#ffc46b" stroke="#fff" stroke-width="2"/>${sunIcon(up).replace('<svg ','<svg width="28" height="28" ')}</g>`;
+}
+map.on('move zoom resize', ()=>drawSunLine()); addEventListener('resize', ()=>drawSunLine());
+function updatePoint(){
+  const badge=$('badge'), pan=$('pointPanel'), p=state.point;
+  drawSunLine(); updateTimeline();
+  if(!p || !state.F){ badge.hidden=true; }
+  const fine = p ? fineScore() : null;
+  const r = fine || (p && state.F ? redScore(p.lat,p.lng) : null);
+  if(r){ badge.hidden=false; badge.textContent=Math.round(r.s*100)+'%'; badge.style.background=verdict(r.s)[1]; }
+  if(pan.hidden) return;
+  updateFavRow(); const body=$('pointBody');
+  if(!p){ body.innerHTML='<div class="empty">הקישו על המפה כדי לבחור נקודה.</div>'; return; }
+  const ev=eventFor(p.lat,p.lng), label=state.mode==='sunset'?'שקיעה':'זריחה';
+  let html='';
+  if(r){
+    const [vw,vc]=verdict(r.s);
+    html+=`<div class="pt-head"><span class="score" style="color:${vc}">${Math.round(r.s*100)}%</span><span class="verdict">סיכוי ${vw} לשמיים אדומים</span></div>
+      <div class="pt-sub">${ev?`${label} ב-${fmtTime(ev.time)}, לכיוון ${compass(ev.az)}`:''}</div>`;
+    const f=state.fine;
+    if(f && f.p===p){
+      const note = fine ? `מחושב לפי ${f.n} נקודות תחזית לאורך כיוון השמש`
+        : f.loading ? '<span class="spin"></span>מדייק לפי התחזית בכיוון השמש…'
+        : f.error ? 'לא הצלחנו לדייק. מוצגת הערכה לפי הרשת הכללית' : '';
+      if(note) html+=`<div class="pt-sub" style="display:flex;gap:6px;align-items:center">${note}</div>`;
+    }
+  } else html+='<div class="empty">טוען תחזית…</div>';
+  const v=state.view;
+  html+='<div class="kv">';
+  if(r) html+=`<span>עננים נמוכים</span><span class="v">${Math.round(r.low*100)}%</span>`;
+  html+=`<span>גובה הנקודה</span><span class="v">${v&&!v.error?Math.round(v.elev)+' מ׳':'…'}</span></div>`;
+  if(!v) html+='<div class="empty" style="margin-top:12px;display:flex;gap:8px;align-items:center"><span class="spin"></span>מחשב שדה ראייה…</div>';
+  else if(v.error) html+='<div class="empty" style="margin-top:12px">לא הצלחנו לטעון נתוני גובה.</div>';
+  else html+=roseSvg(v, ev?ev.az:null)+facingText(v);
+  body.innerHTML=html;
+}
+// Compass rose: one wedge per 22.5°, length = share of that direction you can see (out to the horizon)
+function roseSvg(v, sunAz){
+  const C=85, r0=16, R=64, n=v.sectors.length;
+  let s=`<svg class="rose" viewBox="0 0 170 170" role="img" aria-label="כמה רואים לכל כיוון">`;
+  s+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--line)"/><circle cx="${C}" cy="${C}" r="${(R+r0)/2}" fill="none" stroke="var(--line)" stroke-dasharray="2 3"/>`;
+  v.sectors.forEach((f,i)=>{
+    if(f<0.005) return;
+    const a0=(i-0.5)*360/n*D2R, a1=(i+0.5)*360/n*D2R, rr=r0+(R-r0)*Math.sqrt(Math.min(1,f)); // sqrt so small shares still show
+    const P=(a,r)=>`${(C+r*Math.sin(a)).toFixed(1)},${(C-r*Math.cos(a)).toFixed(1)}`;
+    s+=`<path d="M${P(a0,r0)} L${P(a0,rr)} A${rr},${rr} 0 0 1 ${P(a1,rr)} L${P(a1,r0)} A${r0},${r0} 0 0 0 ${P(a0,r0)}Z" fill="var(--view)" fill-opacity="${0.35+0.55*Math.min(1,f)}"/>`;
+  });
+  if(sunAz!=null){ const x=C+(R+9)*Math.sin(sunAz*D2R), y=C-(R+9)*Math.cos(sunAz*D2R);
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#ffb547" stroke="var(--panel-solid)" stroke-width="2"/>`; }
+  s+=`<text x="${C}" y="10" text-anchor="middle">צ</text><text x="${C}" y="167" text-anchor="middle">ד</text>
+      <text x="164" y="${C+4}" text-anchor="middle">מז</text><text x="7" y="${C+4}" text-anchor="middle">מע</text>
+      <circle cx="${C}" cy="${C}" r="3.5" fill="var(--accent)"/></svg>`;
+  return s;
+}
+function facingText(v){
+  const top = v.dirs.map((f,i)=>[f,i]).sort((a,b)=>b[0]-a[0]).filter(([f])=>f>=0.08).slice(0,3);
+  const list = top.length ? top.map(([f,i])=>`${DIRS[i]} ${Math.round(f*100)}%`).join(' · ') : 'השטח סביב חסום כמעט לכל הכיוונים';
+  const dir=state.mode==='sunset'?'השקיעה':'הזריחה';
+  const hz = v.horizonDeg<0.4 ? `האופק לכיוון ${dir} פתוח` : v.horizonDeg<2 ? `האופק לכיוון ${dir} מוגבה מעט (${v.horizonDeg.toFixed(1)}°)` : `רכס חוסם את ${dir} במרחק ${v.horizonKm.toFixed(1)} ק״מ`;
+  return `<div class="facing">${top.length?'צופה בעיקר ל':''}${list}</div><div class="pt-sub" style="text-align:center">${hz} · נראים ${v.pct}% מהשטח עד האופק (${Math.round(v.radius)} ק״מ)</div>`;
+}
+
+/* ---------- terrain & viewshed ---------- */
+// Radius = distance at which terrain up to TARGET_KM high can still peek over the earth's curve for this observer.
+const TARGET_KM = 0.9, tiles=new Map();
+function tile(z,x,y){
+  const key=z+'/'+x+'/'+y; if(tiles.has(key)) return tiles.get(key);
+  const p=new Promise((res,rej)=>{
+    const img=new Image(); img.crossOrigin='anonymous';
+    img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.drawImage(img,0,0);
+      const d=g.getImageData(0,0,256,256).data, e=new Float32Array(65536);
+      for(let i=0;i<65536;i++) e[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768; res(e); };
+    img.onerror=()=>rej(new Error('tile'));
+    img.src=`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+  });
+  tiles.set(key,p); p.catch(()=>tiles.delete(key)); return p;
+}
+const worldPx=(z,lat,lon)=>{ const n=256*2**z, s=Math.sin(lat*D2R); return [(lon+180)/360*n, (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]; };
+async function elevGrid(z, lat, lon, R){
+  const dLat=R/111.32, dLon=R/(111.32*Math.cos(lat*D2R));
+  const [x0,y0]=worldPx(z,lat+dLat,lon-dLon), [x1,y1]=worldPx(z,lat-dLat,lon+dLon);
+  const need=[]; for(let ty=Math.floor(y0/256);ty<=Math.floor(y1/256);ty++) for(let tx=Math.floor(x0/256);tx<=Math.floor(x1/256);tx++) need.push([tx,ty]);
+  const T=new Map(await Promise.all(need.map(([x,y])=>tile(z,x,y).then(e=>[x+'/'+y,e]))));
+  return (la,lo)=>{ const [px,py]=worldPx(z,la,lo), tx=Math.floor(px/256), ty=Math.floor(py/256), e=T.get(tx+'/'+ty);
+    if(!e) return 0; const v=e[(Math.floor(py)-ty*256)*256+(Math.floor(px)-tx*256)]; return v<0?0:v; };
+}
+async function computeView(){
+  const p=state.point; if(!p) return;
+  let elev, VR;
+  try{
+    const near=await elevGrid(10, p.lat, p.lng, 1);
+    const h=near(p.lat,p.lng)/1000+0.002;
+    VR=Math.min(160, Math.max(40, Math.sqrt(2*R_EFF*h)+Math.sqrt(2*R_EFF*TARGET_KM)));
+    elev=await elevGrid(VR>90?9:10, p.lat, p.lng, VR);   // z9 (~250 m) is plenty for the far range
+  }catch(e){ if(state.point===p){ state.view={error:true}; updatePoint(); } return; }
+  if(state.point!==p) return;
+  const dLat=VR/111.32, dLon=VR/(111.32*Math.cos(p.lat*D2R));
+  const N=640, cell=2*VR/N, out=new Uint8Array(N*N), h0=elev(p.lat,p.lng)/1000+0.002;
+  const kmLat=1/111.32, kmLon=1/(111.32*Math.cos(p.lat*D2R)), RAYS=2048, NS=16;
+  const stepAt=d=>Math.min(cell*0.9, Math.max(0.1, d*0.004));
+  const secVis=new Float64Array(NS), secTot=new Float64Array(NS);
+  const ev=eventFor(p.lat,p.lng), sunAz=ev?ev.az:270;
+  const trace=(azDeg, mark)=>{
+    const sa=Math.sin(azDeg*D2R), ca=Math.cos(azDeg*D2R), sec=Math.round(azDeg/(360/NS))%NS; let maxA=-Infinity, maxD=0;
+    for(let d=0.1; d<=VR; d+=stepAt(d)){
+      const dx=d*sa, dy=d*ca, e=elev(p.lat+dy*kmLat, p.lng+dx*kmLon)/1000;
+      const a=(e - d*d/(2*R_EFF) - h0)/d;
+      if(mark){
+        // a spot counts as visible when something 10 m tall standing there can be seen (area-weighted by d)
+        const vis = a + 0.010/d >= maxA, w=d*stepAt(d);
+        secTot[sec]+=w; if(vis){ secVis[sec]+=w; const ix=Math.floor((dx+VR)/cell), iy=Math.floor((VR-dy)/cell); if(ix>=0&&iy>=0&&ix<N&&iy<N) out[iy*N+ix]=1; }
+      }
+      if(a>maxA && d>0.3){ maxA=a; maxD=d; }
+    }
+    return [maxA,maxD];
+  };
+  for(let i=0;i<RAYS;i++) trace(i/RAYS*360, true);
+  const [hA,hD]=trace(sunAz,false);
+  const sectors=[...secVis].map((v,i)=>v/secTot[i]);
+  const dirs=[]; for(let i=0;i<8;i++){ const a=2*i; dirs.push((secVis[a]+secVis[(a+1)%NS]*0.5+secVis[(a+NS-1)%NS]*0.5)/(secTot[a]+secTot[(a+1)%NS]*0.5+secTot[(a+NS-1)%NS]*0.5)); }
+  let vis=0, tot=0; for(let iy=0;iy<N;iy++) for(let ix=0;ix<N;ix++){ const dx=(ix+0.5)*cell-VR, dy=VR-(iy+0.5)*cell; if(dx*dx+dy*dy<=VR*VR){ tot++; vis+=out[iy*N+ix]; } }
+  const cv=document.createElement('canvas'); cv.width=cv.height=N; const g=cv.getContext('2d'), img=g.createImageData(N,N);
+  const col=[19,170,186];
+  for(let i=0;i<N*N;i++) if(out[i]){ img.data[i*4]=col[0]; img.data[i*4+1]=col[1]; img.data[i*4+2]=col[2]; img.data[i*4+3]=135; }
+  g.putImageData(img,0,0);
+  state.view={ url:cv.toDataURL(), bounds:[[p.lat-dLat,p.lng-dLon],[p.lat+dLat,p.lng+dLon]], elev:h0*1000-2, pct:Math.round(vis/tot*100), radius:VR,
+    horizonDeg:Math.max(0,Math.atan(hA)/D2R), horizonKm:hD, sectors, dirs };
+  updatePoint(); renderView();
+}
+function renderView(){
+  if(viewOverlay){ map.removeLayer(viewOverlay); viewOverlay=null; }
+  if(!state.show.view || !state.view || !state.view.url) return;
+  viewOverlay=L.imageOverlay(state.view.url, state.view.bounds, {interactive:false}).addTo(map);
+}
+
+/* ---------- share card: an image of the forecast plus a message with a navigation link ---------- */
+const navLink = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+const appLink = p => `${location.origin}${location.pathname}?at=${p.lat.toFixed(4)},${p.lng.toFixed(4)}`;
+// "רחוב יוחנן בצפת": the street and town from OpenStreetMap; a name the user gave a saved place wins.
+async function placeFor(p){
+  if(p._place) return p._place;
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(), 5000);
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=he&lat=${p.lat}&lon=${p.lng}`,{signal:ctl.signal});
+    if(!r.ok) return null; const a=(await r.json()).address||{};
+    const town=a.city||a.town||a.village||a.hamlet||a.isolated_dwelling||a.municipality||'';
+    let road=a.road||a.pedestrian||a.footway||'';
+    if(road && !/^(רחוב|רח'|שדרות|שד'|דרך|כביש|סמטת|סמ'|מעלה|מעלות|כיכר|ככר|נתיב|שביל|טיילת|מבוא|משעול|ציר|גשר)/.test(road)) road='רחוב '+road;
+    const spot=a.tourism||a.natural||a.leisure||a.locality||a.suburb||a.neighbourhood||'';
+    return p._place = road ? (town?`${road} ב${town}`:road) : (town || spot || null);
+  } catch(e){ return null; } finally { clearTimeout(to); }
+}
+const share = {p:null, day:0, mode:'sunset', place:'', blob:null};
+function shareInfo(){
+  const {p, day, mode}=share, f=state.fine && state.fine.p===p && !state.fine.loading && !state.fine.error ? state.fine : null;
+  const r = f ? scoreOf(f,day,mode) : (state.F && day===state.day && mode===state.mode ? redScore(p.lat,p.lng) : null);
+  const ev=eventFor(p.lat,p.lng,day,mode), v=state.view && !state.view.error ? state.view : null;
+  return {r, ev, v, f};
+}
+function shareMessage(){
+  const {r, ev}=shareInfo(), p=share.p;
+  const head=`${dayName(share.day)} ${modeName(share.mode)}${share.place?' מ'+share.place:''}`;
+  const chance = r ? `סיכוי ${verdict(r.s)[0]} לשמיים אדומים (${Math.round(r.s*100)}%)` : '';
+  const g = r && r.s>=0.1 ? glowTime(p, share.day, share.mode, r) : null;
+  const when = ev ? `${modeName(share.mode)} ב-${fmtTime(ev.time)}${g?`, העננים צפויים להאדים בסביבות ${fmtTime(g)}`:''}` : '';
+  return [head, [chance, when].filter(Boolean).join(', '), `ניווט: ${navLink(p)}`, `התחזית: ${appLink(p)}`].join('\n');
+}
+// When the clouds should glow: a cloud at height h stays lit until the sun is sqrt(2h/R) below the horizon;
+// the colour is deepest near the end of that window (about 10–15 min after sunset). Uses the layer that drives the score (high clouds glow longer).
+function glowTime(p, day, mode, r){
+  const ev=eventFor(p.lat,p.lng,day,mode); if(!ev || !r) return null;
+  const h = r.high>r.mid ? HIGH_H : 5, dep=Math.sqrt(2*h/R_EFF)/D2R+0.8, dir=mode==='sunset'?1:-1;
+  const alt = t => SunCalc.getPosition(new Date(t), p.lat, p.lng).altitude/D2R;
+  let t=ev.time.getTime();
+  for(let i=0;i<90 && alt(t)>-dep;i++) t+=dir*60000; // step a minute at a time until the sun is deep enough
+  return new Date(t);
+}
+const CARD_C = s => s>=0.55?'#ff5a40':s>=0.3?'#ff9a52':'#aab1c2';
+function wrapLines(ctx, text, maxW, max=2){
+  const out=[]; let line='';
+  for(const w of text.split(/\s+/)){ const t=line?line+' '+w:w; if(ctx.measureText(t).width>maxW && line){ out.push(line); line=w; } else line=t; }
+  if(line) out.push(line);
+  if(out.length>max){ out.length=max; out[max-1]+='…'; }
+  return out;
+}
+async function drawCard(){
+  const cv=$('shareCv'), c=cv.getContext('2d'), W=cv.width, H=cv.height, P=72, R=W-P;
+  try{ await Promise.all(['700 100px Rubik','500 50px Rubik','400 40px Heebo','500 40px Heebo','700 40px Heebo'].map(f=>document.fonts.load(f))); }catch(e){}
+  const {r, ev, v, f}=shareInfo(), s=r?r.s:0, t=Math.min(1,s/0.7), up=share.mode==='sunrise';
+  const mix=(a,b)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t)), rgb=a=>`rgb(${a})`;
+  // sky: grey-blue when the chance is low, burning red-orange when high
+  const g=c.createLinearGradient(0,0,0,880);
+  g.addColorStop(0, rgb(mix([28,32,48],[38,22,58])));
+  g.addColorStop(.55, rgb(mix([62,72,96],[176,44,70])));
+  g.addColorStop(1, rgb(mix([138,148,168],[255,140,64])));
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  // a few cloud streaks catching the light
+  c.save(); c.globalAlpha=.18+.3*t; c.fillStyle=rgb(mix([200,205,215],[255,190,150]));
+  for(const [x,y,w,h] of [[180,520,520,26],[560,600,420,20],[90,690,360,18],[640,450,300,16]]){ c.beginPath(); c.ellipse(x+w/2,y,w/2,h,0,0,7); c.fill(); }
+  c.restore();
+  // sun on the horizon
+  const hy=880, sx=W/2; const glow=c.createRadialGradient(sx,hy,10,sx,hy,330);
+  glow.addColorStop(0,'rgba(255,214,140,.85)'); glow.addColorStop(1,'rgba(255,170,80,0)');
+  c.fillStyle=glow; c.fillRect(0,hy-340,W,340);
+  c.fillStyle='#ffd27a'; c.beginPath(); c.arc(sx,hy,78,Math.PI,0); c.fill();
+  // land silhouette
+  c.fillStyle='#14151f'; c.beginPath(); c.moveTo(0,H); c.lineTo(0,hy+8);
+  for(let x=0;x<=W;x+=20) c.lineTo(x, hy+10-18*Math.sin(x/140)-10*Math.sin(x/53+1)-(x<340?40*Math.sin(x/340*Math.PI):0));
+  c.lineTo(W,H); c.closePath(); c.fill();
+  c.direction='rtl'; c.textAlign='right'; c.textBaseline='alphabetic'; c.fillStyle='#fff';
+  c.font='500 34px Rubik'; c.globalAlpha=.8; c.fillText('שמיים אדומים', R, 104); c.globalAlpha=1;
+  c.font='700 84px Rubik'; c.fillText(`${dayName(share.day)} · ${modeName(share.mode)}`, R, 214);
+  c.font='500 46px Heebo'; let y=286;
+  for(const l of wrapLines(c, share.place || `${p_fmt(share.p)}`, W-2*P)){ c.fillText(l, R, y); y+=58; }
+  // the chance
+  c.font='700 230px Rubik'; c.fillText(r?Math.round(s*100)+'%':'–', R, y+200);
+  c.font='500 48px Heebo'; c.fillText(r?`סיכוי ${verdict(s)[0]} לשמיים אדומים`:'אין עדיין תחזית', R, y+272);
+  // facts on the dark ground
+  const glowT=r && r.s>=0.1 ? glowTime(share.p, share.day, share.mode, r) : null;
+  const facts=[[ev?fmtTime(ev.time):'–', `שעת ה${modeName(share.mode)}`],
+    [glowT?fmtTime(glowT):'–', 'העננים מאדימים'],
+    [r?Math.round(r.low*100)+'%':'–', 'עננים נמוכים'],
+    [r?Math.round(Math.max(r.mid,r.high)*100)+'%':'–', 'עננים גבוהים']];
+  const cw=(W-2*P)/facts.length; c.textAlign='center';
+  facts.forEach(([a,b],i)=>{ const cx=R-cw*(i+.5); c.fillStyle='#fff'; c.font='700 50px Rubik'; c.fillText(a,cx,1000); c.fillStyle='#a3a9ba'; c.font='400 28px Heebo'; c.fillText(b,cx,1042); });
+  if(v){ const hz = v.horizonDeg<0.4?'אופק פתוח':v.horizonDeg<2?`אופק מוגבה מעט (${v.horizonDeg.toFixed(1)}°)`:`רכס במרחק ${v.horizonKm.toFixed(1)} ק״מ`;
+    c.fillStyle='#c9cdd8'; c.font='400 30px Heebo'; c.fillText(`${hz} לכיוון ה${modeName(share.mode)} · גובה ${Math.round(v.elev)} מ׳`, W/2, 1108); }
+  // the coming sunrises and sunsets at this spot
+  if(f){
+    const evs=[]; for(let d=0; d<DAYS; d++) for(const m of MODES){ const x=scoreOf(f,d,m); if(x) evs.push({d,m,s:x.s,past:x.time.getTime()<Date.now()-20*60000}); }
+    const gap=10, bw=(W-2*P-gap*(evs.length-1))/evs.length, top=1170;
+    evs.forEach((e,i)=>{ const x=R-(i+1)*bw-i*gap, sel=e.d===share.day&&e.m===share.mode;
+      c.globalAlpha=e.past?.35:1; c.fillStyle=CARD_C(e.s); c.globalAlpha*= .35+.65*Math.min(1,e.s/0.6);
+      c.beginPath(); c.roundRect(x,top,bw,54,12); c.fill(); c.globalAlpha=e.past?.35:1;
+      if(sel){ c.strokeStyle='#fff'; c.lineWidth=4; c.stroke(); }
+      c.fillStyle='#fff'; c.font='700 24px Rubik'; c.fillText(Math.round(e.s*100)+'%', x+bw/2, top+36);
+      if(e.m==='sunrise'){ c.fillStyle='#a3a9ba'; c.font='400 24px Heebo'; const dn=dayName(e.d).replace(/^ב?יום /,'').replace(/^ב/,''); c.fillText(dn, x-gap/2, top+90); }
+      c.globalAlpha=1; });
+  }
+  c.fillStyle='#7d8396'; c.font='400 26px Heebo'; c.fillText(location.host+location.pathname.replace(/\/$/,''), W/2, H-40);
+  share.blob=null; cv.toBlob(b=>{ share.blob=b; }, 'image/png');
+  $('shareText').textContent=shareMessage();
+}
+const p_fmt = p => `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
+$('shareBtn').onclick=async ()=>{
+  const p=state.point; if(!p) return;
+  Object.assign(share, {p, day:state.day, mode:state.mode});
+  const fav=state.favs.find(x=>x.id===state.favId);
+  share.place = fav && fav.named ? fav.name : (p._place || '');
+  $('sharePlace').value=share.place; $('shareSheet').hidden=false; drawCard();
+  if(!(fav && fav.named) && !p._place){ const n=await placeFor(p); if(n && share.p===p && !$('sharePlace').value){ share.place=n; $('sharePlace').value=n; drawCard(); } else if(!n && !share.place && fav){ share.place=fav.name; $('sharePlace').value=fav.name; drawCard(); } }
+};
+let placeT; $('sharePlace').addEventListener('input', e=>{ share.place=e.target.value.trim(); clearTimeout(placeT); placeT=setTimeout(drawCard, 250); });
+const closeShare=()=>{ $('shareSheet').hidden=true; };
+$('shareClose').onclick=closeShare; $('shareSheet').onclick=e=>{ if(e.target.id==='shareSheet') closeShare(); };
+const shareFile=()=>share.blob && new File([share.blob], 'red-sky.png', {type:'image/png'});
+$('shareGo').onclick=async ()=>{
+  const text=shareMessage(), file=shareFile();
+  // some apps drop the text when an image is attached, so it also goes to the clipboard
+  try{ navigator.clipboard && navigator.clipboard.writeText(text).catch(()=>{}); }catch(e){}
+  try{
+    if(file && navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file], text});
+    else if(navigator.share) await navigator.share({text});
+    else { $('shareSave').click(); $('shareCopy').click(); return; }
+  } catch(e){ if(e.name!=='AbortError') toast('השיתוף לא הצליח. אפשר להעתיק את הטקסט ולשמור את התמונה'); }
+};
+$('shareCopy').onclick=async ()=>{ try{ await navigator.clipboard.writeText(shareMessage()); toast('הטקסט הועתק'); }catch(e){ toast('לא הצלחנו להעתיק'); } };
+$('shareSave').onclick=()=>{ if(!share.blob) return; const a=document.createElement('a'); a.href=URL.createObjectURL(share.blob); a.download='red-sky.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); };
+
+/* ---------- install as an app ---------- */
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+let installEvt = null;
+// Keep the app current. APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself
+// (skipWaiting + claim); when it does, reload once so the page is the new one too. Also, when the app is opened
+// again (iOS keeps the old page in memory for days), ask the server which version is live and reload if it differs.
+const APP_VERSION = 'redsky-v26';
+try{
+  if('serviceWorker' in navigator && window.isSecureContext && window.top===window){
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+      document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') reg.update().catch(()=>{}); });
+    }).catch(()=>{});
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadController && !reloaded){ reloaded = true; location.reload(); } });
+  }
+}catch(e){}
+let lastCheck = 0;
+function checkVersion(){
+  if(Date.now() - lastCheck < 60000) return; lastCheck = Date.now();
+  fetch('sw.js?check=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
+    const live = (t.match(/redsky-v\d+/) || [])[0];
+    let tried = null; try{ tried = sessionStorage.getItem('redsky.reloadedFor'); }catch(e){}
+    if(live && live !== APP_VERSION && tried !== live){
+      try{ sessionStorage.setItem('redsky.reloadedFor', live); }catch(e){}
+      location.reload();
+    }
+  }).catch(()=>{});
+}
+checkVersion();
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkVersion(); });
+window.addEventListener('pageshow', e => { if(e.persisted) checkVersion(); });
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt=e; $('installBtn').hidden=false; });
+window.addEventListener('appinstalled', ()=>{ $('installBtn').hidden=true; installEvt=null; });
+if(!standalone && isIOS) $('installBtn').hidden=false;
+$('installBtn').onclick = async ()=>{
+  if(installEvt){ installEvt.prompt(); const r=await installEvt.userChoice; if(r.outcome==='accepted') $('installBtn').hidden=true; installEvt=null; return; }
+  $('installText').textContent = isIOS
+    ? 'פתחו את הדף ב-Safari, הקישו על כפתור השיתוף (ריבוע עם חץ למעלה) ובחרו "הוסף למסך הבית". האפליקציה תופיע עם אייקון ותיפתח במסך מלא.'
+    : 'בתפריט הדפדפן בחרו "התקנת אפליקציה" או "הוספה למסך הבית".';
+  $('installSheet').hidden=false;
+};
+$('installOk').onclick = ()=>{ $('installSheet').hidden=true; };
+$('installSheet').onclick = e=>{ if(e.target.id==='installSheet') $('installSheet').hidden=true; };
+
+/* ---------- go ---------- */
+let mvT; map.on('moveend', ()=>{ clearTimeout(mvT); mvT=setTimeout(load, 350); });
+map.on('zoomstart', ()=>{ if(redOverlay) redOverlay.setOpacity(0.35); });
+const atParam=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number);
+const deepLink = atParam.length===2 && atParam.every(isFinite) && Math.abs(atParam[0])<=90 ? L.latLng(atParam[0], atParam[1]) : null;
+if(deepLink){ map.setView(deepLink, 11); history.replaceState(null,'',location.pathname); }
+idb.loadAll().then(es=>es.forEach(([k,v])=>{ if(v.low2) cache.set(k,v); })).finally(()=>load().then(()=>{
+  if(deepLink){ selectPoint(deepLink); openPanel('point'); }
+  if(state.favs.length) refreshFavs(); }));
+</script>
+</body>
+</html>

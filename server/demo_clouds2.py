@@ -2,10 +2,12 @@
   ../demo/clouds/<step>.jpg   cloud cover at 0.2° (1800x901): R low, G medium, B high (0-255), rows from 90°N, columns from 180°W
   ../demo/clouds/<step>w.png  700 hPa wind at 0.5° (720x361): R = east wind, G = north wind, 128 = calm, 2 m/s per unit
 The globe draws each layer as its own shell at its own height.
+Writes into $REDSKY_OUT/clouds (default ../globe/clouds).
 Run: server/.venv/bin/python server/demo_clouds2.py"""
 import concurrent.futures as cf
 import datetime as dt
 import json
+import os
 import pathlib
 
 import eccodes
@@ -14,7 +16,7 @@ from PIL import Image
 
 from redsky import ecmwf
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / 'demo' / 'clouds'
+OUT = pathlib.Path(os.environ.get('REDSKY_OUT', pathlib.Path(__file__).resolve().parent.parent / 'globe')) / 'clouds'
 BASE25 = 'https://storage.googleapis.com/ecmwf-open-data'
 CACHE = ecmwf.CACHE
 

@@ -1,2 +1,4 @@
 .claude/
 .DS_Store
+# forecast data: built and published by .github/workflows/pages.yml, never committed
+globe/
