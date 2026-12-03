@@ -259,7 +259,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     </ol>
     <h2 class="sub">איך מזהים שמיים אדומים</h2>
     <p>עננים נצבעים באדום אחרי השקיעה (או לפני הזריחה), כשהשמש כבר מתחת לאופק אבל הקרניים שלה עדיין מגיעות אל העננים מלמטה.</p>
-    <p>לכל נקודה במפה נבדקים שני דברים: האם יש מעליה עננים בינוניים או גבוהים (מ-3 ק״מ ומעלה, כולל ענני נוצה בגובה 8 ק״מ) שיכולים להיצבע, והאם הדרך של קרני השמש אליהם, לאורך מאות קילומטרים לכיוון השמש, פנויה מעננים שיחסמו את האור. כשבוחרים נקודה, התחזית לאורך כיוון השמש שלה נשלפת בצפיפות גבוהה יותר, כדי לדייק את הסיכוי. עננים נמוכים מעל הנקודה מורידים את הסיכוי, כי הם מסתירים את השמיים.</p>
+    <p>לכל נקודה במפה נבדקים שני דברים: האם יש מעליה עננים שיכולים להיצבע (נמוכים מגובה 1 ק״מ, בינוניים, וגבוהים כמו ענני נוצה בגובה 8 ק״מ), והאם הדרך של קרני השמש אליהם, לאורך מאות קילומטרים לכיוון השמש, פנויה מעננים שיחסמו את האור. כשבוחרים נקודה, התחזית לאורך כיוון השמש שלה נשלפת בצפיפות גבוהה יותר, כדי לדייק את הסיכוי. עננים נמוכים מסתירים את השמיים שמעליהם רק כשהם כמעט סוגרים אותם, מ-90% כיסוי ומעלה, ורק אז הם מורידים את הסיכוי.</p>
     <p>הקישו על המפה כדי לבחור נקודה, ופתחו את כפתור הנקודה בצד כדי לראות את הנתונים שלה.</p>
     <p>ציר הזמן למטה נצבע לפי הסיכוי בנקודה שבחרתם, כך שרואים מיד באיזו זריחה או שקיעה כדאי לצאת. מקומות ששומרים בכוכב נבדקים בכל פתיחה של האפליקציה, וכשיש סיכוי טוב באחד מהם תופיע הודעה.</p>
     <p class="small">תחזית עננים: Open-Meteo. גובה פני השטח: Terrain Tiles (AWS). שמות מקומות ונקודות תצפית: OpenStreetMap (Nominatim, Overpass, Photon). זו הערכה מבוססת תחזית, לא הבטחה.</p>
@@ -760,11 +760,16 @@ const canvas = (c, thin) => c<=0.1 ? 0 : c<0.4 ? (c-0.1)/0.3 : (c<=0.7||thin) ? 
 // Calibration: the raw score is raised to this power so that only clearly good setups get high numbers
 // (raw 0.5 → 35%, 0.7 → 59%, 0.9 → 85%).
 const PICKY = 1.5;
+// Low clouds from ~1 km up take the colour too. A low deck hides the clouds above only when it is nearly closed (90%+).
+const LOW_CANVAS_H = 1.0;
+const lowHide = low => 1 - 0.9*Math.min(1, Math.max(0, (low - 0.9)/0.1));
 function scoreFrom(low, mid, high, cloudAt){
-  const cm=canvas(mid), ch=canvas(high,true);
+  const cl=canvas(low), cm=canvas(mid), ch=canvas(high,true);
+  const sLow  = cl>0 ? cl*pathLight(LOW_CANVAS_H, cloudAt) : 0;
   const sMid  = cm>0 ? cm*pathLight(SLAB.mid[0], cloudAt) : 0;
   const sHigh = ch>0 ? ch*pathLight(SLAB.high[0], cloudAt)*(1-OPAC.mid*mid) : 0; // a mid deck below hides the high clouds
-  return {s:Math.pow((1-(1-sMid)*(1-sHigh))*(1-0.9*low), PICKY), low, mid, high};
+  const upper = 1-(1-sMid)*(1-sHigh);
+  return {s:Math.pow(1-(1-sLow)*(1-upper*lowHide(low)), PICKY), low, mid, high};
 }
 // The chance is computed at the forecast grid points themselves and then interpolated between them.
 // Interpolating the clouds first and scoring after made the map depend on the zoom: a coarse grid averages
@@ -1116,7 +1121,7 @@ function updatePoint(){
   } else html+='<div class="empty">טוען תחזית…</div>';
   const v=state.view;
   html+='<div class="kv">';
-  if(r) html+=`<span>עננים נמוכים שמסתירים את השמיים</span><span class="v">${Math.round(r.low*100)}%</span>`;
+  if(r) html+=`<span>עננים נמוכים</span><span class="v">${Math.round(r.low*100)}%</span>`;
   html+=`<span>גובה הנקודה</span><span class="v">${v&&!v.error?Math.round(v.elev)+' מ׳':'…'}</span></div>`;
   if(!v) html+='<div class="empty" style="margin-top:12px;display:flex;gap:8px;align-items:center"><span class="spin"></span>מחשב שדה ראייה…</div>';
   else if(v.error) html+='<div class="empty" style="margin-top:12px">לא הצלחנו לטעון נתוני גובה.</div>';
