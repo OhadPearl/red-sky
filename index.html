@@ -190,7 +190,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <ol>
       <li>הגלובוס מראה איפה בעולם יש עכשיו זריחה או שקיעה. הצד החשוך הוא לילה, והעננים לאורך קו השקיעה והזריחה נצבעים לפי האור שבאמת מגיע אליהם. הסיכוי לשמיים אדומים בנקודה שבחרתם מופיע בסמלים מעל הסרגל ובנתוני הנקודה.</li>
       <li>גררו את הסרגל למטה כדי לנוע בזמן, או לחצו "הפעלה" כדי לראות את הימים הבאים חולפים. הסרגל מתקדם מימין לשמאל.</li>
-      <li>בחרו נקודה: הקישו על הגלובוס, חפשו מקום למעלה או לחצו על כפתור המיקום. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע הזה.</li>
+      <li>בחרו נקודה: הקישו על הגלובוס, חפשו מקום למעלה או לחצו על כפתור המיקום. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
       <li>הכוכב בנתוני הנקודה שומר אותה ברשימת המקומות שלכם.</li>
       <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, לרגע שעל הסרגל. כשבוחרים נקודה, השטח שלא רואים ממנה (עד 80 ק״מ) מוחשך, ומה שרואים נשאר מואר. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
       <li>הזוהר הירוק סביב הקטבים הוא אורות הצפון (והדרום). הוא מצויר בגובה האמיתי שלו, מעל העננים, ומופיע רק בחושך. בנתוני הנקודה מופיע הסיכוי לזוהר ואם העננים שם מסתירים אותו.</li>
@@ -198,7 +198,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <h2 class="sub">איך קוראים את הצבעים</h2>
     <div class="legend">
       <div>העננים מצוירים בשלוש שכבות: נמוכים עד 2 ק״מ, בינוניים בגובה 2–3 ק״מ, וגבוהים מעל 3 ק״מ (מוצגים בגובה 4 ק״מ).</div>
-      <div style="margin-top:8px">שקיפות הצבע על העננים היא הסיכוי לשמיים אדומים שמחושב לאותו מקום, אותו מספר שמופיע בסמלים ובנתוני הנקודה: בסיכוי של 36% הצבע אטום ב-36%. העננים עצמם הולכים ונעלמים כשמתקרבים במפה, כדי שלא יסתירו את הקרקע, והצבעים נשארים. הגוון לפי מיקום השמש: צהוב כ-20 דקות לפני השקיעה, כתום בשקיעה, אדום מעט אחריה, ומג'נטה בקצה. עננים גבוהים נשארים צבועים זמן רב יותר מעננים נמוכים, כי אור השמש ממשיך להגיע אליהם מעבר לקו השקיעה.</div>
+      <div style="margin-top:8px">שקיפות הצבע על העננים היא הסיכוי לשמיים אדומים שמחושב לאותו מקום, אותו מספר שמופיע בסמלים ובנתוני הנקודה: בסיכוי של 36% הצבע אטום ב-36%. העננים עצמם הולכים ונעלמים כשמתקרבים במפה, כדי שלא יסתירו את הקרקע. כשמתקרבים (בערך מאיפה שמופיעים צללי ההרים) נפתח חלון נקי במרכז המסך, והוא מתרחב עם הזום עד שבזום קרוב נשארת רק הילה בשולי המסך, בצבע העננים שמעל אותו מקום. הגוון לפי מיקום השמש: צהוב כ-20 דקות לפני השקיעה, כתום בשקיעה, אדום מעט אחריה, ומג'נטה בקצה. עננים גבוהים נשארים צבועים זמן רב יותר מעננים נמוכים, כי אור השמש ממשיך להגיע אליהם מעבר לקו השקיעה.</div>
       <div class="bar" style="background:linear-gradient(to left,#fff0d2,#ff9e4d 30%,#ff5c2e 55%,#e02942 78%,#80196a)"></div>
       <div style="margin-top:8px">אורות הצפון: ירוק ואדום גבוה מעל העננים, רק בחושך. בשעה הקרובה לפי מפת NOAA, ובהמשך הערכה לפי תחזית עוצמת הסערה (Kp) ל-3 ימים. בנתוני הנקודה רואים גם אם עננים מסתירים אותו.</div>
     </div>
@@ -441,7 +441,8 @@ in vec2 v_merc;
 out vec4 fragColor;
 uniform sampler2D u_cloudA, u_cloudB, u_windA, u_windB;
 uniform highp sampler2DArray u_score;
-uniform float u_f, u_stepSec, u_opac, u_showNight, u_layerH, u_sunColour, u_ownSlab, u_events, u_tRel, u_onlyRed, u_cloudFade;
+uniform float u_f, u_stepSec, u_opac, u_showNight, u_layerH, u_sunColour, u_ownSlab, u_events, u_tRel, u_onlyRed, u_cloudFade, u_edge;
+uniform vec4 u_frame;   // the open part of the screen in device pixels: left, bottom, right, top
 uniform vec3 u_channel;
 ${SUN_GLSL}
 const float R_EFF = 6371.0*1.15;
@@ -493,6 +494,18 @@ void main(){
     float P = pr.x + pr.y + pr.z, mine = dot(pr, u_channel);
     float T = min(0.999, chance*max(pr.x, max(pr.y, pr.z))*smoothstep(5.0, 3.0, alt));
     if(P > 0.001 && mine > 0.0) aR = (1.0 - pow(1.0 - T, mine/P))*lit;
+    // Up close the colour would hide the map. As you zoom in, a clear window opens in the middle of the screen and
+    // widens (u_edge 0 → 1) until only a glow around the edges is left, in the colour of the clouds over that spot.
+    // It opens gradually so colours just beside the point don't look further away than they are.
+    if(u_edge > 0.0){
+      vec2 f = gl_FragCoord.xy;
+      float half_ = 0.5*min(u_frame.z - u_frame.x, u_frame.w - u_frame.y);
+      float dRect = min(min(f.x - u_frame.x, u_frame.z - f.x), min(f.y - u_frame.y, u_frame.w - f.y))/half_;   // 0 at the edge, 1 mid-screen
+      float dRound = 1.0 - length(f - 0.5*(u_frame.xy + u_frame.zw))/half_;                                    // the same, measured as a circle
+      float d = mix(dRound, dRect, smoothstep(0.35, 1.0, u_edge));   // the window opens as a circle and turns into the screen's frame
+      float th = mix(1.25, 0.4, u_edge);                         // where the window ends: past the middle at first, near the edges at the end
+      aR *= 1.0 - smoothstep(th - 0.35, th, d);
+    }
   }
   if(a < 0.004 && aR < 0.004) discard;
   vec3 col = skyLight(alt)*bright;
@@ -538,10 +551,18 @@ const CLOUD_LAYERS = [ // name, drawn height km (real, before exaggeration), cha
   ['low', 1.0, [1, 0, 0], 0.8, 1.0], ['mid', 2.5, [0, 1, 0], 0.7, 2], ['high', 4.0, [0, 0, 1], 0.5, 10]];
 const GLOW_KM = 7;
 // clouds fade out between these zooms (the colours stay): up close they would hide the ground
+// from about the zoom where mountain shadows appear, sunset colours clear from the middle of the screen outward (see CLOUD_FRAG)
+const EDGE_GLOW = z => Math.max(0, Math.min(1, (z - 7.3)/(10 - 7.3)));   // window opens at zoom 7.3, frame only from 10
+// the part of the screen not covered by the time bar, in device pixels from the bottom left (as gl_FragCoord)
+function screenFrame(gl){
+  const vp = gl.getParameter(gl.VIEWPORT), r = devicePixelRatio || 1, bar = document.querySelector('.bottom');
+  const bottom = bar ? Math.max(0, (innerHeight - bar.getBoundingClientRect().top)*r) : 0;
+  return [vp[0], vp[1] + bottom, vp[0] + vp[2], vp[1] + vp[3]];
+}
 const CLOUD_FADE = z => { const t = Math.max(0, Math.min(1, (z - 6.9)/(9.5 - 6.9))); return 1 - t*t*(3 - 2*t); };      // between the medium and high clouds the glow lights up
 
 const UNIFORMS = ['u_projection_fallback_matrix','u_projection_matrix','u_projection_clipping_plane','u_projection_transition','u_projection_tile_mercator_coords',
-  'u_tile','u_score','u_aurora','u_auroraShift','u_auroraRot','u_cloudA','u_cloudB','u_windA','u_windB','u_events','u_tRel','u_sunDec','u_sunLon','u_f','u_stepSec','u_showNight','u_opac','u_channel','u_layerH','u_sunColour','u_ownSlab','u_onlyRed','u_cloudFade','u_view','u_viewBox','u_viewAmt'];
+  'u_tile','u_score','u_aurora','u_auroraShift','u_auroraRot','u_cloudA','u_cloudB','u_windA','u_windB','u_events','u_tRel','u_sunDec','u_sunLon','u_f','u_stepSec','u_showNight','u_opac','u_channel','u_layerH','u_sunColour','u_ownSlab','u_onlyRed','u_cloudFade','u_edge','u_frame','u_view','u_viewBox','u_viewAmt'];
 // field of view from the chosen point: ground the point cannot see is darkened (like a torch on the visible part)
 const VIEW_FRAG = `#version 300 es
 precision highp float;
@@ -662,6 +683,7 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
         const h = km*CLOUD_EXAGGERATION; gl.uniform1f(L.u_elev, elev(h)); gl.uniform3f(L.u_channel, ...mask); gl.uniform1f(L.u_opac, op);
         gl.uniform1f(L.u_layerH, top); gl.uniform1f(L.u_ownSlab, k); gl.uniform1f(L.u_sunColour, show.red ? 1 : 0); gl.uniform1f(L.u_onlyRed, show.clouds ? 0 : 1);
         gl.uniform1f(L.u_cloudFade, CLOUD_FADE(map.getZoom()));
+        gl.uniform1f(L.u_edge, EDGE_GLOW(map.getZoom())); gl.uniform4f(L.u_frame, ...screenFrame(gl));
         this.drawTiles(gl, sh);                // clipped at the planet's edge: exaggerated cloud heights shouldn't poke out
       });
     }
@@ -923,10 +945,10 @@ function keepThumbInView(){
   if(w <= sc.clientWidth) return;
   sc.scrollLeft = -Math.max(0, Math.min(w - sc.clientWidth, x - sc.clientWidth/2));
 }
-// jump to the moment the colour peaks: the sun about 1.5° below the horizon (the minutes that takes depend on latitude)
+// jump to the sunrise or sunset itself: the sun's upper edge on a sea-level horizon (the time on the icon).
+// The expected peak of the colour is in the point panel (peakColour).
 function jumpTo(e){
-  const dir = e.mode === 'sunset' ? 1 : -1; let t = e.t;
-  for(let k = 0; k < 60 && sunAltAt(point.lat, point.lon, t) > -1.5; k++) t += dir*60;
+  const t = e.t;
   slider.value = Math.max(+slider.min, Math.min(+slider.max, t));
   map.flyTo({center: [point.lon, point.lat], zoom: Math.max(map.getZoom(), 3), duration: 900});
   update();
@@ -1013,7 +1035,8 @@ function renderPoint(){
   const word = x => `${dayWord(x.t)} ב${x.mode === 'sunset' ? 'שקיעה' : 'זריחה'}`;
   el.innerHTML = `<div class="pt-name"></div><div class="pt-sub" dir="ltr" style="text-align:right">${point.lat.toFixed(3)}°, ${point.lon.toFixed(3)}°</div>
     ${e ? `<div class="pt-head"><span class="score" style="color:${e.v>=55?'var(--good)':e.v>=30?'var(--mid)':'var(--muted)'}">${e.v==null?'–':e.v+'%'}</span><span class="verdict">${e.v==null?'אין תחזית':verdict(e.v)+' לשמיים אדומים'}</span></div>
-      <div class="pt-sub">${word(e)}, ${fmtTime(e.t)}</div>` : '<div class="empty" style="margin-top:10px">אין זריחה או שקיעה בטווח התחזית כאן.</div>'}
+      <div class="pt-sub">${word(e)}, ${fmtTime(e.t)}</div>
+      ${e.v != null && e.v >= 10 ? (pk => `<div class="kv"><span>שיא הצבע הצפוי</span><span class="v">${fmtTime(pk.t)} · ${LAYER_HE[pk.layer]}</span></div>`)(peakColour(point, e)) : ''}` : '<div class="empty" style="margin-top:10px">אין זריחה או שקיעה בטווח התחזית כאן.</div>'}
     <div class="kv">${bb ? `<span>הכי טוב בימים הקרובים</span><span class="v">${word(bb)}, ${bb.v}%</span>` : ''}</div>
     ${horizonBlock(e)}
     ${auroraBlock()}
@@ -1241,10 +1264,18 @@ async function placeFor(p){
 const share = {p: null, e: null, place: '', blob: null};
 const verdictWord = v => v >= 75 ? 'מרהיב' : v >= 55 ? 'טוב' : v >= 30 ? 'בינוני' : 'נמוך';
 // When the clouds glow most: a cloud at height h stays lit until the sun is sqrt(2h/R) below the horizon; the colour is deepest near the end
-function glowTime(p, e, high){
-  const h = high ? 8 : 3, dep = Math.sqrt(2*h/(6371*1.15))/D2R + 0.8, dir = e.mode === 'sunset' ? 1 : -1;
-  let t = e.t; for(let i = 0; i < 90 && sunAltAt(p.lat, p.lon, t) > -dep; i++) t += dir*60; return t;
+// When the colour should peak: clouds glow reddest shortly before the Earth's shadow reaches them, i.e. when the sun
+// is about sqrt(2h/R) below the horizon (less 0.2°). That depends on the height of the clouds over the spot: ~1° for
+// low clouds (a few minutes after sunset in Israel), ~1.1° for medium, ~2.8° for high ones (~15 minutes after).
+// Uses the same light heights as the globe's cloud layers; by sun angle, so it holds at any latitude.
+function peakColour(p, e){
+  const c = [0, 1, 2].map(ch => cloudAt(p.lat, p.lon, e.t, ch));
+  const layer = c[2] == null ? 'high' : c[2] >= 0.2 ? 'high' : c[1] >= 0.2 ? 'mid' : c[0] >= 0.2 ? 'low' : 'high';
+  const h = {low: 1.0, mid: 2.0, high: 10}[layer], dep = Math.sqrt(2*h/(6371*1.15))/D2R - 0.2, dir = e.mode === 'sunset' ? 1 : -1;
+  let t = e.t; for(let i = 0; i < 120 && sunAltAt(p.lat, p.lon, t) > -dep; i++) t += dir*30;
+  return {t, layer};
 }
+const LAYER_HE = {low: 'עננים נמוכים', mid: 'עננים בינוניים', high: 'עננים גבוהים'};
 function shareInfo(){
   const {p, e} = share, low = cloudAt(p.lat, p.lon, e.t, 0), mid = cloudAt(p.lat, p.lon, e.t, 1), high = cloudAt(p.lat, p.lon, e.t, 2);
   const j = localHorizon(p, e);
@@ -1254,7 +1285,7 @@ function shareMessage(){
   const {p, e} = share, {v, high} = shareInfo();
   const head = `${dayWord(e.t)} ב${modeName(e.mode)}${share.place ? ' מ' + share.place : ''}`;
   const chance = v != null ? `סיכוי ${verdictWord(v)} לשמיים אדומים (${v}%)` : '';
-  const when = `${modeName(e.mode)} ב-${fmtTime(e.t)}${v >= 10 ? `, העננים צפויים להאדים בסביבות ${fmtTime(glowTime(p, e, high))}` : ''}`;
+  const when = `${modeName(e.mode)} ב-${fmtTime(e.t)}${v >= 10 ? `, העננים צפויים להאדים בסביבות ${fmtTime(peakColour(p, e).t)}` : ''}`;
   return [head, [chance, when].filter(Boolean).join(', '), `ניווט: ${navLink(p)}`, `התחזית: ${appLink(p)}`].join('\n');
 }
 const CARD_C = s => s >= 0.55 ? '#ff5a40' : s >= 0.3 ? '#ff9a52' : '#aab1c2';
@@ -1287,7 +1318,7 @@ async function drawCard(){
   for(const l of wrapLines(c, share.place || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`, W - 2*P)){ c.fillText(l, R, y); y += 58; }
   c.font = '700 230px Rubik'; c.fillText(v != null ? v + '%' : '–', R, y + 200);
   c.font = '500 48px Heebo'; c.fillText(v != null ? `סיכוי ${verdictWord(v)} לשמיים אדומים` : 'אין עדיין תחזית', R, y + 272);
-  const facts = [[fmtTime(e.t), `שעת ה${modeName(e.mode)}`], [v >= 10 ? fmtTime(glowTime(p, e, high)) : '–', 'העננים מאדימים'],
+  const facts = [[fmtTime(e.t), `שעת ה${modeName(e.mode)}`], [v >= 10 ? fmtTime(peakColour(p, e).t) : '–', 'העננים מאדימים'],
     [low != null ? Math.round(low*100) + '%' : '–', 'עננים נמוכים'], [upper != null ? Math.round(upper*100) + '%' : '–', 'עננים גבוהים']];
   const cw = (W - 2*P)/facts.length; c.textAlign = 'center';
   facts.forEach(([a, b], i) => { const cx = R - cw*(i + .5); c.fillStyle = '#fff'; c.font = '700 50px Rubik'; c.fillText(a, cx, 1000); c.fillStyle = '#a3a9ba'; c.font = '400 28px Heebo'; c.fillText(b, cx, 1042); });
@@ -1347,7 +1378,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v29';
+const APP_VERSION = 'redsky-v33';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
