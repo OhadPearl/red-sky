@@ -20,7 +20,7 @@ REGION = (29.0, 33.6, 34.0, 36.6)            # south, north, west, east
 MARGIN = 7.0                                  # the light path runs 600 km toward the sun: keep that much around it
 
 t0 = time.time()
-run = ecmwf.latest_run()
+run = ecmwf.run_from_env() or ecmwf.latest_run()   # build_data.py fixes one run for all scripts
 g = ecmwf.grid_info(run)
 src_res, lat_top, lon_left = g['iDirectionIncrementInDegrees'], g['latitudeOfFirstGridPointInDegrees'], g['longitudeOfFirstGridPointInDegrees']
 lats = np.arange(-90, 90 + 1e-9, RES)

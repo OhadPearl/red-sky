@@ -3,6 +3,7 @@ Reads only the three cloud fields out of each forecast file with HTTP range requ
 import concurrent.futures as cf
 import datetime as dt
 import json
+import os
 import pathlib
 import time
 import urllib.error
@@ -36,6 +37,12 @@ def _get(url, rng=None, tries=5):
 
 def run_url(run, step):
     return f'{BASE}/{run:%Y%m%d}/{run:%H}z/ifs/0p1/oper/{run:%Y%m%d%H}0000-{step}h-oper-fc-sfc'
+
+
+def run_from_env():
+    """The run named in $REDSKY_RUN ('YYYY-MM-DDTHH', UTC), or None."""
+    v = os.environ.get('REDSKY_RUN')
+    return dt.datetime.strptime(v, '%Y-%m-%dT%H').replace(tzinfo=dt.timezone.utc) if v else None
 
 
 def latest_run(now=None):

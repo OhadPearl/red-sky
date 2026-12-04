@@ -1,5 +1,5 @@
 // Service worker: keeps the app itself available and fast. Forecast data and map tiles always come from the network.
-const VERSION = 'redsky-v39';
+const VERSION = 'redsky-v41';
 const SHELL = [
   './', './index.html', './flat.html', './manifest.webmanifest', './viewpoints.json', './terrain-worker.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
@@ -29,7 +29,10 @@ self.addEventListener('fetch', e => {
 
   // Pages (the globe, the flat map): network first, skipping the HTTP cache too (GitHub Pages lets it keep a page
   // for 10 minutes), so updates arrive right away; the saved copy of the same page when offline.
-  if (req.mode === 'navigate' || (same && /\/(index\.html|flat\.html)?$/.test(url.pathname))) {
+  // Only the two app pages are saved; any other page in scope (e.g. demo/globe.html, which redirects) just loads.
+  const appPage = same && (url.pathname === scopePath || /\/(index\.html|flat\.html)$/.test(url.pathname));
+  if (req.mode === 'navigate' && !appPage) return;
+  if (appPage && (req.mode === 'navigate' || req.destination === 'document' || req.destination === '')) {
     const key = url.pathname.endsWith('flat.html') ? './flat.html' : './index.html';
     e.respondWith(fetch(req, {cache: 'no-store'}).then(r => { const copy = r.clone(); if (r.ok) caches.open(VERSION).then(c => c.put(key, copy)); return r; })
       .catch(() => caches.match(key)));

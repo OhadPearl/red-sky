@@ -58,7 +58,7 @@ def one(run, s):
     Image.fromarray(np.stack([enc(u), enc(v), np.zeros_like(enc(u))], -1), 'RGB').save(OUT / f'{s:03d}w.png', optimize=True)
 
 
-run = ecmwf.latest_run()
+run = ecmwf.run_from_env() or ecmwf.latest_run()   # build_data.py fixes one run for all scripts
 OUT.mkdir(parents=True, exist_ok=True)
 for old in OUT.glob('*.png'):
     old.unlink()
