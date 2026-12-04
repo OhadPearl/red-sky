@@ -48,9 +48,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .results .none{padding:12px 16px;color:var(--muted)}
 
 /* side buttons and panels */
-.nav{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 74px);z-index:15;display:flex;flex-direction:column;gap:8px}
-.nav button{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font:700 14px var(--f-display);color:var(--fg)}
-.nav svg{width:24px;height:24px;transition:transform .15s linear}
+#dim{font:700 14px var(--f-display);color:var(--fg)}
+#compass svg{width:24px;height:24px;transition:transform .15s linear}
 .side{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + var(--bar-h) + 24px);z-index:15;display:flex;flex-direction:column;gap:8px}
 .side button{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;position:relative}
 .side button[aria-expanded="true"]{background:var(--sel);color:var(--sel-fg)}
@@ -135,7 +134,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* time bar: runs right to left, like Hebrew (earlier on the right) */
 .bottom{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);right:12px;left:12px;z-index:10;padding:10px 14px 8px;border-radius:18px;display:flex;flex-direction:column;gap:6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.clock{font:700 20px var(--f-display);font-variant-numeric:tabular-nums}
+.clock{margin-top:8px;padding:4px 14px;border-radius:999px;font:700 17px var(--f-display);font-variant-numeric:tabular-nums;pointer-events:none}   /* the bar's time, under the search bar */
 .ctrls{display:flex;gap:6px}
 .chip{font-size:14px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--fg)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -146,13 +145,16 @@ select.chip{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px}
 input[type=range]{height:22px}
 input[type=range]::-webkit-slider-thumb{opacity:0}
 input[type=range]::-moz-range-thumb{opacity:0}
-.knob{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:absolute;top:75px;width:30px;height:30px;margin:0;padding:0;border-radius:50%;transform:translate(50%,-50%);
+.knob{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:absolute;top:99px;width:30px;height:30px;margin:0;padding:0;border-radius:50%;transform:translate(50%,-50%);
   display:grid;place-items:center;background:#fff;color:var(--accent);box-shadow:0 1px 6px rgba(0,0,0,.45);touch-action:none;cursor:grab;z-index:2}
 .knob svg{width:13px;height:13px;grid-area:1/1}
 .knob .pa,.knob[aria-pressed="true"] .pl{display:none}
 .knob[aria-pressed="true"] .pa{display:block}
 .knob.fine{width:38px;height:38px;box-shadow:0 0 0 4px rgba(255,106,79,.45),0 1px 6px rgba(0,0,0,.45)}
 .side button[aria-pressed="true"]{background:var(--accent);color:#fff}
+/* the two cloud switches show their colour in the icon (red, light grey) rather than an orange button; dim when off */
+#redBtn[aria-pressed="true"],#cloudsBtn[aria-pressed="true"]{background:var(--panel)}
+#redBtn[aria-pressed="false"] path,#cloudsBtn[aria-pressed="false"] path{fill:#5b6070;stroke:#8a90a0}
 /* field of view being worked out: colour fills the button from the bottom, over and over */
 .side button svg{position:relative;z-index:1}
 .side button.loading{overflow:hidden}
@@ -170,7 +172,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 .ev::after{content:"";position:absolute;left:8px;right:8px;bottom:1px;height:3px;border-radius:2px;background:var(--hot)}
 .ev[data-pct]::before{content:attr(data-pct) "%";position:absolute;top:-6px;inset-inline-end:-6px;font:700 11px/15px var(--f-display);padding:0 4px;border-radius:7px;background:var(--hot);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .ev.sel{background:var(--sel);color:var(--sel-fg)}
-.days{position:relative;height:16px;margin-top:3px;font-size:12px;color:var(--muted)}
+.days{position:relative;height:16px;margin-bottom:8px;font-size:12px;color:var(--muted)}   /* above each day's sunrise and sunset */
 .days span{position:absolute;transform:translateX(50%);white-space:nowrap}
 .pin{width:26px;height:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 .me{position:relative;width:26px;height:26px}
@@ -203,34 +205,33 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     </button>
   </form>
   <div class="results glass" id="results" hidden></div>
+  <div class="clock glass" id="clock" aria-live="off">--:--</div>
 </div>
 
-<div class="nav">
+<div class="side">
   <button class="glass" id="compass" title="צפון למעלה" aria-label="צפון למעלה">
     <svg viewBox="0 0 24 24"><path d="M12 3l3.2 9H8.8z" fill="#e5322d"/><path d="M12 21l-3.2-9h6.4z" fill="currentColor" opacity=".75"/></svg>
   </button>
   <button class="glass" id="dim" title="מבט מלמעלה או בתלת־ממד" aria-label="מעבר לתלת־ממד">3D</button>
-</div>
-<div class="side">
   <button class="glass helpq" id="helpBtn" title="איך משתמשים" aria-label="איך משתמשים">?</button>
   <button class="glass" id="viewBtn" aria-pressed="false" title="שדה הראייה מהנקודה" aria-label="שדה הראייה מהנקודה">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5s2.6-3.6 6-3.6 6 3.6 6 3.6-2.6 3.6-6 3.6-6-3.6-6-3.6z"/><circle cx="9" cy="12.5" r="1.6" fill="currentColor"/><path d="M14.5 9.5 21 5.5M15 12.5h6.5M14.5 15.5 21 19.5" stroke-dasharray="1.6 1.9"/></svg>
   </button>
   <button class="glass" id="cloudsBtn" aria-pressed="true" title="עננים" aria-label="עננים">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" fill="#d9dde5" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
   </button>
   <button class="glass" id="redBtn" aria-pressed="true" title="צבעי שקיעה על העננים" aria-label="צבעי שקיעה על העננים">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18M6 21h12"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><path d="M12 6v2.5M5.6 9.6l1.6 1.6M18.4 9.6l-1.6 1.6"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" fill="#e3172b" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
   </button>
   <button class="glass" id="layersBtn" aria-expanded="false" aria-controls="layersPanel" title="שכבות" aria-label="שכבות">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5" opacity=".55"/></svg>
   </button>
   <button class="glass" id="pointBtn" aria-expanded="false" aria-controls="pointPanel" title="נתוני הנקודה" aria-label="נתוני הנקודה">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.8v6"/><circle cx="12" cy="7.4" r="1.1" fill="currentColor" stroke="none"/></svg>
   </button>
   <button class="glass" id="favBtn" aria-expanded="false" aria-controls="favPanel" title="המקומות שלי" aria-label="המקומות שלי">
     <span class="dot" id="favDot" hidden></span>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="#ffc23d" stroke="#ffc23d" stroke-width="1.2" stroke-linejoin="round"/></svg>
   </button>
 </div>
 
@@ -248,9 +249,9 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <h2>איך משתמשים</h2>
     <ol>
       <li>הגלובוס מראה איפה בעולם יש עכשיו זריחה או שקיעה. הצד החשוך הוא לילה, והעננים לאורך קו השקיעה והזריחה נצבעים לפי האור שבאמת מגיע אליהם. הסיכוי לשמיים אדומים בנקודה שבחרתם מופיע בסמלים מעל הסרגל ובנתוני הנקודה.</li>
-      <li>העיגול על הסרגל למטה הוא ראש הזמן: גררו אותו כדי לנוע בזמן, או הקישו עליו כדי לראות את הימים הבאים חולפים (הקשה נוספת עוצרת). החזיקו אותו רגע בלי לזוז, והסרגל יתקרב לגרירה מדויקת. הסרגל מתקדם מימין לשמאל. הכפתורים בצד מדליקים ומכבים בהקשה אחת את שדה הראייה (עין), העננים (ענן) וצבעי השקיעה עליהם (שמש).</li>
+      <li>העיגול על הסרגל למטה הוא ראש הזמן: גררו אותו כדי לנוע בזמן, או הקישו עליו כדי לראות את הימים הבאים חולפים (הקשה נוספת עוצרת). החזיקו אותו רגע בלי לזוז, והסרגל יתקרב לגרירה מדויקת. הסרגל מתקדם מימין לשמאל. הכפתורים בצד מדליקים ומכבים בהקשה אחת את שדה הראייה (עין עם קווי מבט), העננים (ענן) וצבעי השקיעה עליהם (ענן אדום).</li>
       <li>בחרו נקודה: הקישו על הגלובוס, חפשו מקום למעלה או לחצו על כפתור המיקום שבקצה שורת החיפוש. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
-      <li>הכוכב בשורת החיפוש שומר את הנקודה ברשימת המקומות שלכם. הכפתורים בצד שמאל: המצפן מחזיר את הצפון למעלה, ו-2D/3D עובר בין מבט מלמעלה למבט מוטה.</li>
+      <li>הכוכב בשורת החיפוש שומר את הנקודה ברשימת המקומות שלכם. בראש עמודת הכפתורים בצד: המצפן מחזיר את הצפון למעלה, ו-2D/3D עובר בין מבט מלמעלה למבט מוטה.</li>
       <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, והוא זז יחד עם הסרגל. כשמדליקים את כפתור העין בצד (שדה הראייה), כל מה שלא רואים מהנקודה מוחשך מאוד (עד כמה שאפשר לראות ממנה, בלי גבול מרחק קבוע). המפה לא זזה, והכפתור מתמלא בצבע עד שהחישוב מוכן. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
       <li>הזוהר הירוק סביב הקטבים הוא אורות הצפון (והדרום). הוא מצויר בגובה האמיתי שלו, מעל העננים, ומופיע רק בחושך. בנתוני הנקודה מופיע הסיכוי לזוהר ואם העננים שם מסתירים אותו.</li>
     </ol>
@@ -290,17 +291,14 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 </div>
 
 <div class="bottom glass" id="bar">
-  <div class="row">
-    <div class="clock" id="clock">--:--</div>
-  </div>
   <div class="tlscroll" id="tlscroll"><div class="tlwrap" id="tlwrap">
+    <div class="days" id="days"></div>
     <div class="evs" id="evs" role="toolbar" aria-label="זריחות ושקיעות בנקודה שנבחרה"></div>
     <input type="range" id="slider" aria-label="זמן">
     <button type="button" class="knob" id="knob" aria-label="הפעלה" aria-pressed="false" title="הקשה: הפעלה או עצירה · גרירה: מעבר בזמן · החזקה: גרירה מדויקת">
       <svg class="pl" viewBox="0 0 12 12"><path d="M4 2.6v6.8L9.6 6z" fill="currentColor"/></svg>
       <svg class="pa" viewBox="0 0 12 12"><path d="M3.6 2.8h1.7v6.4H3.6zM6.7 2.8h1.7v6.4H6.7z" fill="currentColor"/></svg>
     </button>
-    <div class="days" id="days"></div>
   </div></div>
 </div>
 <div class="toast glass" id="toast" hidden></div>
@@ -530,7 +528,6 @@ void main(){
   // the cloud itself: fades out as you zoom in (u_cloudFade), so it doesn't hide the ground up close
   float a = u_onlyRed > 0.5 ? 0.0 : dot(cov, u_channel)*u_opac*u_cloudFade;
   float alt = sunAlt(lat, lon);
-  if(u_showNight < 0.5){ if(a < 0.004) discard; fragColor = vec4(vec3(0.94, 0.95, 0.97)*a, a); return; }
   // the Earth's shadow on this layer. The bare edge is where δ = sqrt(2h/R): ~1° for low clouds, ~1.3° for medium
   // and ~3° for high ones (10 km), i.e. a high cloud stays lit ~300 km past the line where the sun sets on the
   // ground. Refraction, the sun's disk and scattered light soften it: the fade runs from 0.3° before to 1.2° after.
@@ -544,7 +541,8 @@ void main(){
   vec3 shade = alt > 0.0 ? mix(vec3(0.46, 0.47, 0.53), vec3(0.7, 0.72, 0.78), smoothstep(0.0, 6.0, alt)) : mix(NIGHT, dusk, pow(tw, 1.6));
   vec3 plain = mix(vec3(0.95, 0.96, 0.98), vec3(0.72, 0.73, 0.78), smoothstep(4.0, -1.0, alt));
   float bright = mix(0.72, 1.0, smoothstep(-3.5, 1.0, alt));  // the reddest light is also the dimmest
-  vec3 cloud = mix(shade, plain*bright, lit);
+  // day-and-night layer off: the clouds themselves stay plain white, but the sunset colours still show
+  vec3 cloud = u_showNight > 0.5 ? mix(shade, plain*bright, lit) : vec3(0.94, 0.95, 0.97);
   // The sunset colour: as opaque as the chance (36% → 36% opaque), the same number as the timeline and the point
   // panel. Each layer present takes a share, so the layers stacked over a spot add up to the chance, not more.
   float aR = 0.0;
@@ -1326,7 +1324,10 @@ function setPoint(lat, lon, name){
     const noon = meta.day0 + d*86400 + 43200 - lon*240;
     if(noon >= +slider.min && noon <= +slider.max){
       const s = document.createElement('span');
-      s.textContent = new Date((noon + lon*240)*1000).toLocaleDateString('he-IL', {weekday:'short', day:'numeric', month:'numeric', timeZone:'UTC'});
+      // "היום, 3.12", then "שישי, 4.12", "שבת, 5.12"… (the place's solar day; "today" by the device's date)
+      const dd = new Date((noon + lon*240)*1000), dm = `${dd.getUTCDate()}.${dd.getUTCMonth() + 1}`, now = new Date();
+      const isToday = dd.getUTCDate() === now.getDate() && dd.getUTCMonth() === now.getMonth();
+      s.textContent = (isToday ? 'היום' : dd.toLocaleDateString('he-IL', {weekday: 'long', timeZone: 'UTC'}).replace(/^יום /, '')) + ', ' + dm;
       place(s, noon); days.appendChild(s);
     }
     const mid = noon - 43200;
@@ -1335,7 +1336,7 @@ function setPoint(lat, lon, name){
   for(const e of list){
     const up = e.mode === 'sunrise', b = document.createElement('button'); b.className = 'ev';
     b.innerHTML = sunIcon(up) + `<span class="t">${fmtTime(e.t)}</span>`;
-    if(e.v != null){ b.style.setProperty('--hot', rgbaOf(e.v)); if(e.v >= 30) b.dataset.pct = e.v; b.title = `${up ? 'זריחה' : 'שקיעה'}: סיכוי ${e.v}%`; }
+    if(e.v != null){ b.style.setProperty('--hot', rgbaOf(e.v)); b.title = `${up ? 'זריחה' : 'שקיעה'}: סיכוי ${e.v}%`; }
     else b.title = 'אין תחזית לזמן הזה';
     b.setAttribute('aria-label', b.title);
     b.onclick = () => jumpTo(e);
@@ -1401,8 +1402,18 @@ $('favStar').onclick = () => {
   saveFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); if(!$('pointPanel').hidden) renderPoint();
   toast(f ? 'הוסר מהמקומות שלי' : 'נשמר במקומות שלי', 1800);
 };
+// A tap on the map while a card or the search results are open only closes them, back to the plain map: it doesn't
+// move the chosen point.
+let cardsClosedAt = 0;
+function closeCards(){
+  let was = !$('results').hidden; $('results').hidden = true;
+  for(const [b, p] of Object.values(PANELS)) if(!$(p).hidden){ was = true; $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); }
+  if(was) cardsClosedAt = performance.now();
+  return was;
+}
+const cardsOpen = () => !$('results').hidden || Object.values(PANELS).some(([, p]) => !$(p).hidden);
 map.on('click', e => {
-  if(!meta) return;
+  if(!meta || closeCards()) return;
   const vpLayers = ['vp-named', 'vp-rest'].filter(id => map.getLayer(id));
   if(vpLayers.length && map.queryRenderedFeatures(e.point, {layers: vpLayers}).length) return;   // a viewpoint handles its own tap
   setPoint(e.lngLat.lat, ((e.lngLat.lng + 540) % 360) - 180);
@@ -1711,7 +1722,8 @@ function addPointLayers(){
   const hover = id => { if(vpHover != null) map.setFeatureState({source: 'vp', id: vpHover}, {hover: false}); vpHover = id;
     if(id != null) map.setFeatureState({source: 'vp', id}, {hover: true}); };
   for(const id of ['vp-named', 'vp-rest']){
-    map.on('click', id, e => { const f = e.features[0], [lo, la] = f.geometry.coordinates; e.preventDefault();
+    map.on('click', id, e => { if(cardsOpen() || performance.now() - cardsClosedAt < 400) return;   // this tap closes the cards (see closeCards)
+      const f = e.features[0], [lo, la] = f.geometry.coordinates; e.preventDefault();
       setPoint(la, lo, f.properties.name || null); markVP(f.id); });
     map.on('mousemove', id, e => { map.getCanvas().style.cursor = 'pointer'; const f = e.features[0];
       if(f.id !== vpHover) hover(f.id); });
@@ -1864,7 +1876,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v55';
+const APP_VERSION = 'redsky-v60';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
