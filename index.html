@@ -22,6 +22,7 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:#05060a;color:var(--fg);font:16px/1.45 var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden}
 #map{position:fixed;inset:0}
+#space{position:fixed;inset:0;width:100%;height:100%;background:#05060a}   /* dark space behind the globe, with its glow (drawSpace) */
 .glass{background:var(--panel);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);box-shadow:var(--shadow)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -38,6 +39,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .search .loc{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--fg);background:rgba(255,255,255,.08)}
 .search .loc svg{width:21px;height:21px}
 .search .loc.on{color:#4c9bff}
+#favStar[aria-pressed="true"]{color:#ffb547}
+#favStar[aria-pressed="true"] svg{fill:currentColor}
 .results{pointer-events:auto;width:100%;max-width:420px;margin-top:6px;border-radius:16px;overflow:hidden;box-sizing:border-box}
 .results button{display:block;width:100%;text-align:right;padding:10px 16px;border-top:1px solid var(--line);font-size:16px}
 .results button:first-child{border-top:0}
@@ -45,6 +48,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .results .none{padding:12px 16px;color:var(--muted)}
 
 /* side buttons and panels */
+.nav{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 74px);z-index:15;display:flex;flex-direction:column;gap:8px}
+.nav button{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font:700 14px var(--f-display);color:var(--fg)}
+.nav svg{width:24px;height:24px;transition:transform .15s linear}
 .side{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + var(--bar-h) + 24px);z-index:15;display:flex;flex-direction:column;gap:8px}
 .side button{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;position:relative}
 .side button[aria-expanded="true"]{background:var(--sel);color:var(--sel-fg)}
@@ -71,9 +77,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .legend{font-size:13px;color:var(--muted);margin-top:10px}
 .legend .bar{height:8px;border-radius:4px;margin:4px 0 2px;background:linear-gradient(to left,rgba(255,150,60,.92),rgba(255,150,60,.63) 40%,rgba(255,150,60,.35) 75%,transparent)}
 .legend .ticks{display:flex;justify-content:space-between;direction:ltr;font-size:12px}
-.pt-name{font:500 18px/1.25 var(--f-display)}
+.pt-name{font:500 18px/1.25 var(--f-display);padding-inline-end:40px}
+#pointPanel{position:fixed}
+.pt-share{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--fg)}
+.pt-share svg{width:18px;height:18px}
+.pt-when{font:500 16px/1.25 var(--f-display)}
+.pt-when small{font:400 13px var(--f-body);color:var(--muted)}
+.facts{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.fact{display:flex;align-items:center;gap:8px;font-size:14.5px;line-height:1.3}
+.fact .ic{width:22px;height:22px;flex:none;display:grid;place-items:center;color:var(--muted)}
+.fact .ic svg{width:19px;height:19px}
+.fact b{font-weight:600;font-variant-numeric:tabular-nums}
 .pt-sub{font-size:14px;color:var(--muted);margin-top:2px}
-.pt-head{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+.pt-head{display:flex;align-items:center;gap:10px;margin-top:8px}
 .score{font:700 34px/1 var(--f-display);font-variant-numeric:tabular-nums}
 .verdict{font:500 16px/1.2 var(--f-display)}
 .kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:12px;font-size:15px}
@@ -130,13 +146,19 @@ select.chip{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px}
 input[type=range]{height:22px}
 input[type=range]::-webkit-slider-thumb{opacity:0}
 input[type=range]::-moz-range-thumb{opacity:0}
-.knob{position:absolute;top:75px;width:30px;height:30px;margin:0;padding:0;border-radius:50%;transform:translate(50%,-50%);
+.knob{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:absolute;top:75px;width:30px;height:30px;margin:0;padding:0;border-radius:50%;transform:translate(50%,-50%);
   display:grid;place-items:center;background:#fff;color:var(--accent);box-shadow:0 1px 6px rgba(0,0,0,.45);touch-action:none;cursor:grab;z-index:2}
 .knob svg{width:13px;height:13px;grid-area:1/1}
 .knob .pa,.knob[aria-pressed="true"] .pl{display:none}
 .knob[aria-pressed="true"] .pa{display:block}
 .knob.fine{width:38px;height:38px;box-shadow:0 0 0 4px rgba(255,106,79,.45),0 1px 6px rgba(0,0,0,.45)}
 .side button[aria-pressed="true"]{background:var(--accent);color:#fff}
+/* field of view being worked out: colour fills the button from the bottom, over and over */
+.side button svg{position:relative;z-index:1}
+.side button.loading{overflow:hidden}
+.side button.loading::before{content:"";position:absolute;inset:0;background:var(--accent);opacity:.85;transform-origin:bottom;animation:fillUp 1.1s ease-in-out infinite}
+.side button.loading[aria-pressed="true"]{background:var(--panel)}
+@keyframes fillUp{0%{transform:scaleY(0)}70%,100%{transform:scaleY(1)}}
 input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);direction:rtl}
 .evs{position:relative;height:60px;margin-bottom:4px}
 .evs .sep{position:absolute;top:4px;bottom:0;width:1px;background:var(--line)}
@@ -164,6 +186,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 </style>
 </head>
 <body>
+<canvas id="space" aria-hidden="true"></canvas>
 <div id="map" aria-label="גלובוס"></div>
 <div class="loading" id="loading">טוען תחזית לכל העולם…</div>
 
@@ -172,6 +195,9 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
     <input id="searchIn" type="search" enterkeyhint="search" placeholder="חיפוש מקום" aria-label="חיפוש מקום">
     <button type="button" class="clr" id="searchClr" aria-label="ניקוי" hidden>×</button>
+    <button type="button" class="loc" id="favStar" aria-pressed="false" title="שמירה במקומות שלי" aria-label="שמירה במקומות שלי">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
+    </button>
     <button type="button" class="loc" id="locate" title="המיקום שלי" aria-label="המיקום שלי">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -179,8 +205,20 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
   <div class="results glass" id="results" hidden></div>
 </div>
 
+<div class="nav">
+  <button class="glass" id="compass" title="צפון למעלה" aria-label="צפון למעלה">
+    <svg viewBox="0 0 24 24"><path d="M12 3l3.2 9H8.8z" fill="#e5322d"/><path d="M12 21l-3.2-9h6.4z" fill="currentColor" opacity=".75"/></svg>
+  </button>
+  <button class="glass" id="dim" title="מבט מלמעלה או בתלת־ממד" aria-label="מעבר לתלת־ממד">3D</button>
+</div>
 <div class="side">
   <button class="glass helpq" id="helpBtn" title="איך משתמשים" aria-label="איך משתמשים">?</button>
+  <button class="glass" id="viewBtn" aria-pressed="false" title="שדה הראייה מהנקודה" aria-label="שדה הראייה מהנקודה">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+  </button>
+  <button class="glass" id="cloudsBtn" aria-pressed="true" title="עננים" aria-label="עננים">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>
+  </button>
   <button class="glass" id="redBtn" aria-pressed="true" title="צבעי שקיעה על העננים" aria-label="צבעי שקיעה על העננים">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18M6 21h12"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><path d="M12 6v2.5M5.6 9.6l1.6 1.6M18.4 9.6l-1.6 1.6"/></svg>
   </button>
@@ -210,10 +248,10 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <h2>איך משתמשים</h2>
     <ol>
       <li>הגלובוס מראה איפה בעולם יש עכשיו זריחה או שקיעה. הצד החשוך הוא לילה, והעננים לאורך קו השקיעה והזריחה נצבעים לפי האור שבאמת מגיע אליהם. הסיכוי לשמיים אדומים בנקודה שבחרתם מופיע בסמלים מעל הסרגל ובנתוני הנקודה.</li>
-      <li>העיגול על הסרגל למטה הוא ראש הזמן: גררו אותו כדי לנוע בזמן, או הקישו עליו כדי לראות את הימים הבאים חולפים (הקשה נוספת עוצרת). החזיקו אותו רגע בלי לזוז, והסרגל יתקרב לגרירה מדויקת. הסרגל מתקדם מימין לשמאל. הכפתור עם השמש בצד מדליק ומכבה את צבעי השקיעה על העננים.</li>
-      <li>בחרו נקודה: הקישו על הגלובוס, חפשו מקום למעלה או לחצו על כפתור המיקום. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
-      <li>הכוכב בנתוני הנקודה שומר אותה ברשימת המקומות שלכם.</li>
-      <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, והוא זז יחד עם הסרגל. כשמדליקים את "שדה הראייה מהנקודה" בשכבות, המפה מתמקדת בכל השטח שרואים מהנקודה (עד כמה שאפשר לראות ממנה, בלי גבול מרחק קבוע), וכל מה שלא רואים ממנה מוחשך מאוד. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
+      <li>העיגול על הסרגל למטה הוא ראש הזמן: גררו אותו כדי לנוע בזמן, או הקישו עליו כדי לראות את הימים הבאים חולפים (הקשה נוספת עוצרת). החזיקו אותו רגע בלי לזוז, והסרגל יתקרב לגרירה מדויקת. הסרגל מתקדם מימין לשמאל. הכפתורים בצד מדליקים ומכבים בהקשה אחת את שדה הראייה (עין), העננים (ענן) וצבעי השקיעה עליהם (שמש).</li>
+      <li>בחרו נקודה: הקישו על הגלובוס, חפשו מקום למעלה או לחצו על כפתור המיקום שבקצה שורת החיפוש. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
+      <li>הכוכב בשורת החיפוש שומר את הנקודה ברשימת המקומות שלכם. הכפתורים בצד שמאל: המצפן מחזיר את הצפון למעלה, ו-2D/3D עובר בין מבט מלמעלה למבט מוטה.</li>
+      <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, והוא זז יחד עם הסרגל. כשמדליקים את כפתור העין בצד (שדה הראייה), כל מה שלא רואים מהנקודה מוחשך מאוד (עד כמה שאפשר לראות ממנה, בלי גבול מרחק קבוע). המפה לא זזה, והכפתור מתמלא בצבע עד שהחישוב מוכן. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
       <li>הזוהר הירוק סביב הקטבים הוא אורות הצפון (והדרום). הוא מצויר בגובה האמיתי שלו, מעל העננים, ומופיע רק בחושך. בנתוני הנקודה מופיע הסיכוי לזוהר ואם העננים שם מסתירים אותו.</li>
     </ol>
     <h2 class="sub">איך קוראים את הצבעים</h2>
@@ -229,7 +267,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <p>עננים נצבעים באדום אחרי השקיעה (או לפני הזריחה), כשהשמש כבר מתחת לאופק אבל הקרניים שלה עדיין מגיעות אל העננים מלמטה.</p>
     <p>לכל נקודה נבדקים שני דברים: האם יש מעליה עננים שיכולים להיצבע (נמוכים מגובה 1 ק״מ, בינוניים, וגבוהים כמו ענני נוצה בגובה 8 ק״מ), והאם הדרך של קרני השמש אליהם, לאורך מאות קילומטרים לכיוון השמש, פנויה מעננים שיחסמו את האור. עננים נמוכים מסתירים את השמיים שמעליהם רק כשהם כמעט סוגרים אותם, מ-90% כיסוי ומעלה.</p>
     <p>הנקודות הירוקות (מזום קרוב) הן נקודות תצפית מוכרות. כתומה או אדומה: אפשר לראות ממנה שמיים אדומים, מעליה או במרחק לכיוון השמש. סגולה: היא צופה אל עננים אדומים בצד שמול השמש, שמוארים מלפנים. בזום קרוב, הקו המקווקו מהנקודה שבחרתם מראה את כיוון השמש בזריחה או בשקיעה.</p>
-    <p>מקומות ששומרים בכוכב נבדקים בכל פתיחה, וכשיש סיכוי טוב באחד מהם מופיעה הודעה. כפתור השיתוף בנתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p>
+    <p>מקומות ששומרים בכוכב נבדקים בכל פתיחה, וכשיש סיכוי טוב באחד מהם מופיעה הודעה. כפתור השיתוף בפינת נתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p>
     <p><button class="help" id="installBtn">התקנה בטלפון</button> · <a class="help" href="flat.html">המפה השטוחה הקודמת</a></p>
     <button class="ok" id="sheetOk">הבנתי</button>
   </div>
@@ -511,8 +549,16 @@ void main(){
   // panel. Each layer present takes a share, so the layers stacked over a spot add up to the chance, not more.
   float aR = 0.0;
   if(u_sunColour > 0.5){
-    float k = floor((u_tRel + lon*240.0)/86400.0)*2.0 + (hourAngle(lon) > 0.0 ? 1.0 : 0.0);
-    float chance = (k >= 0.0 && k < u_events) ? texture(u_score, vec3((lon + 180.0)/360.0, (lat + 90.0)/180.0, k)).r*255.0/100.0 : 0.0;
+    // Which sunrise or sunset this spot is in. Switching at local noon (sunrise → sunset) and midnight (sunset →
+    // next sunrise) in one step drew a hard line along that meridian wherever the sun stays low all day (winter in
+    // the far north). Instead, blend the two around noon and midnight (±2.4 h of local solar time); at the hours when
+    // the sun actually rises or sets elsewhere, the chance is that event's alone.
+    float e = (u_tRel + lon*240.0)/86400.0*2.0 - 0.5;              // 2D-0.5 = midnight, 2D = sunrise slot, 2D+0.5 = noon, 2D+1 = sunset slot
+    float k0 = floor(e), w = smoothstep(0.3, 0.7, e - k0);
+    vec2 suv = vec2((lon + 180.0)/360.0, (lat + 90.0)/180.0);
+    float c0 = (k0 >= 0.0 && k0 < u_events) ? texture(u_score, vec3(suv, k0)).r : 0.0;
+    float c1 = (k0 + 1.0 >= 0.0 && k0 + 1.0 < u_events) ? texture(u_score, vec3(suv, k0 + 1.0)).r : 0.0;
+    float chance = mix(c0, c1, w)*255.0/100.0;
     vec3 pr = smoothstep(0.05, 0.3, cov);
     float P = pr.x + pr.y + pr.z, mine = dot(pr, u_channel);
     float T = min(0.999, chance*max(pr.x, max(pr.y, pr.z))*smoothstep(5.0, 3.0, alt));
@@ -568,7 +614,9 @@ void main(){
 // Heights of the shells: clouds at 1, 2.5 and 4 km, the aurora at 95–290 km. At globe scale the
 // cloud layers are thinner than a hair; CLOUD_EXAGGERATION can raise them to show the layering (at the cost of
 // clouds appearing shifted off their place when the view is tilted).
-const CLOUD_EXAGGERATION = 1;   // real heights (8 showed the layers better but shifted clouds off their place in tilted views)
+// Cloud heights: real when looking straight down; raised up to 4x as the view tilts, so the layers can be told apart
+// from the side (at real heights 1-4 km they would sit flat on the ground at this scale).
+const CLOUD_EXAGGERATION = 1, cloudExag = () => 1 + 3*Math.max(0, Math.min(1, (map.getPitch() - 25)/45));
 const CLOUD_LAYERS = [ // name, drawn height km (real, before exaggeration), channel mask, opacity, cloud-base height km for the lighting (seen from below)
   // medium clouds are taken as 2–3 km and high ones as everything above; high clouds are drawn at 4 km
   ['low', 1.0, [1, 0, 0], 0.8, 1.0], ['mid', 2.5, [0, 1, 0], 0.7, 2], ['high', 4.0, [0, 0, 1], 0.5, 10]];
@@ -576,6 +624,17 @@ const GLOW_KM = 7;
 // clouds fade out between these zooms (the colours stay): up close they would hide the ground
 // from about the zoom where mountain shadows appear, sunset colours clear from the middle of the screen outward (see CLOUD_FRAG)
 const EDGE_GLOW = z => Math.max(0, Math.min(1, (z - 7.3)/(10 - 7.3)));   // window opens at zoom 7.3, frame only from 10
+// How high the camera is above the middle of the view (km): its distance to it times the ground scale, vertically.
+function cameraAltKm(){
+  const c = map.getCenter(), mpp = 40075016.7*Math.cos(c.lat*D2R)/(512*2**map.getZoom());
+  return map.transform.cameraToCenterDistance*mpp*Math.cos(map.getPitch()*D2R)/1000;
+}
+// The clear window in the sunset colours is for looking down on the clouds; with the camera below them (tilted,
+// close) it makes no sense: 0 at or under the highest layer as drawn, 1 from twice that height up.
+function aboveClouds(){
+  const top = CLOUD_LAYERS[CLOUD_LAYERS.length - 1][1]*CLOUD_EXAGGERATION*cloudExag();
+  return Math.max(0, Math.min(1, (cameraAltKm() - top)/top));
+}
 // the whole screen, in device pixels from the bottom left (as gl_FragCoord): the window is centred on it
 function screenFrame(gl){
   const vp = gl.getParameter(gl.VIEWPORT);
@@ -584,7 +643,7 @@ function screenFrame(gl){
 const CLOUD_FADE = z => { const t = Math.max(0, Math.min(1, (z - 6.9)/(9.5 - 6.9))); return 1 - t*t*(3 - 2*t); };      // between the medium and high clouds the glow lights up
 
 const UNIFORMS = ['u_projection_fallback_matrix','u_projection_matrix','u_projection_clipping_plane','u_projection_transition','u_projection_tile_mercator_coords',
-  'u_tile','u_score','u_aurora','u_auroraShift','u_auroraRot','u_cloudA','u_cloudB','u_windA','u_windB','u_events','u_tRel','u_sunDec','u_sunLon','u_f','u_stepSec','u_showNight','u_opac','u_channel','u_layerH','u_sunColour','u_ownSlab','u_onlyRed','u_cloudFade','u_edge','u_frame','u_view0','u_view1','u_view2','u_view3','u_box0','u_box1','u_box2','u_box3','u_viewAmt','u_hz','u_hzT'];
+  'u_tile','u_score','u_aurora','u_auroraShift','u_auroraRot','u_cloudA','u_cloudB','u_windA','u_windB','u_events','u_tRel','u_sunDec','u_sunLon','u_f','u_stepSec','u_showNight','u_opac','u_channel','u_layerH','u_sunColour','u_ownSlab','u_onlyRed','u_cloudFade','u_edge','u_frame','u_view0','u_view1','u_view2','u_view3','u_box0','u_box1','u_box2','u_box3','u_viewAmt','u_hz','u_hzT','u_dem','u_exag','u_viewOn','u_nightOn'];
 // field of view from the chosen point: ground the point cannot see is darkened (like a torch on the visible part)
 const VIEW_FRAG = `#version 300 es
 precision highp float;
@@ -615,8 +674,19 @@ in vec2 v_merc;
 out vec4 fragColor;
 uniform sampler2D u_hz;
 uniform vec3 u_tile, u_hzT;          // u_hzT: scale and offset when a parent tile's map stands in
-uniform float u_opac;
+uniform float u_opac, u_viewOn, u_viewAmt, u_nightOn;
+uniform sampler2D u_view0, u_view1, u_view2, u_view3;
+uniform vec4 u_box0, u_box1, u_box2, u_box3;
 ${SUN_GLSL}
+// field of view, as VIEW_FRAG (drawn here when the terrain is on, so it sits on the raised ground)
+float viewAt(vec2 ll){
+  vec2 u0 = (ll - u_box0.xy)/(u_box0.zw - u_box0.xy), u1 = (ll - u_box1.xy)/(u_box1.zw - u_box1.xy);
+  vec2 u2 = (ll - u_box2.xy)/(u_box2.zw - u_box2.xy), u3 = (ll - u_box3.xy)/(u_box3.zw - u_box3.xy);
+  return all(lessThan(abs(u0 - 0.5), vec2(0.499))) ? texture(u_view0, u0).r
+       : all(lessThan(abs(u1 - 0.5), vec2(0.499))) ? texture(u_view1, u1).r
+       : all(lessThan(abs(u2 - 0.5), vec2(0.499))) ? texture(u_view2, u2).r
+       : all(lessThan(abs(u3 - 0.5), vec2(0.499))) ? texture(u_view3, u3).r : 0.0;
+}
 float hzAt(vec2 uv, int i){
   int q = i/4, c = i - q*4;
   vec2 p = vec2(float(q - (q/2)*2), float(q/2))*0.5 + clamp(uv, vec2(0.5/256.0), vec2(1.0 - 0.5/256.0))*0.5;
@@ -628,7 +698,12 @@ void main(){
   vec2 ll = lonLat(v_merc);
   float lat = ll.y, lon = ll.x;
   float geo = sunAlt(lat, lon);
-  if(geo < -2.5) discard;
+  float aV = u_viewOn > 0.5 ? 0.78*(1.0 - viewAt(ll))*u_viewAmt : 0.0;
+  // night, as the surface layer draws it (drawn here instead when the terrain is on, so raised ground gets it too)
+  float aN = u_nightOn > 0.5 ? nightA(geo) : 0.0;
+  if(geo < -2.5){
+    float A = aN + aV - aN*aV; if(A < 0.004) discard;
+    fragColor = vec4(NIGHT*aN*(1.0 - aV), A); return; }
   float b = max(geo, -1.0), alt = geo + 1.02/tan((b + 10.3/(b + 5.11))*D2R)/60.0;   // with refraction
   // the sun's direction, clockwise from north
   float la = lat*D2R, H = hourAngle(lon)*D2R;
@@ -638,9 +713,13 @@ void main(){
   float f = az/22.5; int i0 = int(floor(f)) - (int(floor(f))/16)*16; int i1 = i0 + 1 - ((i0 + 1)/16)*16;
   float hz = mix(hzAt(uv, i0), hzAt(uv, i1), fract(f));
   float lit = smoothstep(-0.267, 0.267, alt - hz);                    // share of the sun's disk above the terrain
-  float a = (1.0 - lit)*0.62*(1.0 - smoothstep(0.8, 2.5, -geo))*u_opac;   // past sunset the night layer takes over
-  if(a < 0.004) discard;
-  fragColor = vec4(vec3(14.0, 18.0, 40.0)/255.0*a, a);
+  float a = (1.0 - lit)*0.31*(1.0 - smoothstep(0.8, 2.5, -geo))*u_opac;   // past sunset the night layer takes over
+  // shadow, then night over it, then the field of view over both (premultiplied)
+  vec3 rgb = vec3(14.0, 18.0, 40.0)/255.0*a; float A = a;
+  rgb = NIGHT*aN + rgb*(1.0 - aN); A = aN + A*(1.0 - aN);
+  rgb *= 1.0 - aV; A = aV + A*(1.0 - aV);
+  if(A < 0.004) discard;
+  fragColor = vec4(rgb, A);
 }`;
 const FRAGS = () => ({surface: FRAG, cloud: CLOUD_FRAG, glow: GLOW_FRAG, aurora: AUR_FRAG, view: VIEW_FRAG, hz: HZ_FRAG});
 const EXTENT = 8192, TILE_Z = 3;
@@ -666,8 +745,13 @@ ${sd.define}
 in vec2 a_pos;
 uniform vec3 u_tile;
 uniform float u_elev;
+${kind === 'hz' ? `uniform highp sampler2D u_dem; uniform float u_exag;
+uniform vec3 u_hzT;
+float demAt(vec2 p){ vec2 uv = p/float(${EXTENT})*u_hzT.x + u_hzT.yz; ivec2 c = clamp(ivec2(uv*128.0 + 0.5), ivec2(0), ivec2(128)); return texelFetch(u_dem, c, 0).r; }` : ''}
 out vec2 v_merc;
-void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projectTileWithElevation(a_pos, u_elev)'}; v_merc = (u_tile.xy + a_pos/float(${EXTENT}))/u_tile.z; }`;
+void main(){
+  gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : kind === 'hz' ? 'projectTileWithElevation(a_pos, u_elev + u_exag*demAt(a_pos))' : 'projectTileWithElevation(a_pos, u_elev)'};
+  v_merc = (u_tile.xy + a_pos/float(${EXTENT}))/u_tile.z; }`;
     const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
       if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
     const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, FRAGS()[kind])); gl.linkProgram(p);
@@ -731,9 +815,9 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
     const elev = km => km*1000, relax = km => km/6371 + 0.002;
 
     // 0. field of view of the chosen point: grey out the ground it cannot see
-    if(show.view && viewshed && map.getZoom() > 5.5) this.drawView(gl, use('view'));
+    if(show.view && viewshed && map.getZoom() > 5.5 && !terrainOn) this.drawView(gl, use('view'));   // with terrain the shade layer drapes it
     // 1. the ground: night
-    this.drawTiles(gl, use('surface'));
+    if(!terrainOn) this.drawTiles(gl, use('surface'));        // with the terrain on, the shade layer drapes the night on it
     // 2. clouds, low to high, each at its own (exaggerated) height
     if(a >= 0 && (show.clouds || show.red)){
       const sh = use('cloud'), L = sh.loc;
@@ -742,10 +826,10 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
       gl.uniform1f(L.u_f, f); gl.uniform1f(L.u_stepSec, a !== b ? cloudIdx.steps[b].t - cloudIdx.steps[a].t : 0);
       tex(sh, 0, gl.TEXTURE_2D_ARRAY, this.tex.score, 'u_score'); gl.uniform1f(L.u_events, meta.events); gl.uniform1f(L.u_tRel, t - meta.day0);
       CLOUD_LAYERS.forEach(([, km, mask, op, top], k) => {
-        const h = km*CLOUD_EXAGGERATION; gl.uniform1f(L.u_elev, elev(h)); gl.uniform3f(L.u_channel, ...mask); gl.uniform1f(L.u_opac, op);
+        const h = km*CLOUD_EXAGGERATION*cloudExag(); gl.uniform1f(L.u_elev, elev(h)); gl.uniform3f(L.u_channel, ...mask); gl.uniform1f(L.u_opac, op);
         gl.uniform1f(L.u_layerH, top); gl.uniform1f(L.u_ownSlab, k); gl.uniform1f(L.u_sunColour, show.red ? 1 : 0); gl.uniform1f(L.u_onlyRed, show.clouds ? 0 : 1);
         gl.uniform1f(L.u_cloudFade, CLOUD_FADE(map.getZoom()));
-        gl.uniform1f(L.u_edge, EDGE_GLOW(map.getZoom())); gl.uniform4f(L.u_frame, ...screenFrame(gl));
+        gl.uniform1f(L.u_edge, EDGE_GLOW(map.getZoom())*aboveClouds()); gl.uniform4f(L.u_frame, ...screenFrame(gl));
         this.drawTiles(gl, sh);                // clipped at the planet's edge: exaggerated cloud heights shouldn't poke out
       });
     }
@@ -762,7 +846,8 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
   },
-  drawView(gl, sh){
+  // upload (once per field of view) and bind the nested visibility grids, for this shader
+  bindView(gl, sh){
     if(!this.tex.views){ this.tex.views = [0, 1, 2, 3].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }); }
@@ -776,8 +861,8 @@ void main(){ gl_Position = ${kind === 'surface' ? 'projectTile(a_pos)' : 'projec
     this.viewUploaded = viewshed;
     // only when zoomed in near the point: from afar the whole globe would go dark
     const z = map.getZoom(); gl.uniform1f(sh.loc.u_viewAmt, Math.max(0, Math.min(1, (z - 5.5)/1.5)));
-    this.drawTiles(gl, sh);
   },
+  drawView(gl, sh){ this.bindView(gl, sh); this.drawTiles(gl, sh); },
   // relax: how far behind the globe's horizon plane geometry may still be drawn (globe radius = 1). The aurora sits
   // up to ~300 km high, so near the limb it rises above the horizon instead of being cut off at the surface's edge.
   drawTiles(gl, sh, relax = 0){
@@ -807,9 +892,12 @@ const BASEMAPS = {
 let basemap = BASEMAPS[store.get('globeBase', 'satellite')] ? store.get('globeBase', 'satellite') : 'satellite';
 const baseSource = k => ({type: 'raster', tileSize: 256, maxzoom: BASEMAPS[k].maxzoom || 19, attribution: BASEMAPS[k].attribution, tiles: BASEMAPS[k].tiles});
 const map = new maplibregl.Map({
-  container: 'map', center: [35, 25], zoom: 1.6, attributionControl: {compact: true},
+  container: 'map', center: [35, 25], zoom: 1.6, attributionControl: {compact: true}, maxPitch: 85,
   style: {
-    version: 8, projection: {type: 'globe'},
+    // A globe from afar, a flat (Mercator) map up close: MapLibre's 3D terrain only works fully on the flat map.
+    // A clean switch at 8.5, not a gradual blend: halfway between the two, our raised layers (clouds, aurora) were
+    // drawn out of place, as torn sheets over the map.
+    version: 8, projection: {type: ['step', ['zoom'], 'vertical-perspective', 8.5, 'mercator']},
     sources: {
       base: baseSource(basemap)
     },
@@ -821,7 +909,18 @@ const map = new maplibregl.Map({
     sky: {'atmosphere-blend': 0}
   }
 });
-map.on('load', () => { map.addLayer(overlay); addShade(); addPointLayers(); });
+map.on('load', () => { map.addLayer(overlay); addShade(); addPointLayers(); addTerrain(); });
+
+/* 3D terrain (Mapterhorn elevation) from TERRAIN_Z, where the map is already flat; off further out, where the globe
+   can't carry it. Our own surface layers (mountain shadows, field of view) are draped on it: see shadeLayer. */
+const TERRAIN_Z = 8.5, TERRAIN_EXAG = 1.5;
+let terrainOn = false;
+function addTerrain(){
+  map.addSource('dem', {type: 'raster-dem', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'], tileSize: 512, encoding: 'terrarium', maxzoom: 12});
+  const sync = () => { const want = map.getZoom() >= TERRAIN_Z; if(want === terrainOn) return; terrainOn = want;
+    map.setTerrain(want ? {source: 'dem', exaggeration: TERRAIN_EXAG} : null); };
+  map.on('zoom', sync); sync();
+}
 function setBasemap(k){
   basemap = k; store.set('globeBase', k);
   map.removeLayer('base'); map.removeSource('base');
@@ -842,7 +941,7 @@ tWorkers.forEach(w => w.onmessage = ({data}) => { const p = tPending.get(data.id
 const tAsk = (msg, w) => new Promise((resolve, reject) => { const id = ++tSeq; tPending.set(id, {resolve, reject});
   (w || tWorkers[id % tWorkers.length]).postMessage({...msg, id}); });
 // horizon-map tiles: requested for the tiles in view, kept on the GPU (oldest dropped past HZ_KEEP)
-const HZ_KEEP = 48, hzTiles = new Map();                         // "z/x/y" -> {tex} or {loading}
+const HZ_KEEP = 96, hzTiles = new Map();                         // "z/x/y" -> {tex} or {loading}
 function hzTile(gl, z, x, y){
   const key = `${z}/${x}/${y}`; let t = hzTiles.get(key);
   if(t){ hzTiles.delete(key); hzTiles.set(key, t); return t.tex ? t : null; }
@@ -925,11 +1024,21 @@ function hzBuild(gl, t){
   gl.bindVertexArray(prev.vao); gl.bindFramebuffer(gl.FRAMEBUFFER, prev.fb); gl.viewport(prev.vp[0], prev.vp[1], prev.vp[2], prev.vp[3]);
   gl.useProgram(prev.prog); gl.activeTexture(prev.unit); gl.pixelStorei(gl.UNPACK_ALIGNMENT, prev.align);
   for(const [c, on] of prev.caps) on ? gl.enable(c) : gl.disable(c);
-  t.tex = tex; t.loading = false; t.dem = null;
-  while(hzTiles.size > HZ_KEEP){ const [k, old] = hzTiles.entries().next().value; if(old.tex) gl.deleteTexture(old.tex); hzTiles.delete(k); }
+  // elevation under the tile for draping on the 3D terrain: 129x129 samples (the tile is 512/k pixels of the mosaic)
+  const E = 129, el = new Float32Array(E*E), sub = 512/d.k;
+  for(let r = 0; r < E; r++) for(let c = 0; c < E; c++){
+    const x = Math.min(d.W - 1, Math.floor(d.ox + c/(E - 1)*sub)), y = Math.min(d.W - 1, Math.floor(d.oy + r/(E - 1)*sub));
+    el[r*E + c] = Math.max(-500, d.N[y*d.W + x]); }
+  const demTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, demTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, E, E, 0, gl.RED, gl.FLOAT, el);
+  gl.activeTexture(prev.unit);
+  t.tex = tex; t.dem2 = demTex; t.loading = false; t.dem = null;
+  while(hzTiles.size > HZ_KEEP){ const [k, old] = hzTiles.entries().next().value; if(old.tex) gl.deleteTexture(old.tex); if(old.dem2) gl.deleteTexture(old.dem2); hzTiles.delete(k); }
 }
 const shadeLayer = {
-  id: 'shade', type: 'custom', renderingMode: '2d',
+  id: 'shade', type: 'custom', renderingMode: '3d',
   onAdd(m, gl){ this.gl = gl; },
   // build waiting horizon maps before the frame is drawn (two per frame, so dragging the map stays smooth)
   prerender(gl){
@@ -937,33 +1046,71 @@ const shadeLayer = {
     if(hzQueue.length) map.triggerRepaint();
   },
   render(gl, args){
-    if(!show.terrain || !meta) return;
+    const viewOn = !!(show.view && viewshed && terrainOn);
+    if(!meta || (!terrainOn && !show.terrain)) return;
     const zoom = map.getZoom(); if(zoom < SHADE_MIN_Z - 0.5) return;
-    const z = Math.max(SHADE_MIN_Z, Math.min(SHADE_MAX_Z, Math.round(zoom))), n = 1 << z;
-    const b = map.getBounds(), tx = lon => Math.floor((lon + 180)/360*n);
-    const ty = lat => Math.floor((1 - Math.log(Math.tan(Math.PI/4 + Math.max(-85, Math.min(85, lat))*D2R/2))/Math.PI)/2*n);
-    const x0 = tx(b.getWest()), x1 = tx(b.getEast()), y0 = Math.max(0, ty(b.getNorth())), y1 = Math.min(n - 1, ty(b.getSouth()));
-    if((x1 - x0 + 1)*(y1 - y0 + 1) > 40) return;               // far too many tiles: only happens mid-zoom
+    // Which tiles: with the 3D terrain on, exactly the ones it draws (finer near, coarser toward the horizon, so a
+    // steep tilt works); otherwise the tiles covering the view at one zoom.
+    const tiles = [];
+    const dem = terrainOn && map.style.sourceCaches['dem'];
+    if(dem && dem.getVisibleCoordinates){
+      for(const c of dem.getVisibleCoordinates()){ const k = c.canonical; if(k.z >= 5) tiles.push([k.z, k.x, k.y, c.wrap || 0]); }
+    } else {
+      const z = Math.max(SHADE_MIN_Z, Math.min(SHADE_MAX_Z, Math.round(zoom))), n = 1 << z;
+      const b = map.getBounds(), tx = lon => Math.floor((lon + 180)/360*n);
+      const ty = lat => Math.floor((1 - Math.log(Math.tan(Math.PI/4 + Math.max(-85, Math.min(85, lat))*D2R/2))/Math.PI)/2*n);
+      const x0 = tx(b.getWest()), x1 = tx(b.getEast()), y0 = Math.max(0, ty(b.getNorth())), y1 = Math.min(n - 1, ty(b.getSouth()));
+      if((x1 - x0 + 1)*(y1 - y0 + 1) > 40) return;             // far too many tiles: only happens mid-zoom
+      for(let x = x0; x <= x1; x++) for(let y = y0; y <= y1; y++) tiles.push([z, ((x % n) + n) % n, y, Math.floor(x/n)]);
+    }
     const s = sunAt(+slider.value), sh = overlay.shader(gl, args.shaderData, 'hz'), L = sh.loc;
-    gl.useProgram(sh.p); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE);
+    gl.useProgram(sh.p); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE);
+    // Depth against our own draped mesh only (not MapLibre's terrain, which is shaped a little differently: peaks poked
+    // through as bright specks). Without any depth, a slope hidden behind a ridge was drawn over the ridge too and
+    // darkened it a second time, leaving dark streaks wherever the terrain hides itself.
+    if(terrainOn){ gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); }
+    else gl.disable(gl.DEPTH_TEST);
+    gl.uniform1f(L.u_exag, terrainOn ? TERRAIN_EXAG : 0); gl.uniform1i(L.u_dem, 11);
+    gl.uniform1f(L.u_nightOn, terrainOn && show.night ? 1 : 0);
+    gl.uniform1f(L.u_viewOn, viewOn ? 1 : 0); if(viewOn) overlay.bindView(gl, sh); else gl.uniform1f(L.u_viewAmt, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.uniform1f(L.u_sunDec, s.dec); gl.uniform1f(L.u_sunLon, s.lon); gl.uniform1f(L.u_elev, 0);
-    gl.uniform1f(L.u_opac, Math.max(0, Math.min(1, (zoom - SHADE_MIN_Z + 0.5)/0.5)));
+    gl.uniform1f(L.u_sunDec, s.dec); gl.uniform1f(L.u_sunLon, s.lon); gl.uniform1f(L.u_elev, terrainOn ? 20 : 0);
+    gl.uniform1f(L.u_opac, show.terrain ? Math.max(0, Math.min(1, (zoom - SHADE_MIN_Z + 0.5)/0.5)) : 0);
     gl.activeTexture(gl.TEXTURE12); gl.uniform1i(L.u_hz, 12);
-    for(let x = x0; x <= x1; x++) for(let y = y0; y <= y1; y++){
-      const xw = ((x % n) + n) % n;
-      // this tile's horizon map, or a parent's while it is being worked out
-      let t = hzTile(gl, z, xw, y), sc = 1, ox = 0, oy = 0;
-      for(let up = 1; !t && up <= 3 && z - up >= SHADE_MIN_Z - 1; up++){
-        const k = 1 << up, pt = hzTiles.get(`${z - up}/${xw >> up}/${y >> up}`);
-        if(pt && pt.tex){ t = pt; sc = 1/k; ox = (xw % k)/k; oy = (y % k)/k; }
-      }
-      if(!t) continue;
-      gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform3f(L.u_hzT, sc, ox, oy);
-      const mesh = overlay.mesh(gl, z, false, false);
+    // The terrain's tiles overlap (coarse ones stay under finer ones while those load): drawing each would darken the
+    // same ground two or three times. So cover the view once: each spot by the finest tile that has it, where a
+    // coarse tile is partly covered by finer ones, its uncovered quarters are drawn from its own maps.
+    const keyOf = (z, x, y) => `${z}/${x}/${y}`, inSet = new Set(tiles.map(([z, x, y]) => keyOf(z, x, y)));
+    const hasFiner = (z, x, y) => tiles.some(([z2, x2, y2]) => z2 > z && (x2 >> (z2 - z)) === x && (y2 >> (z2 - z)) === y);
+    const hasCoarser = (z, x, y) => tiles.some(([z2, x2, y2]) => z2 < z && (x >> (z - z2)) === x2 && (y >> (z - z2)) === y2);
+    const draws = [];
+    const cover = (z, x, y, wrap, src) => {
+      if(inSet.has(keyOf(z, x, y))) src = [z, x, y];
+      if(!hasFiner(z, x, y) || z >= 15){ draws.push([z, x, y, wrap, src]); return; }
+      for(let q = 0; q < 4; q++) cover(z + 1, 2*x + (q & 1), 2*y + (q >> 1), wrap, src);
+    };
+    for(const [z, x, y, wrap] of tiles) if(!hasCoarser(z, x, y)) cover(z, x, y, wrap, [z, x, y]);
+    // With the terrain on, two passes: first only the depth of our draped mesh, then the colour where each pixel's
+    // nearest surface is. One pass let a farther slope drawn before a nearer one show through it, darkening twice.
+    const passes = terrainOn ? [0, 1] : [1];
+    for(const pass of passes){
+    if(terrainOn){ gl.colorMask(pass === 1, pass === 1, pass === 1, pass === 1); gl.depthMask(pass === 0); gl.depthFunc(pass === 0 ? gl.LESS : gl.LEQUAL); }
+    for(const [z, xw, y, wrap, [sz, sx, sy]] of draws){
+      const n = 1 << z;
+      // the maps of the tile that holds this piece (or a parent's while that one is being worked out)
+      let t = hzTile(gl, sz, sx, sy), bz = sz, bx = sx, by = sy;
+      for(let up = 1; !t && up <= 3 && sz - up >= 4; up++){ const pt = hzTiles.get(keyOf(sz - up, sx >> up, sy >> up)); if(pt && pt.tex){ t = pt; bz = sz - up; bx = sx >> up; by = sy >> up; } }
+      let k = 1 << (z - bz), sc = 1/k, ox = (xw - bx*k)/k, oy = (y - by*k)/k, flat = false;
+      if(!t){                                                     // maps still being worked out: night, flat, no shadow
+        if(!terrainOn) continue;
+        t = blankTile(gl); sc = 1; ox = oy = 0; flat = true; }
+      gl.uniform1f(L.u_exag, terrainOn && !flat ? TERRAIN_EXAG : 0);
+      gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform3f(L.u_hzT, sc, ox, oy);
+      gl.activeTexture(gl.TEXTURE11); gl.bindTexture(gl.TEXTURE_2D, t.dem2);
+      const mesh = denseMesh(gl);
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
       gl.enableVertexAttribArray(sh.aPos); gl.vertexAttribPointer(sh.aPos, 2, gl.SHORT, false, 0, 0);
-      const pd = map.transform.getProjectionData({overscaledTileID: {wrap: Math.floor(x/n), canonical: {x: xw, y, z}}, applyGlobeMatrix: true});
+      const pd = map.transform.getProjectionData({overscaledTileID: {wrap, canonical: {x: xw, y, z}}, applyGlobeMatrix: true});
       const cp = pd.clippingPlane; gl.uniform4f(L.u_projection_clipping_plane, cp[0], cp[1], cp[2], cp[3]);
       gl.uniform1f(L.u_projection_transition, pd.projectionTransition);
       gl.uniform4f(L.u_projection_tile_mercator_coords, ...pd.tileMercatorCoords);
@@ -972,8 +1119,28 @@ const shadeLayer = {
       gl.uniform3f(L.u_tile, xw, y, n);
       gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_SHORT, 0);
     }
+    }
+    gl.colorMask(true, true, true, true); gl.depthMask(true); gl.disable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   }
 };
+// stand-in maps for a tile not worked out yet: horizon at -5° everywhere (no shadow), elevation 0
+let blankTileCache = null;
+function blankTile(gl){
+  if(blankTileCache) return blankTileCache;
+  const mk = (fmt, type, data, ifmt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, 1, 1, 0, fmt, type, data); return t; };
+  return blankTileCache = {tex: mk(gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4), gl.RGBA), dem2: mk(gl.RED, gl.FLOAT, new Float32Array(1), gl.R32F)};
+}
+// a 128x128 mesh per tile, so draped layers follow the terrain's shape
+let denseMeshCache = null;
+function denseMesh(gl){
+  if(denseMeshCache) return denseMeshCache;
+  const m = maplibregl.createTileMesh({granularity: 128, generateBorders: false, extendToNorthPole: false, extendToSouthPole: false}, '16bit');
+  const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, m.vertices, gl.STATIC_DRAW);
+  const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.indices, gl.STATIC_DRAW);
+  return denseMeshCache = {vbo, ibo, n: m.indices.byteLength/2};
+}
 function addShade(){
   map.addLayer(shadeLayer, 'overlay');
   // credit for the elevation data (the shadows are a custom layer, which carries no attribution of its own)
@@ -1012,50 +1179,100 @@ function localHorizon(p, e){
 }
 // field of view of the chosen point, out to as far as anything can be seen from it, worked out once per point
 let viewshed = null, viewFor = null;
+// While it is worked out the map shows no darkening and the button fills with colour; the map never moves for it.
 function requestView(p){
   const key = `${p.lat},${p.lon}`; if(viewFor === key) return; viewFor = key; viewshed = null; map.triggerRepaint();
   if(!show.view) { viewFor = null; return; }
-  tAsk({type: 'view', lat: p.lat, lon: p.lon}).then(v => { if(viewFor === key){ viewshed = v; map.triggerRepaint(); fitView(); } }).catch(() => {});
+  $('viewBtn').classList.add('loading');
+  const done = () => { if(viewFor === key) $('viewBtn').classList.remove('loading'); };
+  tAsk({type: 'view', lat: p.lat, lon: p.lon}).then(v => { if(viewFor === key){ viewshed = v; map.triggerRepaint(); } done(); }).catch(done);
 }
-// frame the map on everything the point can see (the visible cells' bounding box)
-function fitView(){
-  if(!viewshed || !show.view) return;
-  const NG = viewshed.NG; let W = Infinity, S = Infinity, E = -Infinity, N = -Infinity;
-  for(const {vis, box} of viewshed.levels){                      // union of what each grid marks as visible
-    let r0 = NG, r1 = -1, c0 = NG, c1 = -1;
-    for(let r = 0; r < NG; r += 2){ const row = r*NG; for(let c = 0; c < NG; c += 2) if(vis[row + c]){ if(r < r0) r0 = r; if(r > r1) r1 = r; if(c < c0) c0 = c; if(c > c1) c1 = c; } }
-    if(r1 < 0) continue;
-    const lat = r => box[1] + (r + 0.5)/NG*(box[3] - box[1]), lon = c => box[0] + (c + 0.5)/NG*(box[2] - box[0]);
-    W = Math.min(W, lon(c0)); E = Math.max(E, lon(c1)); S = Math.min(S, lat(r0)); N = Math.max(N, lat(r1));
-  }
-  if(!isFinite(W)) return;
-  const bar = document.querySelector('.bottom'), barH = bar ? innerHeight - bar.getBoundingClientRect().top : 0;
-  map.fitBounds([[W, S], [E, N]], {padding: {top: 80, bottom: barH + 20, left: 30, right: 70}, maxZoom: 13, duration: 900});
-}
-function horizonBlock(e){
+// one short line about the local horizon: does terrain hide the sun earlier (or does height show it longer)?
+function horizonLine(e){
   if(!e) return '';
   const j = localHorizon(point, e), set = e.mode === 'sunset';
-  const head = '<h3 style="margin-top:14px">האופק המקומי</h3>';
-  if(!j.done) return head + '<div class="pt-sub">מחשב את האופק לפי הטופוגרפיה…</div>';
-  if(j.failed) return head + '<div class="pt-sub">אין נתוני גובה לנקודה הזאת.</div>';
-  if(j.tv == null) return head + `<div class="pt-sub">${set ? 'השמש מוסתרת על ידי הטופוגרפיה עוד לפני' : 'השמש מוסתרת על ידי הטופוגרפיה עד אחרי'} שעתיים וחצי מ${set ? 'השקיעה' : 'הזריחה'} בגובה הים.</div>`;
-  const dm = Math.round((j.tv - e.t)/60), word = set ? 'שקיעה' : 'זריחה';
-  let txt;
-  if(Math.abs(dm) <= 1) txt = `אופק פתוח: ה${word} בזמן הרגיל, ${fmtTime(j.tv)}.`;
-  else if(set) txt = dm < 0 ? `השמש נעלמת מאחורי הרכס ב-${fmtTime(j.tv)}, ${-dm} דק׳ לפני השקיעה בגובה הים.`
-                            : `מהגובה כאן רואים את השמש עוד ${dm} דק׳ אחרי השקיעה בגובה הים, עד ${fmtTime(j.tv)}.`;
-  else txt = dm > 0 ? `השמש מופיעה מעל הרכס ב-${fmtTime(j.tv)}, ${dm} דק׳ אחרי הזריחה בגובה הים.`
-                    : `מהגובה כאן רואים את השמש ${-dm} דק׳ לפני הזריחה בגובה הים, מ-${fmtTime(j.tv)}.`;
-  return head + `<div class="pt-sub">${txt}</div>
-    <div class="kv"><span>גובה האופק בכיוון השמש</span><span class="v" dir="ltr">${j.horSun.toFixed(1)}°</span></div>
-    <div class="kv"><span>גובה הנקודה</span><span class="v"><bdi dir="ltr">${Math.round(j.h0)}</bdi> מ׳</span></div>`;
+  if(!j.done) return 'מחשב את האופק…';
+  if(j.failed) return '';
+  if(j.tv == null) return `הרכס מסתיר את ה${set ? 'שקיעה' : 'זריחה'}`;
+  const dm = Math.round((j.tv - e.t)/60);
+  if(Math.abs(dm) <= 1) return 'אופק פתוח';
+  if(set) return dm < 0 ? `השמש נעלמת מאחורי הרכס ב-${fmtTime(j.tv)} (${-dm} דק׳ מוקדם)` : `השמש נראית עד ${fmtTime(j.tv)} (${dm} דק׳ אחרי)`;
+  return dm > 0 ? `השמש מופיעה מעל הרכס ב-${fmtTime(j.tv)} (${dm} דק׳ אחרי)` : `השמש נראית כבר ב-${fmtTime(j.tv)} (${-dm} דק׳ לפני)`;
 }
 
 /* ---------- time ---------- */
 const slider = $('slider'), clock = $('clock');
 const fmtTime = t => new Date(t*1000).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+// Behind the globe: dark space, and a thin glow of air around the Earth's edge where that edge is in daylight
+// (blue, fading through dusk colours to nothing on the night side), the way the Earth looks from orbit.
+// Up close the map is flat (no edge in view) and the sky above the horizon takes the colour of the sky over the
+// middle of the view: blue by day, black at night.
+const SKY = [[-18, [5, 6, 10]], [-10, [10, 13, 30]], [-5, [28, 34, 70]], [-1, [70, 70, 110]], [2, [95, 120, 170]], [8, [80, 135, 200]], [90, [70, 135, 210]]];
+const skyAt = alt => { for(let i = 1; i < SKY.length; i++) if(alt <= SKY[i][0]){ const [a0, c0] = SKY[i-1], [a1, c1] = SKY[i], f = Math.max(0, (alt - a0)/(a1 - a0)); return c0.map((x, j) => Math.round(x + (c1[j] - x)*f)); } return SKY[SKY.length - 1][1]; };
+const hexOf = c => '#' + c.map(x => Math.max(0, Math.min(255, x)).toString(16).padStart(2, '0')).join('');
+let skyKey = '';
+function updateSky(){
+  if(!map.isStyleLoaded()) return;
+  const c = map.getCenter(), col = skyAt(sunAltAt(c.lat, c.lng, +slider.value)), hex = hexOf(col);
+  if(hex !== skyKey){ skyKey = hex;
+    const hor = hexOf(col.map(x => Math.round(x*1.25 + 12)));   // a little lighter at the horizon
+    // the flat map up close: sky behind everything, no fog over the ground
+    map.setSky({'sky-color': hex, 'horizon-color': hor, 'fog-color': hex, 'sky-horizon-blend': 0.5, 'horizon-fog-blend': 0, 'fog-ground-blend': 1, 'atmosphere-blend': 0});
+    map.setPaintProperty('bg', 'background-color', hex);
+  }
+  drawSpace();
+}
+// the globe's outline on screen: walk out from the middle of the view to the edge of the surface in 24 directions
+function globeOutline(){
+  const tr = map.transform, cv = map.getCanvas(), W = cv.clientWidth, H = cv.clientHeight;
+  const on = (x, y) => { try{ return tr.isPointOnMapSurface(new maplibregl.Point(x, y)); }catch(e){ return false; } };
+  const c0 = map.project(map.getCenter());
+  if(!on(c0.x, c0.y)) return null;
+  const pts = [], far = Math.hypot(W, H)*2;
+  for(let i = 0; i < 24; i++){
+    const a = i/24*2*Math.PI, dx = Math.cos(a), dy = Math.sin(a);
+    if(on(c0.x + dx*far, c0.y + dy*far)) continue;              // the surface reaches past the screen this way: no edge here
+    let lo = 0, hi = far;
+    for(let k = 0; k < 18; k++){ const m = (lo + hi)/2; if(on(c0.x + dx*m, c0.y + dy*m)) lo = m; else hi = m; }
+    pts.push({x: c0.x + dx*lo, y: c0.y + dy*lo});
+  }
+  if(pts.length < 3) return null;
+  // the circle through them (least squares: x²+y²+Dx+Ey+F = 0), so a tilted view with only part of the edge works
+  let Sx = 0, Sy = 0, Sxx = 0, Syy = 0, Sxy = 0, Sxz = 0, Syz = 0, Sz = 0; const N = pts.length;
+  for(const {x, y} of pts){ const z = x*x + y*y; Sx += x; Sy += y; Sxx += x*x; Syy += y*y; Sxy += x*y; Sxz += x*z; Syz += y*z; Sz += z; }
+  const A = [[Sxx, Sxy, Sx], [Sxy, Syy, Sy], [Sx, Sy, N]], B = [-Sxz, -Syz, -Sz];
+  const det = m => m[0][0]*(m[1][1]*m[2][2] - m[1][2]*m[2][1]) - m[0][1]*(m[1][0]*m[2][2] - m[1][2]*m[2][0]) + m[0][2]*(m[1][0]*m[2][1] - m[1][1]*m[2][0]);
+  const d0 = det(A); if(Math.abs(d0) < 1e-9) return null;
+  const sol = [0, 1, 2].map(j => det(A.map((row, i) => row.map((v, k) => k === j ? B[i] : v)))/d0);
+  const cx = -sol[0]/2, cy = -sol[1]/2, r = Math.sqrt(Math.max(0, cx*cx + cy*cy - sol[2]));
+  return {cx, cy, r, c0};
+}
+function drawSpace(){
+  const cv = $('space'), dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  if(cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if(map.getZoom() >= 8.5) return;                               // flat map: MapLibre's sky does it
+  const o = globeOutline(); if(!o || !(o.r > 0)) return;
+  const {cx, cy, r} = o, glow = Math.max(10, Math.min(r*0.09, H*0.6)), t = +slider.value, n = 36;
+  // points along the edge, all the way round (off-screen ones just don't show)
+  const pts = Array.from({length: n}, (_, i) => { const a = i/n*2*Math.PI; return {a, x: cx + Math.cos(a)*r, y: cy + Math.sin(a)*r}; });
+  // 1) the ring's brightness across its width: strongest at the edge, gone a glow-width out
+  const ring = g.createRadialGradient(cx, cy, r*0.985, cx, cy, r + glow);
+  ring.addColorStop(0, 'rgba(255,255,255,0.6)'); ring.addColorStop(0.3, 'rgba(255,255,255,0.28)'); ring.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = ring; g.beginPath(); g.arc(cx, cy, r + glow, 0, 2*Math.PI); g.fill();
+  // 2) its colour around the edge, by daylight at each point of it: blue by day, dusk colours, nothing at night
+  const con = g.createConicGradient(0, cx, cy);
+  const stop = i => { const p = pts[i % n], ll = map.unproject([cx + (p.x - cx)*0.995, cy + (p.y - cy)*0.995]);
+    const alt = ll ? sunAltAt(ll.lat, ll.lng, t) : -90, day = Math.max(0, Math.min(1, (alt + 8)/14));
+    const col = alt > 2 ? [110, 170, 255] : alt > -3 ? [205, 145, 175] : [90, 95, 170];
+    return `rgba(${col},${day})`; };
+  for(let i = 0; i <= n; i++){ const a = ((pts[i % n].a/(2*Math.PI)) % 1 + 1) % 1; con.addColorStop(i === n ? 1 : a, stop(i)); }
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = con; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+}
+map.on('move', drawSpace); addEventListener('resize', drawSpace);
+map.on('moveend', updateSky); map.on('load', updateSky);
 function update(){
-  const t = +slider.value; map.triggerRepaint(); markSelected();
+  const t = +slider.value; map.triggerRepaint(); markSelected(); updateSky();
   clock.textContent = fmtTime(t);
   place($('knob'), t);
   if(playing && !drag) keepThumbInView();
@@ -1173,7 +1390,17 @@ async function nameOf(lat, lon){
 function showPlace(){
   const n = point && point.name ? point.name : '', short = n.split(',')[0].trim();
   if(document.activeElement !== $('searchIn')){ $('searchIn').value = short; $('searchClr').hidden = !short; }
+  $('favStar').setAttribute('aria-pressed', String(!!(point && favAt(point))));
 }
+// the star in the search bar saves the chosen spot, or removes it
+$('favStar').onclick = () => {
+  if(!point) return;
+  const f = favAt(point);
+  if(f) favs = favs.filter(x => x !== f);
+  else favs.push({id: Date.now(), name: point.name ? point.name.split(',')[0] : 'מקום ' + (favs.length + 1), lat: +point.lat.toFixed(5), lng: +point.lon.toFixed(5)});
+  saveFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); if(!$('pointPanel').hidden) renderPoint();
+  toast(f ? 'הוסר מהמקומות שלי' : 'נשמר במקומות שלי', 1800);
+};
 map.on('click', e => {
   if(!meta) return;
   const vpLayers = ['vp-named', 'vp-rest'].filter(id => map.getLayer(id));
@@ -1189,9 +1416,24 @@ function openPanel(k){
   if(k === 'fav' && !$('favPanel').hidden) renderFavs();
 }
 $('layersBtn').onclick = () => openPanel('layers');
-// sunset colours on the clouds: one tap on the main view
-$('redBtn').setAttribute('aria-pressed', String(show.red));
-$('redBtn').onclick = () => { show.red = !show.red; $('redBtn').setAttribute('aria-pressed', String(show.red)); store.set('globeShow', show); if(meta) update(); };
+// compass: turns with the map (its red tip points north); a tap puts north back up
+function syncNav(){
+  $('compass').querySelector('svg').style.transform = `rotateX(${map.getPitch()*0.6}deg) rotate(${-map.getBearing()}deg)`;
+  const flat = map.getPitch() < 5; $('dim').textContent = flat ? '3D' : '2D'; $('dim').setAttribute('aria-label', flat ? 'מעבר לתלת־ממד' : 'מבט מלמעלה');
+}
+map.on('rotate', syncNav); map.on('pitch', syncNav); map.on('load', syncNav);
+$('compass').onclick = () => map.easeTo({bearing: 0, duration: 600});
+// 2D / 3D: straight down, or tilted (and a little closer, where the terrain and the clouds' heights show)
+$('dim').onclick = () => map.getPitch() < 5 ? map.easeTo({pitch: 65, duration: 900}) : map.easeTo({pitch: 0, bearing: 0, duration: 900});
+// one-tap switches on the main view: sunset colours, clouds, field of view
+function sideToggle(id, k, after){
+  const b = $(id); b.setAttribute('aria-pressed', String(show[k]));
+  b.onclick = () => { show[k] = !show[k]; b.setAttribute('aria-pressed', String(show[k])); store.set('globeShow', show); if(after) after(); if(meta) update(); };
+}
+sideToggle('redBtn', 'red');
+sideToggle('cloudsBtn', 'clouds');
+// the field of view never moves the map: it darkens what the point can't see, wherever the map is
+sideToggle('viewBtn', 'view', () => { if(point){ viewFor = null; requestView(point); } if(!show.view) $('viewBtn').classList.remove('loading'); });
 $('pointBtn').onclick = () => openPanel('point');
 $('favBtn').onclick = () => openPanel('fav');
 $('helpBtn').onclick = () => { $('sheet').hidden = false; };
@@ -1203,18 +1445,16 @@ function buildMaps(){
 }
 $('maps').onclick = e => { const b = e.target.closest('button'); if(b && b.dataset.k !== basemap) setBasemap(b.dataset.k); };
 const TOGGLES = [
-  {k:'clouds', name:'עננים', color:'#9fb3c8', icon:'<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/>'},
   {k:'aurora', name:'אורות הצפון', color:'#3fd68a', icon:'<path d="M3 18c3-6 5-10 9-10s6 4 9 10"/><path d="M6 18c2-4 3.5-6 6-6s4 2 6 6" opacity=".6"/><path d="M12 3v2M5 6l1 1.5M19 6l-1 1.5"/>'},
   {k:'terrain', name:'צללי הרים (מזום קרוב)', color:'#8a94b8', icon:'<path d="M3 19l6-10 4 6 3-4 5 8z"/><path d="M9 9l2 10" opacity=".5"/>'},
   {k:'vp', name:'נקודות תצפית (מזום קרוב)', color:'#2e8b57', icon:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>'},
-  {k:'view', name:'שדה הראייה מהנקודה', color:'#e0b04a', icon:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>'},
   {k:'night', name:'יום ולילה', color:'#6d7fd6', icon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'},
 ];
 $('toggles').innerHTML = TOGGLES.map(t => `<button class="tog" role="switch" data-k="${t.k}" aria-checked="${show[t.k]}">
   <span class="ic" style="background:${t.color}22;color:${t.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg></span>
   <span class="nm">${t.name}</span><span class="sw"></span></button>`).join('');
 $('toggles').onclick = e => { const b = e.target.closest('.tog'); if(!b) return; const k = b.dataset.k; show[k] = !show[k];
-  b.setAttribute('aria-checked', String(show[k])); store.set('globeShow', show); if(k === 'view' && point){ viewFor = null; requestView(point); } if(k === 'vp') for(const id of ['vp-named', 'vp-rest']) if(map.getLayer(id)) map.setLayoutProperty(id, 'visibility', show.vp ? 'visible' : 'none'); if(meta) update(); };
+  b.setAttribute('aria-checked', String(show[k])); store.set('globeShow', show); if(k === 'vp') for(const id of ['vp-named', 'vp-rest']) if(map.getLayer(id)) map.setLayoutProperty(id, 'visibility', show.vp ? 'visible' : 'none'); if(meta) update(); };
 
 /* point panel: name, the chance at the moment on the bar (or the next one), best upcoming, save */
 let favs = store.get('favs', []);
@@ -1222,49 +1462,51 @@ const saveFavs = () => store.set('favs', favs.map(({id,name,lat,lng,named}) => (
 const favAt = p => favs.find(f => Math.abs(f.lat - p.lat) < 1e-4 && Math.abs(f.lng - p.lon) < 1e-4);
 const verdict = v => v >= 55 ? 'סיכוי גבוה' : v >= 30 ? 'סיכוי בינוני' : 'סיכוי נמוך';
 // northern lights at the chosen point: the chance at the bar's moment, clouds there, and the best dark hour ahead
-function auroraBlock(){
-  if(!aurora) return '<h3 style="margin-top:14px">אורות הצפון</h3><div class="pt-sub">אין כרגע נתונים מ-NOAA.</div>';
-  const t = +slider.value, p = auroraChance(point.lat, point.lon, t);
-  if(p == null) return '<h3 style="margin-top:14px">אורות הצפון</h3><div class="pt-sub">הזמן על הסרגל מעבר לטווח תחזית הזוהר.</div>';
-  const alt = sunAltAt(point.lat, point.lon, t), c = cloudAt(point.lat, point.lon, t);
-  const src = Math.abs(t - aurora.t) <= 5400 ? 'תחזית NOAA לשעה הקרובה' : 'הערכה לפי תחזית עוצמת הסערה (Kp)';
-  const sky = alt > -6 ? 'עדיין לא חשוך מספיק כדי לראות' : c == null ? '' : c > 0.7 ? 'מעונן: הזוהר מוסתר ברובו' : c > 0.35 ? 'מעונן חלקית' : 'שמיים פתוחים ברובם';
-  let bestN = null;                                                     // the best dark moment in the next 18 hours
-  for(let dt = 0; dt <= 18*3600; dt += 1800){ const tt = t + dt; if(tt > aurora.until) break;
+// Northern (or southern) lights: only where they can be seen at all (geomagnetic latitude 50° or more, e.g.
+// Scotland), and only the best chance in the coming night and when.
+function auroraLine(){
+  if(!aurora) return '';
+  const D = Math.PI/180, v = [Math.cos(point.lat*D)*Math.cos(point.lon*D), Math.cos(point.lat*D)*Math.sin(point.lon*D), Math.sin(point.lat*D)];
+  const mlat = Math.asin(Math.max(-1, Math.min(1, MAG[2][0]*v[0] + MAG[2][1]*v[1] + MAG[2][2]*v[2])))/D;
+  if(Math.abs(mlat) < 50) return '';
+  let bestN = null;
+  for(let dt = 0; dt <= 18*3600; dt += 1800){ const tt = +slider.value + dt; if(tt > aurora.until) break;
     if(sunAltAt(point.lat, point.lon, tt) > -10) continue;
     const pp = auroraChance(point.lat, point.lon, tt); if(pp != null && (!bestN || pp > bestN.p)) bestN = {t: tt, p: pp}; }
-  return `<h3 style="margin-top:14px">אורות הצפון</h3>
-    <div class="pt-head" style="margin-top:4px"><span class="score" style="font-size:26px;color:#3fd68a">${Math.round(p)}%</span><span class="verdict">סיכוי לזוהר</span></div>
-    <div class="pt-sub">${src}${sky ? ' · ' + sky : ''}${c != null ? ` · עננים ${Math.round(c*100)}%` : ''}</div>
-    ${bestN && bestN.p >= 1 ? `<div class="kv"><span>הכי טוב בלילה הקרוב</span><span class="v">${fmtTime(bestN.t)}, ${Math.round(bestN.p)}%</span></div>` : ''}`;
+  if(!bestN) return '';
+  return `<div class="fact"><span class="ic" style="color:#3fd68a">${ICON.aurora}</span><span>אורות הצפון <b>${Math.round(bestN.p)}%</b> · ב-${fmtTime(bestN.t)}</span></div>`;
 }
+const ICON = {
+  peak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><path d="M12 6v2.5M5.6 9.6l1.6 1.6M18.4 9.6l-1.6 1.6"/></svg>',
+  ridge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg>',
+  best: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  aurora: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18c3-6 5-10 9-10s6 4 9 10"/><path d="M6 18c2-4 3.5-6 6-6s4 2 6 6" opacity=".6"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>'
+};
+// The point card: the chance at the sunrise or sunset on the bar, big; then a few short facts with icons.
 function renderPoint(){
   const el = $('pointPanel');
-  if(!point){ el.innerHTML = '<div class="empty">הקישו על הגלובוס, חפשו מקום או לחצו על כפתור המיקום כדי לבחור נקודה.</div>'; return; }
-  const sel = markSelected(), list = pointEvents, now = Date.now()/1000;
+  if(!point){ el.innerHTML = '<div class="empty">הקישו על הגלובוס או חפשו מקום כדי לבחור נקודה.</div>'; return; }
+  const sel = markSelected(), list = pointEvents;
   const e = sel || list.find(x => x.t > +slider.value) || list[list.length-1], bb = best(list), fav = favAt(point);
   const word = x => `${dayWord(x.t)} ב${x.mode === 'sunset' ? 'שקיעה' : 'זריחה'}`;
-  el.innerHTML = `<div class="pt-name"></div><div class="pt-sub" dir="ltr" style="text-align:right">${point.lat.toFixed(3)}°, ${point.lon.toFixed(3)}°</div>
-    ${e ? `<div class="pt-head"><span class="score" style="color:${e.v>=55?'var(--good)':e.v>=30?'var(--mid)':'var(--muted)'}">${e.v==null?'–':e.v+'%'}</span><span class="verdict">${e.v==null?'אין תחזית':verdict(e.v)+' לשמיים אדומים'}</span></div>
-      <div class="pt-sub">${word(e)}, ${fmtTime(e.t)}</div>
-      ${e.v != null && e.v >= 10 ? (pk => `<div class="kv"><span>שיא הצבע הצפוי</span><span class="v">${fmtTime(pk.t)} · ${LAYER_HE[pk.layer]}</span></div>`)(peakColour(point, e)) : ''}` : '<div class="empty" style="margin-top:10px">אין זריחה או שקיעה בטווח התחזית כאן.</div>'}
-    <div class="kv">${bb ? `<span>הכי טוב בימים הקרובים</span><span class="v">${word(bb)}, ${bb.v}%</span>` : ''}</div>
-    ${horizonBlock(e)}
-    ${auroraBlock()}
-    <button class="star" id="starBtn" aria-pressed="${!!fav}"><svg viewBox="0 0 24 24" fill="${fav?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>${fav?'שמור':'שמירה'}</span></button>
-    <button class="star" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg><span>שיתוף</span></button>`;
+  const col = v => v >= 55 ? 'var(--good)' : v >= 30 ? 'var(--mid)' : 'var(--muted)';
+  const facts = [];
+  if(e && e.v != null && e.v >= 10){ const pk = peakColour(point, e); facts.push([ICON.peak, `שיא הצבע <b>${fmtTime(pk.t)}</b>`]); }
+  const hz = horizonLine(e); if(hz) facts.push([ICON.ridge, hz]);
+  if(bb && (!e || bb.t !== e.t)) facts.push([ICON.best, `הכי טוב: ${word(bb)} <b style="color:${col(bb.v)}">${bb.v}%</b>`]);
+  el.innerHTML = `<button class="pt-share" id="shareBtn" title="שיתוף" aria-label="שיתוף">${ICON.share}</button>
+    <div class="pt-name"></div>
+    ${e ? `<div class="pt-head"><span class="score" style="color:${e.v == null ? 'var(--muted)' : col(e.v)}">${e.v == null ? '–' : e.v + '%'}</span>
+      <span class="pt-when">${e.v == null ? 'אין תחזית' : verdict(e.v)}<br><small>${word(e)} · ${fmtTime(e.t)}</small></span></div>`
+      : '<div class="empty" style="margin-top:10px">אין זריחה או שקיעה בטווח התחזית כאן.</div>'}
+    <div class="facts">${facts.map(([ic, t]) => `<div class="fact"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}${auroraLine()}</div>`;
   $('shareBtn').onclick = openShare;
-  el.querySelector('.pt-name').textContent = fav ? fav.name : (point.name || 'נקודה שנבחרה');
-  $('starBtn').onclick = () => {
-    const f = favAt(point);
-    if(f) favs = favs.filter(x => x !== f);
-    else favs.push({id: Date.now(), name: point.name ? point.name.split(',')[0] : 'מקום ' + (favs.length + 1), lat: +point.lat.toFixed(5), lng: +point.lon.toFixed(5)});
-    saveFavs(); renderPoint();
-  };
+  el.querySelector('.pt-name').textContent = fav ? fav.name : (point.name ? point.name.split(',')[0] : 'נקודה שנבחרה');
 }
 function renderFavs(){
   const el = $('favPanel');
-  if(!favs.length){ el.innerHTML = '<h3>המקומות שלי</h3><div class="empty">עוד לא שמרתם מקומות. בחרו נקודה, פתחו את נתוני הנקודה ולחצו על "שמירה".</div>'; return; }
+  if(!favs.length){ el.innerHTML = '<h3>המקומות שלי</h3><div class="empty">עוד לא שמרתם מקומות. בחרו נקודה ולחצו על הכוכב בשורת החיפוש.</div>'; return; }
   el.innerHTML = '<h3>המקומות שלי</h3>' + favs.map(f => {
     const list = eventsAt(f.lat, f.lng), bb = best(list);
     const strip = list.map(e => `<i title="${dayWord(e.t)}, ${e.mode==='sunset'?'שקיעה':'זריחה'} ${e.v ?? '–'}%" style="${e.v>15?'background:'+rgbaOf(e.v):''}${e.t<Date.now()/1000?';opacity:.35':''}"></i>`).join('');
@@ -1622,7 +1864,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v41';
+const APP_VERSION = 'redsky-v55';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -1733,6 +1975,11 @@ const endDrag = e => {
 };
 $('knob').addEventListener('pointerup', endDrag);
 $('knob').addEventListener('pointercancel', endDrag);
+$('knob').addEventListener('lostpointercapture', endDrag);
+// a long press can also end outside the knob, or the phone may take it over: end the drag (and the zoom) anyway
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+addEventListener('touchend', e => endDrag({type: 'touchend'})); addEventListener('touchcancel', e => endDrag({type: 'touchcancel'}));
+$('knob').addEventListener('contextmenu', e => e.preventDefault());
 $('knob').addEventListener('click', e => { if(e.detail === 0) togglePlay(); });   // keyboard (Enter / Space)
 // keep the side buttons above the time bar whatever its height
 new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', $('bar').offsetHeight + 'px')).observe($('bar'));
