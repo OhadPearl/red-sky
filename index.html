@@ -46,10 +46,24 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .results button:first-child{border-top:0}
 .results button small{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .results .none{padding:12px 16px;color:var(--muted)}
+.results .quick{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04)}
+.results .quick .qi{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--line)}
+.results .quick .qi svg{width:20px;height:20px}
+.results .quick .qt{font-weight:600}
+/* numbered viewpoints from the search shortcut */
+.qmark{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:999px;background:var(--panel-solid);color:var(--fg);
+  font:500 13px var(--f-body);box-shadow:var(--shadow);border:1px solid var(--line);cursor:pointer;white-space:nowrap;max-width:190px}
+.qmark b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font:700 12px var(--f-display);flex:none}
+.qmark span{overflow:hidden;text-overflow:ellipsis}
+.qmark i{font-style:normal;color:var(--mid);font-weight:600}
 
 /* side buttons and panels */
 #dim{font:700 14px var(--f-display);color:var(--fg)}
 #compass svg{width:24px;height:24px;transition:transform .15s linear}
+.hint{position:fixed;z-index:30;transform:translate(-50%,-100%);padding:8px 14px;border-radius:12px;background:var(--accent);color:#fff;
+  font:600 15px var(--f-display);white-space:nowrap;box-shadow:var(--shadow);pointer-events:none;animation:hintBob 1.6s ease-in-out infinite}
+.hint::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--accent)}
+@keyframes hintBob{0%,100%{margin-top:0}50%{margin-top:-5px}}
 .side{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + var(--bar-h) + 24px);z-index:15;display:flex;flex-direction:column;gap:8px}
 .side button{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;position:relative}
 .side button[aria-expanded="true"]{background:var(--sel);color:var(--sel-fg)}
@@ -175,7 +189,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 .days{position:relative;height:16px;margin-bottom:8px;font-size:12px;color:var(--muted)}   /* above each day's sunrise and sunset */
 .days span{position:absolute;transform:translateX(50%);white-space:nowrap}
 .pin{width:26px;height:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.me{position:relative;width:26px;height:26px}
+.me{position:absolute;width:26px;height:26px}   /* absolute, as MapLibre places markers: 'relative' put the dot off to the side */
 .me .dotc{position:absolute;inset:4px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);box-sizing:border-box;z-index:2}
 .me .cone{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
   background:conic-gradient(from -32deg, rgba(26,115,232,0), rgba(26,115,232,.8) 32deg, rgba(26,115,232,0) 64deg, transparent 0);
@@ -310,8 +324,8 @@ const $ = id => document.getElementById(id);
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
 const store = { get(k,d){ try{ const v=localStorage.getItem('redsky.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
                 set(k,v){ try{ localStorage.setItem('redsky.'+k, JSON.stringify(v)); }catch(e){} } };
-const show = Object.assign({red: true, night: true, clouds: true, aurora: true, terrain: true, view: false, vp: true}, store.get('globeShow', {}));
-if(!store.get('viewOffOnce', false)){ show.view = false; store.set('viewOffOnce', true); store.set('globeShow', show); }   // was on by default before
+// Every opening starts the same way: all layers on except the field of view (switches made during a visit aren't kept)
+const show = {red: true, night: true, clouds: true, aurora: true, terrain: true, view: false, vp: true};
 const RED = [[0,[255,175,90,0]],[0.15,[255,180,95,0]],[0.3,[255,165,80,90]],[0.5,[255,125,55,160]],[0.7,[236,60,50,205]],[0.88,[190,25,75,225]],[1,[140,20,95,235]]];
 const ramp = v => { for(let i=1;i<RED.length;i++) if(v<=RED[i][0]){ const [p0,c0]=RED[i-1],[p1,c1]=RED[i],f=(v-p0)/(p1-p0); return c0.map((x,j)=>x+(c1[j]-x)*f); } return RED[RED.length-1][1]; };
 const LUT = Array.from({length:101}, (_,i)=>ramp(i/100));
@@ -887,7 +901,7 @@ const BASEMAPS = {
   streets: {name: 'רחובות', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], attribution: '© OpenStreetMap', thumb: 'https://tile.openstreetmap.org/3/4/3.png'},
   topo: {name: 'טופוגרפית', tiles: ['https://a.tile.opentopomap.org/{z}/{x}/{y}.png'], attribution: '© OpenTopoMap (CC-BY-SA), © OpenStreetMap', thumb: 'https://a.tile.opentopomap.org/3/4/3.png', maxzoom: 17}
 };
-let basemap = BASEMAPS[store.get('globeBase', 'satellite')] ? store.get('globeBase', 'satellite') : 'satellite';
+let basemap = 'satellite';                                    // every opening starts on the satellite map
 const baseSource = k => ({type: 'raster', tileSize: 256, maxzoom: BASEMAPS[k].maxzoom || 19, attribution: BASEMAPS[k].attribution, tiles: BASEMAPS[k].tiles});
 const map = new maplibregl.Map({
   container: 'map', center: [35, 25], zoom: 1.6, attributionControl: {compact: true}, maxPitch: 85,
@@ -1276,6 +1290,7 @@ function update(){
   if(playing && !drag) keepThumbInView();
   drawSunLine(); colorVPSoon();
   if(!$('pointPanel').hidden) renderPointSoon();
+  if(hintFor) placeHint();
 }
 // while the bar is dragged or playing, refresh the point panel a few times a second, not every frame
 let panelT = 0, panelTimer = null;
@@ -1312,8 +1327,10 @@ const best = evs => evs.filter(e => e.v != null && e.t > Date.now()/1000).sort((
 const dayWord = t => { const d = new Date(t*1000), n = new Date(); const diff = Math.round((new Date(d.toDateString()) - new Date(n.toDateString()))/864e5);
   return diff === 0 ? 'היום' : diff === 1 ? 'מחר' : 'ב' + d.toLocaleDateString('he-IL', {weekday: 'long'}); };
 
+let keepQuick = false;
 function setPoint(lat, lon, name){
   point = {lat, lon, name: name || null}; store.set('globePoint', {lat, lon, name: name || null}); markVP(null);
+  if(typeof quickMarks !== 'undefined' && !keepQuick) clearQuick();
   const pin = document.createElement('div'); pin.className = 'pin';
   pin.innerHTML = '<svg viewBox="0 0 34 44" width="26" height="34"><path d="M17 43C17 43 3 26.5 3 16a14 14 0 0 1 28 0c0 10.5-14 27-14 27z" fill="#e5322d" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="5.2" fill="#fff"/></svg>';
   if(pinMarker) pinMarker.remove();
@@ -1339,12 +1356,13 @@ function setPoint(lat, lon, name){
     if(e.v != null){ b.style.setProperty('--hot', rgbaOf(e.v)); b.title = `${up ? 'זריחה' : 'שקיעה'}: סיכוי ${e.v}%`; }
     else b.title = 'אין תחזית לזמן הזה';
     b.setAttribute('aria-label', b.title);
-    b.onclick = () => jumpTo(e);
+    b.onclick = () => jumpTo(e); b.dataset.t = Math.round(e.t);
     evs.appendChild(b); pointEvents.push({...e, el: b});
   }
   layoutEvents();
   markSelected();
   showPlace();
+  if(hintFor) requestAnimationFrame(placeHint);
   if(!point.name) nameOf(lat, lon).then(n => { if(point && point.lat === lat && point.lon === lon){ point.name = n; store.set('globePoint', {lat, lon, name: n}); showPlace(); if(!$('pointPanel').hidden) renderPoint(); } }).catch(()=>{});
   requestView(point);
   drawSunLine();
@@ -1549,8 +1567,9 @@ async function suggest(q, all){
     if(!r.ok) throw new Error(r.status);
     const feats = (await r.json()).features || [], box = $('results'); box.innerHTML = '';
     if(ctl !== sugCtl) return;
+    box.append(...quickOptions());
     const seen = new Set();   // Hebrew queries keep local names (Hebrew in Israel); Latin queries get English names
-    if(!feats.length){ if(all) box.innerHTML = '<div class="none">לא נמצאו תוצאות</div>'; else { box.hidden = true; return; } }
+    if(!feats.length && all){ const n = document.createElement('div'); n.className = 'none'; n.textContent = 'לא נמצאו תוצאות'; box.append(n); }
     for(const f of feats){
       const {title, sub} = photonLabel(f.properties || {}); if(!title) continue;
       const key = title + '|' + sub; if(seen.has(key) || seen.size >= 6) continue; seen.add(key);   // Photon repeats places
@@ -1568,9 +1587,97 @@ async function suggest(q, all){
   }catch(err){ if(err.name !== 'AbortError' && all) toast('החיפוש לא הצליח'); }
 }
 $('searchIn').addEventListener('input', e => { const q = e.target.value.trim(); $('searchClr').hidden = !q;
-  clearTimeout(sugT); if(q.length < 2){ $('results').hidden = true; return; } sugT = setTimeout(() => suggest(q, false), 250); });
+  clearTimeout(sugT); if(q.length < 2){ showQuick(); return; } sugT = setTimeout(() => suggest(q, false), 250); });
 $('searchForm').addEventListener('submit', e => { e.preventDefault(); const q = $('searchIn').value.trim(); if(q) suggest(q, true); });
-$('searchIn').addEventListener('focus', e => e.target.select());   // the chosen spot's name is there: one tap to replace it
+$('searchIn').addEventListener('focus', e => { e.target.select(); showQuick(); });   // the chosen spot's name is there: one tap to replace it
+
+/* ---------- two shortcuts on top of the search: viewpoints near me, the reddest clouds near me ---------- */
+function showQuick(){ const box = $('results'); box.innerHTML = ''; box.append(...quickOptions()); box.hidden = false; }
+function quickOptions(){
+  const mk = (icon, title, sub, go) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'quick';
+    b.innerHTML = `<span class="qi">${icon}</span><span><span class="qt"></span><small></small></span>`;
+    b.querySelector('.qt').textContent = title; b.querySelector('small').textContent = sub;
+    b.onclick = () => { $('results').hidden = true; $('searchIn').blur(); go(); }; return b; };
+  return [
+    mk('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 2-3 6 8z"/><circle cx="16.5" cy="5.5" r="1.8" fill="currentColor"/></svg>',
+      'נקודות תצפית באזור שלי', 'חמש התצפיות הכי מומלצות לזמן שעל הסרגל', topViewpoints),
+    mk('<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" fill="#e3172b"/></svg>',
+      'העננים הכי אדומים באזור שלי', 'הכי קרוב אליך, במקום ובזמן', reddestNear)
+  ];
+}
+// where "my area" is: my location if known, else the chosen point
+const myPlace = () => me.ll ? {lat: me.ll[0], lon: me.ll[1]} : point ? {lat: point.lat, lon: point.lon} : null;
+const kmBetween = (a, b) => { const x = (b.lon - a.lon)*Math.cos((a.lat + b.lat)/2*D2R), y = b.lat - a.lat; return Math.hypot(x, y)*111.2; };
+let quickMarks = [];
+const clearQuick = () => { quickMarks.forEach(m => m.remove()); quickMarks = []; };
+// the view that holds all these places, straight down
+function frame(places){
+  const lons = places.map(p => p.lon), lats = places.map(p => p.lat);
+  const bar = document.querySelector('.bottom'), barH = bar ? innerHeight - bar.getBoundingClientRect().top : 0;
+  map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+    {padding: {top: 130, bottom: barH + 40, left: 50, right: 80}, maxZoom: 11, pitch: 0, bearing: 0, duration: 1200});
+}
+// 1. The five viewpoints within 60 km that should see the most red sky at the time on the bar, numbered on the map.
+function topViewpoints(){
+  const me0 = myPlace(); if(!me0 || !vps || !meta) return toast('אין עדיין מיקום או נתונים');
+  const t = +slider.value;
+  const near = vps.filter(v => v.n && kmBetween(me0, {lat: v.la, lon: v.lo}) <= 60)
+    .map(v => ({v, s: vpSeen(v, t).v})).sort((a, b) => b.s - a.s).slice(0, 5);
+  if(!near.length) return toast('לא נמצאו נקודות תצפית בטווח 60 ק״מ');
+  clearQuick();
+  near.forEach(({v, s}, i) => {
+    const el = document.createElement('div'); el.className = 'qmark';
+    el.innerHTML = `<b>${i + 1}</b><span></span><i>${Math.round(s*100)}%</i>`; el.querySelector('span').textContent = v.n;
+    el.onclick = ev => { ev.stopPropagation(); clearQuick(); setPoint(v.la, v.lo, v.n); };
+    quickMarks.push(new maplibregl.Marker({element: el, anchor: 'bottom'}).setLngLat([v.lo, v.la]).addTo(map));
+  });
+  frame([me0, ...near.map(({v}) => ({lat: v.la, lon: v.lo}))]);
+  map.once('moveend', declutterQuick);
+}
+// labels of nearby viewpoints would sit on each other: lift the ones that overlap, keeping the order by rank
+function declutterQuick(){
+  const placed = [];
+  for(const m of quickMarks){
+    m.setOffset([0, 0]);
+    const p = map.project(m.getLngLat()), el = m.getElement(), w = el.offsetWidth, h = el.offsetHeight;
+    let dy = 0, hit = true;
+    while(hit){ hit = false; const r = {l: p.x - w/2, r: p.x + w/2, t: p.y - h + dy, b: p.y + dy};
+      for(const q of placed) if(r.l < q.r && r.r > q.l && r.t < q.b && r.b > q.t){ dy -= h + 4; hit = true; break; } }
+    placed.push({l: p.x - w/2, r: p.x + w/2, t: p.y - h + dy, b: p.y + dy});
+    m.setOffset([0, dy]);
+  }
+}
+map.on('zoomend', () => quickMarks.length && declutterQuick());
+// 2. The reddest clouds near me, soonest first: for each coming sunrise and sunset (4 days), the best spot within
+// ~250 km, worth less the further it is; the first one with a good chance (50%+), else the best of all.
+function reddestNear(){
+  const me0 = myPlace(); if(!me0 || !meta) return toast('אין עדיין מיקום או נתונים');
+  const now = Date.now()/1000, step = 0.1, R = 2.3;
+  let first = null, top = null;
+  for(let k = eventK(me0.lon, now) - 1, n = 0; k < meta.events && n < 8; k++){
+    if(k < 0) continue;
+    const te = eventTime(me0.lat, me0.lon, k); if(te == null || te < now - 1800) continue;
+    n++;
+    let bestE = null;
+    for(let la = me0.lat - R; la <= me0.lat + R; la += step) for(let lo = me0.lon - R/Math.cos(me0.lat*D2R); lo <= me0.lon + R/Math.cos(me0.lat*D2R); lo += step){
+      const v = scoreAt(la, lo, k); if(v == null) continue;
+      const d = kmBetween(me0, {lat: la, lon: lo}); if(d > 260) continue;
+      const u = v*(1 - d/600);
+      if(!bestE || u > bestE.u) bestE = {u, v, lat: la, lon: lo, k, d};
+    }
+    if(!bestE) continue;
+    if(!top || bestE.u > top.u) top = bestE;
+    if(!first && bestE.v >= 50) first = bestE;
+  }
+  const pick = first || top;
+  if(!pick) return toast('אין תחזית לאזור שלך');
+  clearQuick();
+  setPoint(pick.lat, pick.lon);
+  const ev = pointEvents.find(e => Math.abs(e.t - (eventTime(pick.lat, pick.lon, pick.k) || 0)) < 3*3600) || pointEvents.find(e => e.t > now);
+  if(ev){ slider.value = ev.t; update(); eventIntoView(ev); }
+  frame([me0, pick]);
+  toast(`${Math.round(pick.v)}% · ${Math.round(pick.d)} ק״מ ממך`, 4000);
+}
 $('searchClr').onclick = () => { $('searchIn').value = ''; $('searchClr').hidden = true; $('results').hidden = true; $('searchIn').focus(); };
 
 /* my location: a blue dot, and a cone toward where the phone is pointing */
@@ -1876,7 +1983,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v60';
+const APP_VERSION = 'redsky-v63';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -1900,6 +2007,34 @@ checkVersion();
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkVersion(); });
 window.addEventListener('pageshow', e => { if(e.persisted) checkVersion(); });
 
+// scroll the timeline so an event's icon is in the middle of it
+function eventIntoView(e){
+  const sc = $('tlscroll'), w = $('tlwrap').clientWidth; if(w <= sc.clientWidth || !e.el) return;
+  const fromRight = parseFloat(e.el.style.right) || 0;
+  sc.scrollLeft = -Math.max(0, Math.min(w - sc.clientWidth, fromRight - sc.clientWidth/2));
+}
+// First opening only: a hint over the coming sunrise or sunset; it goes away when that icon is tapped. The icons
+// are rebuilt now and then (finer numbers arriving), so it finds its icon by time each time.
+let hintFor = null;
+function hintEl(){ return hintFor ? document.querySelector(`.ev[data-t="${hintFor.t}"]`) : null; }
+function placeHint(){
+  const h = $('hint'), el = hintEl(); if(!h) return;
+  if(!el){ h.hidden = true; return; }
+  const r = el.getBoundingClientRect(); h.hidden = false;
+  h.style.left = (r.left + r.width/2) + 'px'; h.style.top = (r.top - 10) + 'px';
+}
+function showHint(e){
+  if(store.get('hintDone', false) || !e) return;
+  hintFor = {t: Math.round(e.t)};
+  let h = $('hint');
+  if(!h){ h = document.createElement('div'); h.id = 'hint'; h.className = 'hint'; document.body.appendChild(h);
+    $('tlscroll').addEventListener('scroll', placeHint); addEventListener('resize', placeHint);
+    $('evs').addEventListener('click', ev => { const b = ev.target.closest('.ev');
+      if(b && hintFor && b.dataset.t === String(hintFor.t)){ store.set('hintDone', true); hintFor = null; $('hint') && $('hint').remove(); } }); }
+  h.textContent = e.mode === 'sunset' ? 'השקיעה הבאה' : 'הזריחה הבאה';
+  placeHint();
+}
+
 /* ---------- start ---------- */
 buildMaps();
 Promise.all([fetch('globe/globe.json').then(r=>r.json()), fetch('globe/globe.bin').then(r=>r.arrayBuffer())]).then(([m, buf]) => {
@@ -1916,9 +2051,19 @@ Promise.all([fetch('globe/globe.json').then(r=>r.json()), fetch('globe/globe.bin
   const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);
   const deep = at.length === 2 && at.every(isFinite) && Math.abs(at[0]) <= 90 ? at : null;
   const last = store.get('globePoint', null);
+  // The first screen: zoom 6 over where you are (or the last place, until the location arrives), at the coming
+  // sunrise or sunset there.
+  const startAt = (lat, lon, name) => {
+    setPoint(lat, lon, name);
+    map.jumpTo({center: [lon, lat], zoom: 6, pitch: 0, bearing: 0});
+    const now = Date.now()/1000, nx = pointEvents.find(x => x.t > now) || pointEvents[pointEvents.length - 1];
+    if(nx){ slider.value = nx.t; update(); requestAnimationFrame(() => { eventIntoView(nx); showHint(nx); }); }
+  };
   if(deep){ setPoint(deep[0], deep[1]); history.replaceState(null, '', location.pathname); map.jumpTo({center: [deep[1], deep[0]], zoom: 10}); openPanel('point'); }
-  else if(last && isFinite(last.lat)) { setPoint(last.lat, last.lon, last.name); map.jumpTo({center: [last.lon, last.lat], zoom: Math.max(map.getZoom(), 3)}); }
-  else setPoint(31.77, 35.21, 'ירושלים, ישראל');
+  else {
+    if(last && isFinite(last.lat)) startAt(last.lat, last.lon, last.name); else startAt(31.77, 35.21, 'ירושלים, ישראל');
+    if(navigator.geolocation) watchMe(([lat, lon]) => startAt(lat, lon));
+  }
   if(favs.length) setTimeout(favAlert, 800);
   loadClouds(); loadAurora();
   $('loading').remove();
