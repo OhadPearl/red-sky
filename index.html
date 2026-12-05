@@ -71,6 +71,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #tourBox button{padding:7px 14px;border-radius:999px;font:500 14px var(--f-body);background:var(--line);color:var(--fg)}
 #tourBox button.ok{background:var(--accent);color:#fff}
 .tourBtn{margin-inline-start:8px;background:var(--accent)!important;color:#fff!important}
+/* short-tap info on the map */
+.tapinfo .maplibregl-popup-content{background:var(--panel-solid);color:var(--fg);border-radius:12px;padding:8px 12px;box-shadow:var(--shadow);border:1px solid var(--line);font:400 14px var(--f-body);text-align:right}
+.tapinfo .maplibregl-popup-tip{border-top-color:var(--panel-solid)!important;border-bottom-color:var(--panel-solid)!important}
+.tapinfo .ti-n{font:600 15px var(--f-display)}
+.tapinfo .ti-h{color:var(--fg);font-size:13px;margin-top:2px}
+.tapinfo .ti-h:empty{display:none}
+.tapinfo .ti-tip{color:var(--muted);font-size:12px;margin-top:4px}
 .hint{position:fixed;z-index:30;transform:translate(-50%,-100%);padding:8px 14px;border-radius:12px;background:var(--accent);color:#fff;
   font:600 15px var(--f-display);white-space:nowrap;box-shadow:var(--shadow);pointer-events:none;animation:hintBob 1.6s ease-in-out infinite}
 .hint::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--accent)}
@@ -289,8 +296,8 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <ol>
       <li>הגלובוס מראה איפה בעולם יש עכשיו זריחה או שקיעה. הצד החשוך הוא לילה, והעננים לאורך קו השקיעה והזריחה נצבעים לפי האור שבאמת מגיע אליהם. הסיכוי לשמיים אדומים בנקודה שבחרתם מופיע בסמלים מעל הסרגל ובנתוני הנקודה.</li>
       <li>העיגול על הסרגל למטה הוא ראש הזמן: גררו אותו כדי לנוע בזמן, או הקישו עליו כדי לראות את הימים הבאים חולפים (הקשה נוספת עוצרת). החזיקו אותו שנייה בלי לזוז (גם באמצע גרירה), והסרגל יתקרב לגרירה מדויקת, עם סרגל שעות וחץ לזריחה או לשקיעה הקרובה; עוד שנייה בלי לזוז מחזירה לקנה מידה רגיל. הסרגל מתקדם מימין לשמאל. הכפתורים בצד מדליקים ומכבים בהקשה אחת את שדה הראייה (עין עם קווי מבט), העננים (ענן) וצבעי השקיעה עליהם (ענן אדום).</li>
-      <li>בחרו נקודה: הקישו על הגלובוס, חפשו מקום למעלה או לחצו על כפתור המיקום שבקצה שורת החיפוש. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
-      <li>הכוכב בשורת החיפוש שומר את הנקודה ברשימת המקומות שלכם. בראש עמודת הכפתורים בצד: המצפן מחזיר את הצפון למעלה, ו-2D/3D עובר בין מבט מלמעלה למבט מוטה.</li>
+      <li>בחרו נקודה: לחיצה ארוכה על הגלובוס, חיפוש מקום למעלה או לחצו על כפתור המיקום שבקצה שורת החיפוש. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
+      <li>הקשה קצרה על המפה מראה מה יש שם (שם וגובה); לחיצה ארוכה בוחרת את הנקודה; הקשה כפולה רק מתקרבת. כדי להתרחק באגודל אחד: הקשה כפולה בלי להרים את האצבע בפעם השנייה, וגרירה למעלה או למטה. הכוכב בשורת החיפוש שומר את הנקודה ברשימת המקומות שלכם. בראש עמודת הכפתורים בצד: המצפן מחזיר את הצפון למעלה, ו-2D/3D עובר בין מבט מלמעלה למבט מוטה.</li>
       <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, והוא זז יחד עם הסרגל. כשמדליקים את כפתור העין בצד (שדה הראייה), כל מה שלא רואים מהנקודה מוחשך מאוד (עד כמה שאפשר לראות ממנה, בלי גבול מרחק קבוע). המפה לא זזה, והכפתור מתמלא בצבע עד שהחישוב מוכן. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
       <li>הזוהר הירוק סביב הקטבים הוא אורות הצפון (והדרום). הוא מצויר בגובה האמיתי שלו, מעל העננים, ומופיע רק בחושך. בנתוני הנקודה מופיע הסיכוי לזוהר ואם העננים שם מסתירים אותו.</li>
     </ol>
@@ -974,7 +981,7 @@ function setBasemap(k){
    it every frame, so shadows follow the bar while it is dragged. The same worker finds the horizon around the
    chosen point (the real time the sun disappears) and the point's field of view. */
 const SHADE_MIN_Z = 8, SHADE_MAX_Z = 13;
-const tWorkers = Array.from({length: Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1))}, () => new Worker('terrain-worker.js?v=12'));
+const tWorkers = Array.from({length: Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1))}, () => new Worker('terrain-worker.js?v=13'));
 const tPending = new Map(); let tSeq = 0;
 tWorkers.forEach(w => w.onmessage = ({data}) => { const p = tPending.get(data.id); if(!p) return; tPending.delete(data.id);
   data.error ? p.reject(new Error(data.error)) : p.resolve(data); });
@@ -1474,12 +1481,74 @@ function closeCards(){
   return was;
 }
 const cardsOpen = () => !$('results').hidden || Object.values(PANELS).some(([, p]) => !$(p).hidden);
+// A single tap chooses a point; a double tap only zooms in (MapLibre's own). So a tap waits a moment to see whether
+// a second one follows, and a second tap cancels the first.
+const TAP_WAIT = 280;
+let tapTimer = null;
+function onTap(act){
+  if(tapTimer){ clearTimeout(tapTimer); tapTimer = null; return; }   // the second tap of a double tap: just the zoom
+  tapTimer = setTimeout(() => { tapTimer = null; if(performance.now() - multiTouchAt > 500) act(); }, TAP_WAIT);
+}
+// A short tap shows what is there (name, height) without choosing it; a long press chooses the point.
+let pressChose = 0, multiTouchAt = 0;                               // when a long press chose a point / two fingers were last down: their clicks are ignored
 map.on('click', e => {
-  if(!meta || closeCards()) return;
+  if(!meta || performance.now() - pressChose < 600 || performance.now() - multiTouchAt < 500) return;
   const vpLayers = ['vp-named', 'vp-rest'].filter(id => map.getLayer(id));
-  if(vpLayers.length && map.queryRenderedFeatures(e.point, {layers: vpLayers}).length) return;   // a viewpoint handles its own tap
-  setPoint(e.lngLat.lat, ((e.lngLat.lng + 540) % 360) - 180);
+  const vp = vpLayers.length ? map.queryRenderedFeatures(e.point, {layers: vpLayers})[0] : null;
+  onTap(() => {
+    if(closeCards()) return;                                        // a tap with a card open only closes it
+    if(tapInfo && tapInfo.isOpen()){ tapInfo.remove(); return; }    // and one with the info open only closes that
+    const ll = vp ? {lng: vp.geometry.coordinates[0], lat: vp.geometry.coordinates[1]} : e.lngLat;
+    showTapInfo(ll.lat, ((ll.lng + 540) % 360) - 180, vp ? vp.properties.name : null);
+  });
 });
+// what is at a tapped spot: its name (as a chosen point would get) and the ground's height
+let tapInfo = null, tapSeq = 0;
+function showTapInfo(lat, lon, name){
+  if(!tapInfo) tapInfo = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10, className: 'tapinfo', maxWidth: '240px'});
+  const seq = ++tapSeq, el = document.createElement('div');
+  el.innerHTML = '<b class="ti-n">…</b><div class="ti-h"></div><div class="ti-tip">לחיצה ארוכה בוחרת את הנקודה</div>';
+  tapInfo.setLngLat([lon, lat]).setDOMContent(el).addTo(map);
+  const set = (sel, txt) => { if(seq === tapSeq) el.querySelector(sel).textContent = txt; };
+  (name ? Promise.resolve(name) : nameOf(lat, lon)).then(n => set('.ti-n', n || 'נקודה במפה')).catch(() => set('.ti-n', 'נקודה במפה'));
+  tAsk({type: 'elev', lat, lon}).then(({h}) => { if(h != null) set('.ti-h', `גובה ${Math.round(h)} מ׳`); }).catch(() => {});
+}
+// long press: choose the point. A press that moves (a drag of the map) doesn't count.
+(() => {
+  const cv = map.getCanvasContainer(), LONG = 550, down = new Set();
+  let timer = null, start = null;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  // Two (or more) fingers are only for moving the map in 3D: they never choose a point, by long press or by tap.
+  // Any gesture that had a second finger counts as multi-touch until all fingers are up, and a little after.
+  const multi = () => { cancel(); multiTouchAt = performance.now(); clearTimeout(tapTimer); tapTimer = null; };
+  cv.addEventListener('pointerdown', e => {
+    down.add(e.pointerId);
+    if(down.size > 1){ multi(); return; }
+    if(e.button > 0) return; start = {x: e.clientX, y: e.clientY};
+    cancel(); timer = setTimeout(() => { timer = null; if(down.size <= 1) choose(start.x, start.y); }, LONG);
+  });
+  cv.addEventListener('pointermove', e => { if(down.size > 1) multiTouchAt = performance.now();
+    if(timer && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) cancel(); });
+  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { if(down.size > 1) multiTouchAt = performance.now(); down.delete(e.pointerId); cancel(); }));
+  cv.addEventListener('pointerleave', e => { down.delete(e.pointerId); cancel(); });
+  addEventListener('touchstart', e => { if(e.touches.length > 1) multi(); }, true);
+  addEventListener('touchmove', e => { if(e.touches.length > 1) multiTouchAt = performance.now(); }, true);
+  // no choosing on right click: on a Mac trackpad a two-finger click is a right click, and a two-finger drag with it
+  // turns or tilts the map in 3D
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  function choose(x, y){
+    if(!meta) return;
+    const r = cv.getBoundingClientRect(), ll = map.unproject([x - r.left, y - r.top]);
+    if(!ll || !isFinite(ll.lat)) return;
+    pressChose = performance.now(); clearTimeout(tapTimer); tapTimer = null;
+    closeCards(); tapInfo && tapInfo.remove();
+    const vpLayers = ['vp-named', 'vp-rest'].filter(id => map.getLayer(id));
+    const vp = vpLayers.length ? map.queryRenderedFeatures([x - r.left, y - r.top], {layers: vpLayers})[0] : null;
+    if(vp){ const [lo, la] = vp.geometry.coordinates; setPoint(la, lo, vp.properties.name || null); markVP(vp.id); }
+    else setPoint(ll.lat, ((ll.lng + 540) % 360) - 180);
+    haptic(1);
+  }
+})();
 
 /* ---------- panels ---------- */
 const PANELS = {layers: ['layersBtn','layersPanel'], point: ['pointBtn','pointPanel'], fav: ['favBtn','favPanel']};
@@ -1560,7 +1629,7 @@ const ICON = {
 // The point card: the chance at the sunrise or sunset on the bar, big; then a few short facts with icons.
 function renderPoint(){
   const el = $('pointPanel');
-  if(!point){ el.innerHTML = '<div class="empty">הקישו על הגלובוס או חפשו מקום כדי לבחור נקודה.</div>'; return; }
+  if(!point){ el.innerHTML = '<div class="empty">לחיצה ארוכה על הגלובוס, או חיפוש מקום, בוחרת נקודה.</div>'; return; }
   const sel = markSelected(), list = pointEvents;
   const e = sel || list.find(x => x.t > +slider.value) || list[list.length-1], bb = best(list), fav = favAt(point);
   const word = x => `${dayWord(x.t)} ב${x.mode === 'sunset' ? 'שקיעה' : 'זריחה'}`;
@@ -1878,9 +1947,6 @@ function addPointLayers(){
   const hover = id => { if(vpHover != null) map.setFeatureState({source: 'vp', id: vpHover}, {hover: false}); vpHover = id;
     if(id != null) map.setFeatureState({source: 'vp', id}, {hover: true}); };
   for(const id of ['vp-named', 'vp-rest']){
-    map.on('click', id, e => { if(cardsOpen() || performance.now() - cardsClosedAt < 400) return;   // this tap closes the cards (see closeCards)
-      const f = e.features[0], [lo, la] = f.geometry.coordinates; e.preventDefault();
-      setPoint(la, lo, f.properties.name || null); markVP(f.id); });
     map.on('mousemove', id, e => { map.getCanvas().style.cursor = 'pointer'; const f = e.features[0];
       if(f.id !== vpHover) hover(f.id); });
     map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; hover(null); });
@@ -2032,7 +2098,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v66';
+const APP_VERSION = 'redsky-v70';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;

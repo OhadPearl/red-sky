@@ -194,6 +194,7 @@ onmessage = async ({data: m}) => {
   try{
     if(m.type === 'view'){ const v = await viewshed(m.lat, m.lon); postMessage({id: m.id, ...v}, v.levels.map(L => L.vis.buffer)); }
     else if(m.type === 'hzdem'){ const d = await horizonDem(m.z, m.x, m.y); postMessage({id: m.id, ...d}, [d.N.buffer, d.F.buffer]); }
+    else if(m.type === 'elev') postMessage({id: m.id, h: await sampleLL(m.lat, m.lon, DEM_MAX)});
     else if(m.type === 'horizon') postMessage({id: m.id, ...(await horizon(m.lat, m.lon, m.azs))});
   }catch(e){ postMessage({id: m.id, error: String(e)}); }
 };

@@ -1,5 +1,5 @@
 // Service worker: keeps the app itself available and fast. Forecast data and map tiles always come from the network.
-const VERSION = 'redsky-v66';
+const VERSION = 'redsky-v70';
 const SHELL = [
   './', './index.html', './flat.html', './manifest.webmanifest', './viewpoints.json', './terrain-worker.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
