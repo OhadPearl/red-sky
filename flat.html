@@ -1368,7 +1368,7 @@ let installEvt = null;
 // Keep the app current. APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself
 // (skipWaiting + claim); when it does, reload once so the page is the new one too. Also, when the app is opened
 // again (iOS keeps the old page in memory for days), ask the server which version is live and reload if it differs.
-const APP_VERSION = 'redsky-v63';
+const APP_VERSION = 'redsky-v64';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top===window){
     const hadController = !!navigator.serviceWorker.controller;

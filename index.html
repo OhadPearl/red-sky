@@ -60,6 +60,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* side buttons and panels */
 #dim{font:700 14px var(--f-display);color:var(--fg)}
 #compass svg{width:24px;height:24px;transition:transform .15s linear}
+/* guided tour: the control in a ring over a dimmed screen, the note with an arrow to it */
+#tourRing{position:fixed;z-index:60;border-radius:14px;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(5,6,12,.55);pointer-events:none;transition:all .25s ease}
+#tourBox{position:fixed;z-index:61;box-sizing:border-box;padding:12px 14px 10px;border-radius:14px;background:var(--panel-solid);color:var(--fg);box-shadow:var(--shadow);border:1px solid var(--line)}
+#tourBox p{margin:0 0 10px;font-size:15px;line-height:1.4}
+#tourBox::before{content:"";position:absolute;top:-8px;left:var(--ax);margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--panel-solid)}
+#tourBox.up::before{top:auto;bottom:-8px;border-bottom:0;border-top:8px solid var(--panel-solid)}
+#tourBox .tb{display:flex;align-items:center;gap:8px}
+#tourBox .n{flex:1;color:var(--muted);font-size:13px}
+#tourBox button{padding:7px 14px;border-radius:999px;font:500 14px var(--f-body);background:var(--line);color:var(--fg)}
+#tourBox button.ok{background:var(--accent);color:#fff}
+.tourBtn{margin-inline-start:8px;background:var(--accent)!important;color:#fff!important}
 .hint{position:fixed;z-index:30;transform:translate(-50%,-100%);padding:8px 14px;border-radius:12px;background:var(--accent);color:#fff;
   font:600 15px var(--f-display);white-space:nowrap;box-shadow:var(--shadow);pointer-events:none;animation:hintBob 1.6s ease-in-out infinite}
 .hint::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--accent)}
@@ -285,6 +296,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <p>מקומות ששומרים בכוכב נבדקים בכל פתיחה, וכשיש סיכוי טוב באחד מהם מופיעה הודעה. כפתור השיתוף בפינת נתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p>
     <p><button class="help" id="installBtn">התקנה בטלפון</button> · <a class="help" href="flat.html">המפה השטוחה הקודמת</a></p>
     <button class="ok" id="sheetOk">הבנתי</button>
+    <button class="ok tourBtn" id="tourBtn">הסבר על כל הפיצ׳רים</button>
   </div>
 </div>
 <div class="sheet" id="installSheet" hidden>
@@ -1396,8 +1408,24 @@ function markSelected(){
   if(b) b.el.classList.add('sel');
   return b;
 }
-// a name for a chosen spot: the place itself if it has one, else the nearest neighbourhood, village or town
+// A name for a chosen spot, as precise as can be: a viewpoint right there (within 400 m) by its name; else the nearest
+// village, town or neighbourhood (Photon, OpenStreetMap), "ליד X" when the spot isn't in it; else Nominatim's area.
 async function nameOf(lat, lon){
+  if(vps){ let best = null; for(const v of vps){ if(!v.n) continue; const d = kmBetween({lat, lon}, {lat: v.la, lon: v.lo}); if(d < 0.4 && (!best || d < best.d)) best = {d, n: v.n}; }
+    if(best) return best.n; }
+  try{
+    const tags = ['city', 'town', 'village', 'hamlet', 'suburb', 'neighbourhood', 'isolated_dwelling'].map(t => 'osm_tag=place:' + t).join('&');
+    const r = await fetch(`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=15&limit=5&lang=default&${tags}`);
+    if(r.ok){
+      let best = null;
+      for(const f of (await r.json()).features || []){ const pr = f.properties || {}; if(!pr.name) continue;
+        const [flo, fla] = f.geometry.coordinates, d = kmBetween({lat, lon}, {lat: fla, lon: flo}); if(!best || d < best.d) best = {d, n: pr.name}; }
+      if(best) return best.d < 0.8 ? best.n : 'ליד ' + best.n;
+    }
+  }catch(e){}
+  return nameOfArea(lat, lon);
+}
+async function nameOfArea(lat, lon){
   const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=he&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`);
   if(!r.ok) throw new Error(r.status);
   const j = await r.json(), a = j.address || {};
@@ -1467,6 +1495,7 @@ $('pointBtn').onclick = () => openPanel('point');
 $('favBtn').onclick = () => openPanel('fav');
 $('helpBtn').onclick = () => { $('sheet').hidden = false; };
 $('sheetOk').onclick = () => { $('sheet').hidden = true; };
+$('tourBtn').onclick = () => { $('sheet').hidden = true; startTour(); };
 $('sheet').onclick = e => { if(e.target.id === 'sheet') $('sheet').hidden = true; };
 
 function buildMaps(){
@@ -1720,6 +1749,10 @@ $('locate').onclick = () => {
   startOrientation();
   watchMe(([lat, lon]) => { setPoint(lat, lon); map.flyTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 11), duration: 1200}); });
 };
+// The phone's direction needs permission on iOS, and only from a tap. The blue dot usually appears by itself, so
+// ask on the first tap anywhere, not only on the "my location" button.
+const askCompass = () => { removeEventListener('pointerup', askCompass, true); startOrientation(); };
+addEventListener('pointerup', askCompass, true);
 // if location was already allowed, show the blue dot right away (no prompt)
 try{ navigator.permissions && navigator.permissions.query({name: 'geolocation'}).then(r => { if(r.state === 'granted') watchMe(); }).catch(() => {}); }catch(e){}
 
@@ -1945,9 +1978,9 @@ async function drawCard(){
 async function openShare(){
   const e = point && currentEvent(); if(!e) return;
   const p = point, fav = favAt(p);
-  Object.assign(share, {p, e, place: fav ? fav.name : (p._place || (p.name ? p.name.split(',')[0] : ''))});
+  Object.assign(share, {p, e, place: fav ? fav.name : (p.name ? p.name.split(',')[0] : (p._place || ''))});
   $('sharePlace').value = share.place; $('shareSheet').hidden = false; drawCard();
-  if(!fav && !p._place){ const n = await placeFor(p); if(n && share.p === p && $('sharePlace').value === share.place){ share.place = n; $('sharePlace').value = n; drawCard(); } }
+  if(!fav && !p.name && !p._place){ const n = await placeFor(p); if(n && share.p === p && $('sharePlace').value === share.place){ share.place = n; $('sharePlace').value = n; drawCard(); } }
 }
 let placeT; $('sharePlace').addEventListener('input', e => { share.place = e.target.value.trim(); clearTimeout(placeT); placeT = setTimeout(drawCard, 250); });
 const closeShare = () => { $('shareSheet').hidden = true; };
@@ -1983,7 +2016,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v63';
+const APP_VERSION = 'redsky-v64';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2013,9 +2046,11 @@ function eventIntoView(e){
   const fromRight = parseFloat(e.el.style.right) || 0;
   sc.scrollLeft = -Math.max(0, Math.min(w - sc.clientWidth, fromRight - sc.clientWidth/2));
 }
-// First opening only: a hint over the coming sunrise or sunset; it goes away when that icon is tapped. The icons
-// are rebuilt now and then (finer numbers arriving), so it finds its icon by time each time.
-let hintFor = null;
+// Opening hint, in steps: it points at tomorrow's sunset, then (after a tap on it) tomorrow's sunrise, then today's
+// sunset, then it's gone. For now it runs at every opening (HINT_ALWAYS), to be seen while it's being designed.
+// The icons are rebuilt now and then (finer numbers arriving), so it finds its icon by time each time.
+const HINT_ALWAYS = true;
+let hintFor = null, hintSteps = [];
 function hintEl(){ return hintFor ? document.querySelector(`.ev[data-t="${hintFor.t}"]`) : null; }
 function placeHint(){
   const h = $('hint'), el = hintEl(); if(!h) return;
@@ -2023,17 +2058,70 @@ function placeHint(){
   const r = el.getBoundingClientRect(); h.hidden = false;
   h.style.left = (r.left + r.width/2) + 'px'; h.style.top = (r.top - 10) + 'px';
 }
-function showHint(e){
-  if(store.get('hintDone', false) || !e) return;
-  hintFor = {t: Math.round(e.t)};
+function hintStep(){
+  const st = hintSteps.shift();
+  if(!st){ store.set('hintDone', true); hintFor = null; $('hint') && $('hint').remove(); return; }
+  hintFor = {t: Math.round(st.e.t)}; $('hint').textContent = st.text;
+  eventIntoView(st.e); placeHint();
+}
+function showHint(){
+  if((!HINT_ALWAYS && store.get('hintDone', false)) || !pointEvents.length) return;
+  const now = Date.now()/1000, on = (word, mode) => pointEvents.find(e => e.mode === mode && dayWord(e.t) === word && e.t > now - 1800);
+  hintSteps = [[on('מחר', 'sunset'), 'השקיעה של מחר'], [on('מחר', 'sunrise'), 'הזריחה של מחר'], [on('היום', 'sunset'), 'השקיעה של היום']]
+    .filter(([e]) => e).map(([e, text]) => ({e, text}));
+  if(!hintSteps.length) return;
   let h = $('hint');
   if(!h){ h = document.createElement('div'); h.id = 'hint'; h.className = 'hint'; document.body.appendChild(h);
     $('tlscroll').addEventListener('scroll', placeHint); addEventListener('resize', placeHint);
     $('evs').addEventListener('click', ev => { const b = ev.target.closest('.ev');
-      if(b && hintFor && b.dataset.t === String(hintFor.t)){ store.set('hintDone', true); hintFor = null; $('hint') && $('hint').remove(); } }); }
-  h.textContent = e.mode === 'sunset' ? 'השקיעה הבאה' : 'הזריחה הבאה';
-  placeHint();
+      if(b && hintFor && b.dataset.t === String(hintFor.t)) setTimeout(hintStep, 350); }); }
+  hintStep();
 }
+
+/* ---------- guided tour: one feature at a time, an arrow from a short note to the control ---------- */
+const TOUR = [
+  ['#searchIn', 'חיפוש מקום. בהקשה מופיעים גם קיצורים: נקודות תצפית באזור שלכם, והעננים האדומים הקרובים אליכם.'],
+  ['#locate', 'המיקום שלכם. הנקודה הכחולה מראה גם לאן הטלפון מכוון.'],
+  ['#favStar', 'שמירת הנקודה שנבחרה במקומות שלכם.'],
+  ['#clock', 'השעה של הרגע שמוצג על המפה.'],
+  ['#evs', 'הזריחות והשקיעות בנקודה שנבחרה. הצבע הוא הסיכוי לשמיים אדומים; הקשה קופצת לרגע הזה.'],
+  ['#knob', 'ראש הזמן: הקשה מפעילה ועוצרת, גרירה מזיזה בזמן, והחזקה בלי לזוז מתקרבת לגרירה מדויקת.'],
+  ['#compass', 'מצפן: הקשה מחזירה את הצפון למעלה.'],
+  ['#dim', 'מעבר בין מבט מלמעלה (2D) למבט מוטה (3D) עם תבליט הקרקע.'],
+  ['#viewBtn', 'שדה הראייה: מחשיך את מה שלא רואים מהנקודה.'],
+  ['#cloudsBtn', 'הדלקה וכיבוי של העננים.'],
+  ['#redBtn', 'צבעי השקיעה על העננים: כמה אטום הצבע, כך הסיכוי.'],
+  ['#layersBtn', 'סוג המפה ושכבות נוספות: אורות הצפון, צללי הרים, נקודות תצפית, יום ולילה.'],
+  ['#pointBtn', 'נתוני הנקודה: הסיכוי, שיא הצבע, האופק המקומי ושיתוף.'],
+  ['#favBtn', 'המקומות ששמרתם, והסיכוי בכל אחד מהם בימים הקרובים.'],
+  ['#helpBtn', 'ההסבר המלא, ומכאן אפשר לחזור לסיור הזה.']
+];
+let tourAt = -1;
+function startTour(){ closeCards(); tourAt = -1; tourNext(); }
+function endTour(){ tourAt = -1; $('tourBox') && $('tourBox').remove(); $('tourRing') && $('tourRing').remove(); }
+function tourNext(){
+  tourAt++;
+  while(tourAt < TOUR.length){ const el = document.querySelector(TOUR[tourAt][0]); if(el && el.getClientRects().length) break; tourAt++; }
+  if(tourAt >= TOUR.length) return endTour();
+  let ring = $('tourRing'), box = $('tourBox');
+  if(!ring){ ring = document.createElement('div'); ring.id = 'tourRing'; document.body.appendChild(ring);
+    box = document.createElement('div'); box.id = 'tourBox'; box.innerHTML = '<p></p><div class="tb"><span class="n"></span><button class="skip">סיום</button><button class="next ok">הבא</button></div>';
+    document.body.appendChild(box);
+    box.querySelector('.next').onclick = tourNext; box.querySelector('.skip').onclick = endTour; }
+  const [sel, text] = TOUR[tourAt], el = document.querySelector(sel), r = el.getBoundingClientRect(), pad = 6;
+  Object.assign(ring.style, {left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + 2*pad) + 'px', height: (r.height + 2*pad) + 'px'});
+  box.querySelector('p').textContent = text;
+  box.querySelector('.n').textContent = `${tourAt + 1}/${TOUR.length}`;
+  box.querySelector('.next').textContent = tourAt === TOUR.length - 1 ? 'סיום' : 'הבא';
+  // the note goes below the control if there's room, else above; its arrow points at the control's middle
+  const bw = Math.min(300, innerWidth - 24); box.style.width = bw + 'px';
+  const below = r.bottom + 16 + 140 < innerHeight;
+  const cx = r.left + r.width/2, left = Math.max(12, Math.min(innerWidth - bw - 12, cx - bw/2));
+  box.style.left = left + 'px'; box.classList.toggle('up', !below);
+  box.style.top = below ? (r.bottom + pad + 14) + 'px' : ''; box.style.bottom = below ? '' : (innerHeight - r.top + pad + 14) + 'px';
+  box.style.setProperty('--ax', (cx - left) + 'px');
+}
+addEventListener('resize', () => { if(tourAt >= 0){ tourAt--; tourNext(); } });
 
 /* ---------- start ---------- */
 buildMaps();
@@ -2057,7 +2145,7 @@ Promise.all([fetch('globe/globe.json').then(r=>r.json()), fetch('globe/globe.bin
     setPoint(lat, lon, name);
     map.jumpTo({center: [lon, lat], zoom: 6, pitch: 0, bearing: 0});
     const now = Date.now()/1000, nx = pointEvents.find(x => x.t > now) || pointEvents[pointEvents.length - 1];
-    if(nx){ slider.value = nx.t; update(); requestAnimationFrame(() => { eventIntoView(nx); showHint(nx); }); }
+    if(nx){ slider.value = nx.t; update(); requestAnimationFrame(() => { eventIntoView(nx); showHint(); }); }
   };
   if(deep){ setPoint(deep[0], deep[1]); history.replaceState(null, '', location.pathname); map.jumpTo({center: [deep[1], deep[0]], zoom: 10}); openPanel('point'); }
   else {
