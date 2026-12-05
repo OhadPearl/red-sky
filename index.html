@@ -199,6 +199,20 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 .ev.sel{background:var(--sel);color:var(--sel-fg)}
 .days{position:relative;height:16px;margin-bottom:8px;font-size:12px;color:var(--muted)}   /* above each day's sunrise and sunset */
 .days span{position:absolute;transform:translateX(50%);white-space:nowrap}
+/* zoomed in: an hour ruler instead of the day names */
+.hours{position:absolute;top:0;left:0;right:0;height:16px;display:none;font-size:11px;color:var(--muted)}
+.tlwrap.zoomed .hours{display:block}
+.tlwrap.zoomed .days{visibility:hidden}
+.hours span{position:absolute;transform:translateX(50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* each hour's line runs down the whole bar, behind the icons, to the slider (every 6 hours a stronger one) */
+.hours span::after{content:"";position:absolute;left:50%;top:16px;width:1px;height:94px;margin-left:-.5px;background:rgba(255,255,255,.16);pointer-events:none}
+.hours span.major::after{width:2px;margin-left:-1px;background:rgba(255,255,255,.35)}
+.hours{z-index:0}
+.evs{z-index:1}
+.hours span.major{color:var(--fg);font-weight:600}
+.fineArrow{position:absolute;top:4px;z-index:3;padding:2px 10px;border-radius:999px;background:var(--accent);color:#fff;font:600 12px var(--f-body);white-space:nowrap;pointer-events:none}
+.fineArrow.toL{left:12px}
+.fineArrow.toR{right:12px}
 .pin{width:26px;height:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 .me{position:absolute;width:26px;height:26px}   /* absolute, as MapLibre places markers: 'relative' put the dot off to the side */
 .me .dotc{position:absolute;inset:4px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);box-sizing:border-box;z-index:2}
@@ -274,7 +288,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
     <h2>איך משתמשים</h2>
     <ol>
       <li>הגלובוס מראה איפה בעולם יש עכשיו זריחה או שקיעה. הצד החשוך הוא לילה, והעננים לאורך קו השקיעה והזריחה נצבעים לפי האור שבאמת מגיע אליהם. הסיכוי לשמיים אדומים בנקודה שבחרתם מופיע בסמלים מעל הסרגל ובנתוני הנקודה.</li>
-      <li>העיגול על הסרגל למטה הוא ראש הזמן: גררו אותו כדי לנוע בזמן, או הקישו עליו כדי לראות את הימים הבאים חולפים (הקשה נוספת עוצרת). החזיקו אותו רגע בלי לזוז, והסרגל יתקרב לגרירה מדויקת. הסרגל מתקדם מימין לשמאל. הכפתורים בצד מדליקים ומכבים בהקשה אחת את שדה הראייה (עין עם קווי מבט), העננים (ענן) וצבעי השקיעה עליהם (ענן אדום).</li>
+      <li>העיגול על הסרגל למטה הוא ראש הזמן: גררו אותו כדי לנוע בזמן, או הקישו עליו כדי לראות את הימים הבאים חולפים (הקשה נוספת עוצרת). החזיקו אותו שנייה בלי לזוז (גם באמצע גרירה), והסרגל יתקרב לגרירה מדויקת, עם סרגל שעות וחץ לזריחה או לשקיעה הקרובה; עוד שנייה בלי לזוז מחזירה לקנה מידה רגיל. הסרגל מתקדם מימין לשמאל. הכפתורים בצד מדליקים ומכבים בהקשה אחת את שדה הראייה (עין עם קווי מבט), העננים (ענן) וצבעי השקיעה עליהם (ענן אדום).</li>
       <li>בחרו נקודה: הקישו על הגלובוס, חפשו מקום למעלה או לחצו על כפתור המיקום שבקצה שורת החיפוש. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
       <li>הכוכב בשורת החיפוש שומר את הנקודה ברשימת המקומות שלכם. בראש עמודת הכפתורים בצד: המצפן מחזיר את הצפון למעלה, ו-2D/3D עובר בין מבט מלמעלה למבט מוטה.</li>
       <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, והוא זז יחד עם הסרגל. כשמדליקים את כפתור העין בצד (שדה הראייה), כל מה שלא רואים מהנקודה מוחשך מאוד (עד כמה שאפשר לראות ממנה, בלי גבול מרחק קבוע). המפה לא זזה, והכפתור מתמלא בצבע עד שהחישוב מוכן. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
@@ -317,8 +331,10 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 </div>
 
 <div class="bottom glass" id="bar">
+  <div class="fineArrow" id="fineArrow" hidden></div>
   <div class="tlscroll" id="tlscroll"><div class="tlwrap" id="tlwrap">
     <div class="days" id="days"></div>
+    <div class="hours" id="hours" aria-hidden="true"></div>
     <div class="evs" id="evs" role="toolbar" aria-label="זריחות ושקיעות בנקודה שנבחרה"></div>
     <input type="range" id="slider" aria-label="זמן">
     <button type="button" class="knob" id="knob" aria-label="הפעלה" aria-pressed="false" title="הקשה: הפעלה או עצירה · גרירה: מעבר בזמן · החזקה: גרירה מדויקת">
@@ -2016,7 +2032,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v64';
+const APP_VERSION = 'redsky-v66';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2182,9 +2198,11 @@ function stopPlay(){
   const k = $('knob'); k.setAttribute('aria-pressed', 'false'); k.setAttribute('aria-label', 'הפעלה');
 }
 const togglePlay = () => playing ? stopPlay() : startPlay();
-// The knob: a tap plays or pauses; a drag moves in time and leaves it where it was let go; holding it still for a
-// moment zooms the whole timeline in (8x) under the finger for fine control, until it is let go.
-const FINE_ZOOM = 8, HOLD_MS = 600;
+// The knob: a tap plays or pauses; a drag moves in time and leaves it where it was let go. Keeping the finger still
+// on it for a second, at the start or anywhere in a drag, zooms the whole timeline in (8x) under the finger for
+// fine control, with an hour ruler and an arrow to the nearest sunrise or sunset; still for another second (after
+// moving), back to the normal scale. Letting go always ends the zoom. Each change is felt as a short vibration.
+const FINE_ZOOM = 8, HOLD_MS = 1000, STILL_PX = 5;
 let drag = null;
 const tlSpanPerPx = () => (+slider.max - +slider.min)/($('tlwrap').clientWidth - 16);
 // scroll the timeline so the knob (at time v) sits under screen x
@@ -2192,31 +2210,73 @@ function knobUnder(v, x){
   const sc = $('tlscroll'), w = $('tlwrap').clientWidth, fromRight = 8 + at(v)*(w - 16);
   sc.scrollLeft = Math.max(-(w - sc.clientWidth), Math.min(0, sc.getBoundingClientRect().right - fromRight - x));
 }
+// a short vibration: Android's vibrate(); on iPhone (no vibrate) the system haptic of a hidden switch being toggled
+const hapticSwitch = (() => { const l = document.createElement('label'), i = document.createElement('input');
+  i.type = 'checkbox'; i.setAttribute('switch', ''); l.style.display = 'none'; l.appendChild(i); document.body.appendChild(l); return l; })();
+function haptic(pulses){
+  try{ if(navigator.vibrate && navigator.vibrate(pulses === 2 ? [14, 70, 14] : 22)) return; }catch(e){}
+  try{ hapticSwitch.click(); if(pulses === 2) setTimeout(() => hapticSwitch.click(), 90); }catch(e){}
+}
+// the hour ruler shown in place of the day names while zoomed in
+function buildHours(){
+  const box = $('hours'); box.innerHTML = '';
+  for(let t = Math.ceil(+slider.min/3600)*3600; t <= +slider.max; t += 3600){
+    const sp = document.createElement('span'); sp.textContent = fmtTime(t); if(new Date(t*1000).getHours() % 6 === 0) sp.className = 'major';
+    place(sp, t); box.appendChild(sp); }
+}
+// while zoomed in: an arrow at the edge of the bar toward the nearest sunrise or sunset, if it is out of view
+function updateFineArrow(){
+  const ar = $('fineArrow'); if(!drag || !drag.fine){ ar.hidden = true; return; }
+  const t = +slider.value, e = pointEvents.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
+  if(!e){ ar.hidden = true; return; }
+  const sc = $('tlscroll').getBoundingClientRect(), r = e.el.getBoundingClientRect();
+  if(r.right > sc.left && r.left < sc.right){ ar.hidden = true; return; }      // in view: no arrow needed
+  const later = e.t > t;                                           // later is to the left (the bar runs right to left)
+  ar.hidden = false; ar.className = later ? 'fineArrow toL' : 'fineArrow toR';
+  const m = Math.round(Math.abs(e.t - t)/60), dur = m >= 60 ? `${Math.floor(m/60)}:${String(m % 60).padStart(2, '0')} ש׳` : `${m} דק׳`;
+  ar.textContent = later ? `← ${e.mode === 'sunset' ? 'שקיעה' : 'זריחה'} ${fmtTime(e.t)} · עוד ${dur}` : `${e.mode === 'sunset' ? 'שקיעה' : 'זריחה'} ${fmtTime(e.t)} · לפני ${dur} →`;
+}
 function setFine(on, x){
-  $('tlwrap').style.setProperty('--zoom', on ? FINE_ZOOM : 1); $('knob').classList.toggle('fine', on);
+  $('tlwrap').style.setProperty('--zoom', on ? FINE_ZOOM : 1); $('knob').classList.toggle('fine', on); $('tlwrap').classList.toggle('zoomed', on);
   layoutEvents();
-  if(on){ knobUnder(+slider.value, x); try{ navigator.vibrate && navigator.vibrate(12); }catch(e){} }
+  if(on){ buildHours(); knobUnder(+slider.value, x); }
   else keepThumbInView();
+  haptic(on ? 2 : 1);
+  updateFineArrow();
+}
+// a second without moving: switch the zoom (then the finger has to move again before the next switch)
+function armStill(x){
+  clearTimeout(drag.still); drag.stillX = x;
+  drag.still = setTimeout(() => {
+    if(!drag || drag.switched) return;
+    drag.switched = true; drag.toggled = true; stopPlay();
+    drag.fine = !drag.fine; setFine(drag.fine, drag.lastX);
+    drag.x0 = drag.lastX; drag.v0 = +slider.value;                // carry on from here at the new scale
+  }, HOLD_MS);
 }
 $('knob').addEventListener('pointerdown', e => {
   e.preventDefault(); try{ $('knob').setPointerCapture(e.pointerId); }catch(err){}
-  drag = {x0: e.clientX, v0: +slider.value, t0: performance.now(), moved: false, fine: false};
-  drag.hold = setTimeout(() => { if(drag && !drag.moved){ stopPlay(); drag.fine = true; setFine(true, drag.x0); drag.v0 = +slider.value; } }, HOLD_MS);
+  drag = {x0: e.clientX, v0: +slider.value, t0: performance.now(), moved: false, fine: false, lastX: e.clientX, switched: false, toggled: false};
+  armStill(e.clientX);
 });
 $('knob').addEventListener('pointermove', e => {
   if(!drag) return;
+  drag.lastX = e.clientX;
+  if(Math.abs(e.clientX - drag.stillX) > STILL_PX){ drag.switched = false; armStill(e.clientX); }   // moving again: a later stop can switch
   const dx = e.clientX - drag.x0;
-  if(!drag.moved){ if(Math.abs(dx) < 6) return; drag.moved = true; clearTimeout(drag.hold); stopPlay(); }
+  if(!drag.moved){ if(Math.abs(dx) < 6) return; drag.moved = true; stopPlay(); }
   // the bar runs right to left: moving left is later
   const v = Math.max(+slider.min, Math.min(+slider.max, drag.v0 - dx*tlSpanPerPx()));
   slider.value = v; update();
   if(drag.fine) knobUnder(+slider.value, e.clientX);             // zoomed in: the timeline slides under the finger
+  updateFineArrow();
 });
 const endDrag = e => {
-  if(!drag) return; clearTimeout(drag.hold);
+  if(!drag) return; clearTimeout(drag.still);
   const d = drag; drag = null;
-  if(d.fine) setFine(false);
-  else if(!d.moved && e.type === 'pointerup' && performance.now() - d.t0 < HOLD_MS) togglePlay();
+  if(d.fine){ d.fine = false; $('tlwrap').style.setProperty('--zoom', 1); $('knob').classList.remove('fine'); $('tlwrap').classList.remove('zoomed');
+    layoutEvents(); keepThumbInView(); haptic(1); $('fineArrow').hidden = true; }
+  else if(!d.moved && !d.toggled && e.type === 'pointerup' && performance.now() - d.t0 < HOLD_MS) togglePlay();
 };
 $('knob').addEventListener('pointerup', endDrag);
 $('knob').addEventListener('pointercancel', endDrag);
