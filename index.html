@@ -1483,10 +1483,14 @@ function closeCards(){
 const cardsOpen = () => !$('results').hidden || Object.values(PANELS).some(([, p]) => !$(p).hidden);
 // A single tap chooses a point; a double tap only zooms in (MapLibre's own). So a tap waits a moment to see whether
 // a second one follows, and a second tap cancels the first.
-const TAP_WAIT = 280;
-let tapTimer = null;
+const TAP_WAIT = 330;
+let tapTimer = null, lastDouble = 0;
+// MapLibre's own double tap / double click: cancel the waiting tap, and close an info card it may have opened
+// (on phones the second tap doesn't always come as a click of its own)
+map.on('dblclick', () => { lastDouble = performance.now(); clearTimeout(tapTimer); tapTimer = null; tapInfo && tapInfo.remove(); });
 function onTap(act){
   if(tapTimer){ clearTimeout(tapTimer); tapTimer = null; return; }   // the second tap of a double tap: just the zoom
+  if(performance.now() - lastDouble < 400) return;
   tapTimer = setTimeout(() => { tapTimer = null; if(performance.now() - multiTouchAt > 500) act(); }, TAP_WAIT);
 }
 // A short tap shows what is there (name, height) without choosing it; a long press chooses the point.
@@ -2098,7 +2102,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v70';
+const APP_VERSION = 'redsky-v71';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
