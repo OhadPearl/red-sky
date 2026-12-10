@@ -940,7 +940,7 @@ const mbSat = (z, x, y) => `https://api.mapbox.com/v4/mapbox.satellite/${z}/${x}
 const ESRI_SAT = {name: 'לוויין', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution: 'Imagery © Esri, Maxar, Earthstar Geographics', thumb: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/3/4'};
 const BASEMAPS = {
   satellite: MAPBOX_TOKEN
-    ? {name: 'לוויין', tiles: [mbSat('{z}', '{x}', '{y}')], tileSize: 512, maxzoom: 22, logo: true, thumb: mbSat(3, 4, 3),
+    ? {name: 'לוויין', tiles: [mbSat('{z}', '{x}', '{y}').replace('https:', 'mbsat:')], tileSize: 512, maxzoom: 22, logo: true, thumb: mbSat(3, 4, 3),
        attribution: "<a href='https://www.mapbox.com/about/maps/' target='_blank'>© Mapbox</a> <a href='https://www.maxar.com/' target='_blank'>© Maxar</a>"}
     : ESRI_SAT,
   streets: {name: 'רחובות', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], attribution: '© OpenStreetMap', thumb: 'https://tile.openstreetmap.org/3/4/3.png'},
@@ -966,13 +966,27 @@ const map = new maplibregl.Map({
     sky: {'atmosphere-blend': 0}
   }
 });
-// Mapbox refuses its tiles where the token's address limit doesn't let them through (a local copy, a browser that
-// hides the page address for privacy) or if the account stops: then the satellite map falls back to Esri's imagery.
-map.on('error', e => {
-  const st = e.error && e.error.status;
-  if(e.sourceId !== 'base' || BASEMAPS.satellite === ESRI_SAT || ![401, 403, 429].includes(st)) return;
-  BASEMAPS.satellite = ESRI_SAT;
-  if(basemap === 'satellite') setBasemap('satellite'); else buildMaps();
+// Mapbox tiles go through our own loader. A refusal (401/403/429) can be one remembered from earlier, by the browser
+// (Mapbox lets it keep one for 12 hours) or by their servers: so a refused tile is asked for once more past every
+// cache, and if it's refused again Esri's tile for the same square stands in, so the map has no hole. Only after
+// several such refusals (the address limit doesn't let us through: a local copy, a browser that hides the page
+// address for privacy, or the account stopped) does the whole satellite map move to Esri.
+let mbRefused = 0;
+const REFUSED = [401, 403, 429];
+maplibregl.addProtocol('mbsat', async (params, ctl) => {
+  const url = params.url.replace('mbsat:', 'https:'), signal = ctl.signal;
+  let r = await fetch(url, {signal});
+  if(REFUSED.includes(r.status)) r = await fetch(url, {signal, cache: 'reload'});
+  if(REFUSED.includes(r.status)){
+    if(++mbRefused === 3 && BASEMAPS.satellite !== ESRI_SAT) setTimeout(() => {
+      BASEMAPS.satellite = ESRI_SAT;
+      if(basemap === 'satellite') setBasemap('satellite'); else buildMaps();
+    });
+    const [z, x, y] = url.match(/satellite\/(\d+)\/(\d+)\/(\d+)/).slice(1);
+    r = await fetch(ESRI_SAT.tiles[0].replace('{z}', z).replace('{y}', y).replace('{x}', x), {signal});
+  }
+  if(!r.ok) throw Object.assign(new Error(`tile ${r.status}`), {status: r.status});
+  return {data: await r.arrayBuffer()};
 });
 map.on('load', () => { map.addLayer(overlay); addShade(); addPointLayers(); addTerrain(); });
 
@@ -2132,7 +2146,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v72';
+const APP_VERSION = 'redsky-v73';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
