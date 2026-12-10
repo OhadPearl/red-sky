@@ -39,7 +39,7 @@ jobs:
       - name: Assemble the site
         run: |
           cp index.html sw.js manifest.webmanifest viewpoints.json terrain-worker.js site/
-          cp -r icons site/
+          cp -r icons places site/
           mkdir -p site/demo && cp demo/globe.html site/demo/
           touch site/.nojekyll
           du -sh site
