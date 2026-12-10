@@ -1,12 +1,10 @@
 // Service worker: keeps the app itself available and fast. Forecast data and map tiles always come from the network.
-const VERSION = 'redsky-v71';
+const VERSION = 'redsky-v72';
 const SHELL = [
-  './', './index.html', './flat.html', './manifest.webmanifest', './viewpoints.json', './terrain-worker.js',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
+  './', './index.html', './manifest.webmanifest', './viewpoints.json', './terrain-worker.js',
+  './icons/icon-192.png', './icons/mapbox-logo.svg', './icons/icon-512.png', './icons/apple-touch-icon.png',
   'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css',
   'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://unpkg.com/suncalc@1.9.0/suncalc.js',
 ];
 
@@ -27,13 +25,13 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const same = url.origin === location.origin;
 
-  // Pages (the globe, the flat map): network first, skipping the HTTP cache too (GitHub Pages lets it keep a page
+  // The app page: network first, skipping the HTTP cache too (GitHub Pages lets it keep a page
   // for 10 minutes), so updates arrive right away; the saved copy of the same page when offline.
-  // Only the two app pages are saved; any other page in scope (e.g. demo/globe.html, which redirects) just loads.
-  const appPage = same && (url.pathname === scopePath || /\/(index\.html|flat\.html)$/.test(url.pathname));
+  // Only the app page is saved; any other page in scope (e.g. demo/globe.html, which redirects) just loads.
+  const appPage = same && (url.pathname === scopePath || /\/index\.html$/.test(url.pathname));
   if (req.mode === 'navigate' && !appPage) return;
   if (appPage && (req.mode === 'navigate' || req.destination === 'document' || req.destination === '')) {
-    const key = url.pathname.endsWith('flat.html') ? './flat.html' : './index.html';
+    const key = './index.html';
     e.respondWith(fetch(req, {cache: 'no-store'}).then(r => { const copy = r.clone(); if (r.ok) caches.open(VERSION).then(c => c.put(key, copy)); return r; })
       .catch(() => caches.match(key)));
     return;
@@ -42,6 +40,13 @@ self.addEventListener('fetch', e => {
   if (same && url.pathname.startsWith(scopePath + 'globe/') && /\.(json|bin)$/.test(url.pathname)) {
     e.respondWith(fetch(req, {cache: 'no-cache'}).then(r => { const copy = r.clone(); if (r.ok) caches.open(VERSION).then(c => c.put(req, copy)); return r; })
       .catch(() => caches.match(req)));
+    return;
+  }
+  // Place names (places/): the saved copy at once, refreshed from the network for next time; they rarely change.
+  if (same && url.pathname.startsWith(scopePath + 'places/')) {
+    const net = fetch(req).then(r => { const copy = r.clone(); if (r.ok) caches.open(VERSION).then(c => c.put(req, copy)); return r; });
+    e.respondWith(caches.match(req).then(hit => hit || net));
+    e.waitUntil(net.catch(() => {}));
     return;
   }
   // Libraries, fonts and icons: cache first (versioned URLs don't change).

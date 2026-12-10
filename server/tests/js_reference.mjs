@@ -1,17 +1,14 @@
-// Runs the app's own score code (copied out of flat.html (the Open-Meteo map; the globe reads the server's numbers) at run time) and SunCalc on the cases in cases.json,
+// Runs the first app's score code (reference_score.js, kept from the removed flat map) and SunCalc on the cases in cases.json,
 // so the Python port can be checked against it. Usage: node js_reference.mjs <suncalc.js> <cases.json> <out.json>
 import fs from 'node:fs';
 import vm from 'node:vm';
 
 const [, , suncalcPath, casesPath, outPath] = process.argv;
-const html = fs.readFileSync(new URL('../../flat.html', import.meta.url), 'utf8');
-const pick = (from, to) => { const i = html.indexOf(from), j = html.indexOf(to, i); if (i < 0 || j < 0) throw new Error('not found: ' + from); return html.slice(i, j); };
 
 const code = [
   "const D2R = Math.PI/180, R_EARTH = 6371, R_EFF = R_EARTH*1.15;",
   "const PATH_KM = 600;",
-  pick('function sampleGrid(', 'const inGrid'),
-  pick('const SLAB = ', 'function scoreBoth('),
+  fs.readFileSync(new URL('./reference_score.js', import.meta.url), 'utf8'),
 ].join('\n');
 const ctx = { Math, console, Float32Array };
 vm.createContext(ctx);

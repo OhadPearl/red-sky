@@ -231,6 +231,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 .toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px)}
 .loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none;z-index:5}
 .maplibregl-ctrl-attrib{font-size:10px}
+.mb-logo{display:block;line-height:0}.mb-logo[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -309,13 +310,13 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
       <div style="margin-top:8px">אורות הצפון: ירוק ואדום גבוה מעל העננים, רק בחושך. בשעה הקרובה לפי מפת NOAA, ובהמשך הערכה לפי תחזית עוצמת הסערה (Kp) ל-3 ימים. בנתוני הנקודה רואים גם אם עננים מסתירים אותו.</div>
     </div>
     <p class="small" id="runInfo">הדגמה.</p>
-    <p class="small">תחזית עננים: ECMWF (נתונים פתוחים, CC BY 4.0). אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Esri, OpenStreetMap, OpenTopoMap. גבהים: Mapterhorn (לפי המקורות שלו). חיפוש מקומות: Photon ו-Nominatim (OpenStreetMap). זו הערכה מבוססת תחזית, לא הבטחה.</p>
+    <p class="small">תחזית עננים: ECMWF (נתונים פתוחים, CC BY 4.0). אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Mapbox, OpenStreetMap, OpenTopoMap. גבהים: Mapterhorn (לפי המקורות שלו). שמות מקומות: GeoNames (CC BY 4.0). נקודות תצפית: OpenStreetMap (ODbL). זו הערכה מבוססת תחזית, לא הבטחה.</p>
     <h2 class="sub">איך מזהים שמיים אדומים</h2>
     <p>עננים נצבעים באדום אחרי השקיעה (או לפני הזריחה), כשהשמש כבר מתחת לאופק אבל הקרניים שלה עדיין מגיעות אל העננים מלמטה.</p>
     <p>לכל נקודה נבדקים שני דברים: האם יש מעליה עננים שיכולים להיצבע (נמוכים מגובה 1 ק״מ, בינוניים, וגבוהים כמו ענני נוצה בגובה 8 ק״מ), והאם הדרך של קרני השמש אליהם, לאורך מאות קילומטרים לכיוון השמש, פנויה מעננים שיחסמו את האור. עננים נמוכים מסתירים את השמיים שמעליהם רק כשהם כמעט סוגרים אותם, מ-90% כיסוי ומעלה.</p>
     <p>הנקודות הירוקות (מזום קרוב) הן נקודות תצפית מוכרות. כתומה או אדומה: אפשר לראות ממנה שמיים אדומים, מעליה או במרחק לכיוון השמש. סגולה: היא צופה אל עננים אדומים בצד שמול השמש, שמוארים מלפנים. בזום קרוב, הקו המקווקו מהנקודה שבחרתם מראה את כיוון השמש בזריחה או בשקיעה.</p>
     <p>מקומות ששומרים בכוכב נבדקים בכל פתיחה, וכשיש סיכוי טוב באחד מהם מופיעה הודעה. כפתור השיתוף בפינת נתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p>
-    <p><button class="help" id="installBtn">התקנה בטלפון</button> · <a class="help" href="flat.html">המפה השטוחה הקודמת</a></p>
+    <p><button class="help" id="installBtn">התקנה בטלפון</button></p>
     <button class="ok" id="sheetOk">הבנתי</button>
     <button class="ok tourBtn" id="tourBtn">הסבר על כל הפיצ׳רים</button>
   </div>
@@ -931,13 +932,22 @@ void main(){
 };
 
 /* ---------- map ---------- */
+// Satellite imagery from Mapbox (commercial use allowed; its logo and credit must show while it is on the map).
+// The token is a public one (pk....), limited in the Mapbox account to this site's address. Until it is set, Esri's
+// imagery stands in. Tiles are 512 px (@2x) shown as 512: a quarter of the requests of 256 px tiles (Mapbox bills per tile).
+const MAPBOX_TOKEN = 'pk.eyJ1Ijoib2hhZHNhaTMiLCJhIjoiY214aHB1eHF1MDN1ODJ6c2FlMnEwb3d6YSJ9.LodPrEb98Py8nGMWAc3dlQ';
+const mbSat = (z, x, y) => `https://api.mapbox.com/v4/mapbox.satellite/${z}/${x}/${y}@2x.jpg90?access_token=${MAPBOX_TOKEN}`;
+const ESRI_SAT = {name: 'לוויין', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution: 'Imagery © Esri, Maxar, Earthstar Geographics', thumb: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/3/4'};
 const BASEMAPS = {
-  satellite: {name: 'לוויין', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution: 'Imagery © Esri, Maxar, Earthstar Geographics', thumb: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/3/4'},
+  satellite: MAPBOX_TOKEN
+    ? {name: 'לוויין', tiles: [mbSat('{z}', '{x}', '{y}')], tileSize: 512, maxzoom: 22, logo: true, thumb: mbSat(3, 4, 3),
+       attribution: "<a href='https://www.mapbox.com/about/maps/' target='_blank'>© Mapbox</a> <a href='https://www.maxar.com/' target='_blank'>© Maxar</a>"}
+    : ESRI_SAT,
   streets: {name: 'רחובות', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], attribution: '© OpenStreetMap', thumb: 'https://tile.openstreetmap.org/3/4/3.png'},
   topo: {name: 'טופוגרפית', tiles: ['https://a.tile.opentopomap.org/{z}/{x}/{y}.png'], attribution: '© OpenTopoMap (CC-BY-SA), © OpenStreetMap', thumb: 'https://a.tile.opentopomap.org/3/4/3.png', maxzoom: 17}
 };
 let basemap = 'satellite';                                    // every opening starts on the satellite map
-const baseSource = k => ({type: 'raster', tileSize: 256, maxzoom: BASEMAPS[k].maxzoom || 19, attribution: BASEMAPS[k].attribution, tiles: BASEMAPS[k].tiles});
+const baseSource = k => ({type: 'raster', tileSize: BASEMAPS[k].tileSize || 256, maxzoom: BASEMAPS[k].maxzoom || 19, attribution: BASEMAPS[k].attribution, tiles: BASEMAPS[k].tiles});
 const map = new maplibregl.Map({
   container: 'map', center: [35, 25], zoom: 1.6, attributionControl: {compact: true}, maxPitch: 85,
   style: {
@@ -956,6 +966,14 @@ const map = new maplibregl.Map({
     sky: {'atmosphere-blend': 0}
   }
 });
+// Mapbox refuses its tiles where the token's address limit doesn't let them through (a local copy, a browser that
+// hides the page address for privacy) or if the account stops: then the satellite map falls back to Esri's imagery.
+map.on('error', e => {
+  const st = e.error && e.error.status;
+  if(e.sourceId !== 'base' || BASEMAPS.satellite === ESRI_SAT || ![401, 403, 429].includes(st)) return;
+  BASEMAPS.satellite = ESRI_SAT;
+  if(basemap === 'satellite') setBasemap('satellite'); else buildMaps();
+});
 map.on('load', () => { map.addLayer(overlay); addShade(); addPointLayers(); addTerrain(); });
 
 /* 3D terrain (Mapterhorn elevation) from TERRAIN_Z, where the map is already flat; off further out, where the globe
@@ -971,9 +989,15 @@ function addTerrain(){
 function setBasemap(k){
   basemap = k; store.set('globeBase', k);
   map.removeLayer('base'); map.removeSource('base');
-  map.addSource('base', baseSource(k)); map.addLayer({id: 'base', type: 'raster', source: 'base'}, map.getLayer('shade') ? 'shade' : 'overlay');
-  buildMaps();
+  map.addSource('base', baseSource(k)); map.addLayer({id: 'base', type: 'raster', source: 'base'}, ['shade', 'overlay'].find(id => map.getLayer(id)));
+  buildMaps(); syncLogo();
 }
+// the Mapbox logo, bottom left, while the Mapbox map is showing (their terms ask for it next to the credit)
+const mbLogo = document.createElement('a');
+Object.assign(mbLogo, {href: 'https://www.mapbox.com/', target: '_blank', rel: 'noopener', className: 'mb-logo', innerHTML: '<img src="icons/mapbox-logo.svg" alt="Mapbox" width="88" height="23">'});
+map.addControl({onAdd(){ const d = document.createElement('div'); d.className = 'maplibregl-ctrl'; d.append(mbLogo); return d; }, onRemove(){}}, 'bottom-left');
+function syncLogo(){ mbLogo.hidden = !BASEMAPS[basemap].logo; }
+syncLogo();
 
 /* ---------- terrain: mountain shadows and the local horizon ----------
    terrain-worker.js reads Mapterhorn elevation tiles. For mountain shadows it works out, once per map tile, how
@@ -1431,30 +1455,39 @@ function markSelected(){
   if(b) b.el.classList.add('sel');
   return b;
 }
-// A name for a chosen spot, as precise as can be: a viewpoint right there (within 400 m) by its name; else the nearest
-// village, town or neighbourhood (Photon, OpenStreetMap), "ליד X" when the spot isn't in it; else Nominatim's area.
+/* ---------- place names: our own list, built from GeoNames (server/build_places.py), no outside service ---------- */
+const PCELL = 2;
+let placeIdx = null; const placeCells = new Map();
+const cellKey = (la, lo) => `${Math.floor(la/PCELL)*PCELL}_${Math.floor(lo/PCELL)*PCELL}`;
+const cellsIndex = () => placeIdx || (placeIdx = fetch('places/cells.json').then(r => r.json()).then(a => new Set(a)).catch(() => { placeIdx = null; return new Set(); }));
+function placeCell(key){
+  if(!placeCells.has(key)) placeCells.set(key, cellsIndex().then(idx => idx.has(key) ? fetch(`places/cells/${key}.json`).then(r => r.ok ? r.json() : []) : [])
+    .catch(() => { placeCells.delete(key); return []; }));
+  return placeCells.get(key);
+}
+// places within ~35 km of a spot: its square, and the squares next to it when the spot is near their edge
+async function placesNear(lat, lon){
+  const k = new Set(), dl = 0.32, dn = dl/Math.max(0.2, Math.cos(lat*D2R));
+  for(const y of [-dl, 0, dl]) for(const x of [-dn, 0, dn]) k.add(cellKey(Math.max(-89.9, Math.min(89.9, lat + y)), ((lon + x + 540) % 360) - 180));
+  return (await Promise.all([...k].map(placeCell))).flat();
+}
+// A name for a chosen spot, as precise as can be: a viewpoint right there (within 400 m) by its name, or a named hill,
+// park, beach or ruin; else the town, village or neighbourhood it is in (within 800 m), else "ליד" the nearest town or village.
 async function nameOf(lat, lon){
   if(vps){ let best = null; for(const v of vps){ if(!v.n) continue; const d = kmBetween({lat, lon}, {lat: v.la, lon: v.lo}); if(d < 0.4 && (!best || d < best.d)) best = {d, n: v.n}; }
     if(best) return best.n; }
-  try{
-    const tags = ['city', 'town', 'village', 'hamlet', 'suburb', 'neighbourhood', 'isolated_dwelling'].map(t => 'osm_tag=place:' + t).join('&');
-    const r = await fetch(`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=15&limit=5&lang=default&${tags}`);
-    if(r.ok){
-      let best = null;
-      for(const f of (await r.json()).features || []){ const pr = f.properties || {}; if(!pr.name) continue;
-        const [flo, fla] = f.geometry.coordinates, d = kmBetween({lat, lon}, {lat: fla, lon: flo}); if(!best || d < best.d) best = {d, n: pr.name}; }
-      if(best) return best.d < 0.8 ? best.n : 'ליד ' + best.n;
-    }
-  }catch(e){}
-  return nameOfArea(lat, lon);
-}
-async function nameOfArea(lat, lon){
-  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=he&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`);
-  if(!r.ok) throw new Error(r.status);
-  const j = await r.json(), a = j.address || {};
-  const own = j.name && !/^\d/.test(j.name) && (a.tourism || a.natural || a.leisure || a.historic || a.amenity || a.building) ? j.name : '';
-  const area = a.neighbourhood || a.suburb || a.village || a.town || a.city || a.hamlet || a.municipality || a.county || a.state || '';
-  return [own || area, own ? area : a.country].filter(Boolean).join(', ') || null;
+  let spot = null, near = null, town = null;
+  for(const r of await placesNear(lat, lon)){
+    const d = kmBetween({lat, lon}, {lat: r[1], lon: r[2]});
+    if(r[3] === 2){ if(d < 0.4 && (!spot || d < spot.d)) spot = {d, n: r[0]}; continue; }
+    if(!near || d < near.d) near = {d, n: r[0]};
+    if(r[3] === 0 && (!town || d < town.d)) town = {d, n: r[0]};
+  }
+  if(spot) return spot.n;
+  if(near && near.d < 0.8) return near.n;
+  if(town && town.d < 30) return 'ליד ' + town.n;
+  if(town) return `${Math.round(town.d)} ק״מ מ־${town.n}`;
+  return null;
 }
 // show the chosen spot's name in the search bar (unless someone is typing there)
 function showPlace(){
@@ -1670,39 +1703,45 @@ $('favPanel').onclick = e => {
     setPoint(f.lat, f.lng, f.name); map.flyTo({center: [f.lng, f.lat], zoom: Math.max(map.getZoom(), 4), duration: 900}); openPanel('point'); }
 };
 
-/* ---------- search (Photon) and my location ---------- */
-let sugCtl = null, sugT = null;
-function photonLabel(pr){
-  const title = pr.name || [pr.street, pr.housenumber].filter(Boolean).join(' ') || '';
-  const s = []; for(const v of [pr.city, pr.county, pr.state, pr.country]) if(v && v !== title && !s.includes(v)) s.push(v);
-  return {title, sub: s.join(', ')};
-}
+/* ---------- search (our own place list) and my location ---------- */
+let searchRows = null, sugN = 0, sugT = null;
+const fold = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-֑ͯ-ׇ]/g, '').replace(/['"`’‘׳״.]/g, '').replace(/[-־,]/g, ' ').replace(/\s+/g, ' ').trim();
+const loadSearch = () => searchRows || (searchRows = fetch('places/search.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(rows => rows.map(r => ({n: r[0], lat: r[2], lon: r[3], cc: r[4], pop: r[5], a: fold(r[0]), b: fold(r[1])})))
+  .catch(e => { searchRows = null; throw e; }));
+let countryHe = null; try{ countryHe = new Intl.DisplayNames(['he'], {type: 'region'}); }catch(e){}
+const country = cc => { try{ return cc && countryHe ? countryHe.of(cc) : ''; }catch(e){ return ''; } };
+const matchScore = (q, s) => !s ? 0 : s === q ? 4 : s.startsWith(q) ? 3 : (' ' + s).includes(' ' + q) ? 2 : s.includes(q) ? 1 : 0;
 async function suggest(q, all){
-  if(sugCtl) sugCtl.abort(); const ctl = sugCtl = new AbortController();
+  const my = ++sugN;
   try{
-    const c = map.getCenter();
-    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lang=${/[\u0590-\u05FF]/.test(q) ? 'default' : 'en'}&limit=8&lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`, {signal: ctl.signal});
-    if(!r.ok) throw new Error(r.status);
-    const feats = (await r.json()).features || [], box = $('results'); box.innerHTML = '';
-    if(ctl !== sugCtl) return;
+    const c = map.getCenter(), at = {lat: c.lat, lon: c.lng}, fq = fold(q);
+    // the search list (towns of 15,000+ and every place in Israel), plus the small places around the middle of the map
+    const [rows, local] = await Promise.all([loadSearch(), placesNear(c.lat, c.lng)]);
+    if(my !== sugN) return;
+    const found = [], seen = new Set();
+    const add = (p, sc) => { const key = p.n + '|' + p.lat.toFixed(2) + p.lon.toFixed(2); if(seen.has(key)) return; seen.add(key);
+      found.push({p, sc, d: kmBetween(at, p)}); };
+    for(const p of rows){ const sc = Math.max(matchScore(fq, p.a), matchScore(fq, p.b)); if(sc) add(p, sc); }
+    for(const r of local){ const sc = matchScore(fq, fold(r[0])); if(sc) add({n: r[0], lat: r[1], lon: r[2], cc: '', pop: 0}, sc); }
+    // best match first; among equal matches, big towns and near places first
+    found.sort((x, y) => y.sc - x.sc || (Math.log10(y.p.pop + 10) - y.d/300) - (Math.log10(x.p.pop + 10) - x.d/300));
+    const box = $('results'); box.innerHTML = '';
     box.append(...quickOptions());
-    const seen = new Set();   // Hebrew queries keep local names (Hebrew in Israel); Latin queries get English names
-    if(!feats.length && all){ const n = document.createElement('div'); n.className = 'none'; n.textContent = 'לא נמצאו תוצאות'; box.append(n); }
-    for(const f of feats){
-      const {title, sub} = photonLabel(f.properties || {}); if(!title) continue;
-      const key = title + '|' + sub; if(seen.has(key) || seen.size >= 6) continue; seen.add(key);   // Photon repeats places
+    if(!found.length && all){ const n = document.createElement('div'); n.className = 'none'; n.textContent = 'לא נמצאו תוצאות'; box.append(n); }
+    for(const {p, d} of found.slice(0, 6)){
       const btn = document.createElement('button'); btn.type = 'button';
-      const t = document.createElement('span'); t.textContent = title;
-      const sm = document.createElement('small'); sm.textContent = sub; btn.append(t, sm);
+      const t = document.createElement('span'); t.textContent = p.n;
+      const sm = document.createElement('small'); sm.textContent = country(p.cc) || (d < 60 ? `${Math.round(d)} ק״מ ממרכז המפה` : ''); btn.append(t, sm);
       btn.onclick = () => {
-        const [lon, lat] = f.geometry.coordinates; box.hidden = true; $('searchIn').value = title; $('searchIn').blur();
-        setPoint(lat, lon, [title, f.properties.country].filter(Boolean).join(', '));
-        map.flyTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 4), duration: 1200});
+        box.hidden = true; $('searchIn').value = p.n; $('searchIn').blur();
+        setPoint(p.lat, p.lon, p.n);
+        map.flyTo({center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), p.pop > 100000 ? 6 : 9), duration: 1200});
       };
       box.append(btn);
     }
     box.hidden = false;
-  }catch(err){ if(err.name !== 'AbortError' && all) toast('החיפוש לא הצליח'); }
+  }catch(err){ if(all) toast('החיפוש לא הצליח'); }
 }
 $('searchIn').addEventListener('input', e => { const q = e.target.value.trim(); $('searchClr').hidden = !q;
   clearTimeout(sugT); if(q.length < 2){ showQuick(); return; } sugT = setTimeout(() => suggest(q, false), 250); });
@@ -1973,17 +2012,8 @@ const navLink = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat
 const appLink = p => `${location.origin}${location.pathname}?at=${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
 const modeName = m => m === 'sunset' ? 'שקיעה' : 'זריחה';
 async function placeFor(p){
-  if(p._place) return p._place;
-  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 5000);
-  try{
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=he&lat=${p.lat}&lon=${p.lon}`, {signal: ctl.signal});
-    if(!r.ok) return null; const a = (await r.json()).address || {};
-    const town = a.city || a.town || a.village || a.hamlet || a.isolated_dwelling || a.municipality || '';
-    let road = a.road || a.pedestrian || a.footway || '';
-    if(road && !/^(רחוב|רח'|שדרות|שד'|דרך|כביש|סמטת|סמ'|מעלה|מעלות|כיכר|ככר|נתיב|שביל|טיילת|מבוא|משעול|ציר|גשר)/.test(road)) road = 'רחוב ' + road;
-    const spot = a.tourism || a.natural || a.leisure || a.locality || a.suburb || a.neighbourhood || '';
-    return p._place = road ? (town ? `${road} ב${town}` : road) : (town || spot || null);
-  }catch(e){ return null; } finally { clearTimeout(to); }
+  if(!p._place) p._place = await nameOf(p.lat, p.lon).catch(() => null);
+  return p._place;
 }
 const share = {p: null, e: null, place: '', blob: null};
 const verdictWord = v => v >= 75 ? 'מרהיב' : v >= 55 ? 'טוב' : v >= 30 ? 'בינוני' : 'נמוך';
@@ -2007,7 +2037,7 @@ function shareInfo(){
 }
 function shareMessage(){
   const {p, e} = share, {v, high} = shareInfo();
-  const head = `${dayWord(e.t)} ב${modeName(e.mode)}${share.place ? ' מ' + share.place : ''}`;
+  const head = `${dayWord(e.t)} ב${modeName(e.mode)}${share.place ? (/^ליד /.test(share.place) ? ' ' : ' מ') + share.place : ''}`;
   const chance = v != null ? `סיכוי ${verdictWord(v)} לשמיים אדומים (${v}%)` : '';
   const when = `${modeName(e.mode)} ב-${fmtTime(e.t)}${v >= 10 ? `, העננים צפויים להאדים בסביבות ${fmtTime(peakColour(p, e).t)}` : ''}`;
   return [head, [chance, when].filter(Boolean).join(', '), `ניווט: ${navLink(p)}`, `התחזית: ${appLink(p)}`].join('\n');
@@ -2102,7 +2132,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v71';
+const APP_VERSION = 'redsky-v72';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
