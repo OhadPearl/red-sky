@@ -229,7 +229,10 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 .me .cone[hidden]{display:none}
 
 .toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px)}
-.loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none;z-index:5}
+.loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);pointer-events:none;z-index:5;text-align:center;padding:0 24px}
+.loading svg{width:min(42vw,190px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.loading #ldFill{transition:y .25s linear}
+.loading .pct{font-size:17px;font-variant-numeric:tabular-nums;color:var(--fg)}
 .maplibregl-ctrl-attrib{font-size:10px}
 .mb-logo{display:block;line-height:0}.mb-logo[hidden]{display:none}
 </style>
@@ -237,7 +240,14 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
 <div id="map" aria-label="גלובוס"></div>
-<div class="loading" id="loading">טוען תחזית לכל העולם…</div>
+<div class="loading" id="loading" role="progressbar" aria-label="טוען תחזית לכל העולם" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <svg viewBox="1.8 3.4 20.8 15.8" aria-hidden="true"><defs><clipPath id="ldClip"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z"/></clipPath></defs>
+    <path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" fill="#d9dde5" fill-opacity=".22"/>
+    <rect id="ldFill" x="0" y="19" width="24" height="20" fill="#e3172b" clip-path="url(#ldClip)"/>
+    <path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" fill="none" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/>
+  </svg>
+  <div class="pct" id="ldPct">0%</div>
+</div>
 
 <div class="top">
   <form class="search glass" id="searchForm" role="search" autocomplete="off">
@@ -2146,7 +2156,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v73';
+const APP_VERSION = 'redsky-v74';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2255,7 +2265,31 @@ addEventListener('resize', () => { if(tourAt >= 0){ tourAt--; tourNext(); } });
 
 /* ---------- start ---------- */
 buildMaps();
-Promise.all([fetch('globe/globe.json').then(r=>r.json()), fetch('globe/globe.bin').then(r=>r.arrayBuffer())]).then(([m, buf]) => {
+// The opening cloud fills with red as the forecast arrives. The file comes compressed, so its size on the wire says
+// nothing about the bytes we count: the full size comes from the forecast's own description (one byte per grid cell
+// per sunrise/sunset).
+function loadProgress(f){
+  const el = $('loading'), fill = $('ldFill'), pct = $('ldPct');
+  if(!fill) return;
+  const v = Math.round(Math.max(0, Math.min(1, f)) * 100);
+  fill.setAttribute('y', 19 - 15 * v / 100);          // the cloud spans y 4..18.5 in its drawing
+  pct.textContent = v + '%'; el.setAttribute('aria-valuenow', v);
+}
+async function loadBin(url, total){
+  const r = await fetch(url);
+  if(!r.ok) throw new Error(r.status);
+  if(!r.body || !total) return r.arrayBuffer();
+  const out = new Uint8Array(total), rd = r.body.getReader(); let got = 0, chunks = null;
+  for(;;){
+    const {done, value} = await rd.read(); if(done) break;
+    if(!chunks && got + value.length <= total) out.set(value, got);
+    else { chunks = chunks || [out.subarray(0, got)]; chunks.push(value); }   // bigger than described: keep it all
+    got += value.length; loadProgress(got / total);
+  }
+  if(chunks){ const all = new Uint8Array(got); let o = 0; for(const c of chunks){ all.set(c, o); o += c.length; } return all.buffer; }
+  return got === total ? out.buffer : out.slice(0, got).buffer;
+}
+fetch('globe/globe.json').then(r=>r.json()).then(m => loadBin('globe/globe.bin', m.nLat * m.nLon * m.events).then(buf => [m, buf])).then(([m, buf]) => {
   meta = m; data = new Uint8Array(buf);
   if(meta.region) fetch('globe/region.bin').then(r => r.ok ? r.arrayBuffer() : null).then(b => {
     if(!b) return; region = new Uint8Array(b);
@@ -2284,9 +2318,9 @@ Promise.all([fetch('globe/globe.json').then(r=>r.json()), fetch('globe/globe.bin
   }
   if(favs.length) setTimeout(favAlert, 800);
   loadClouds(); loadAurora();
-  $('loading').remove();
+  loadProgress(1); setTimeout(() => $('loading').remove(), 250);
   if(map.isStyleLoaded()) update(); else map.once('load', update);
-}).catch(e => { $('loading').textContent = 'לא הצלחנו לטעון את הנתונים: ' + e.message; });
+}).catch(e => { $('loading').textContent = 'לא הצלחנו לטעון את הנתונים: ' + e.message; $('loading').removeAttribute('role'); });
 
 slider.addEventListener('input', update);
 let playing = null, playHead = 0, playSet = 0;
