@@ -38,7 +38,7 @@ jobs:
         run: python server/build_data.py
       - name: Assemble the site
         run: |
-          cp index.html flat.html sw.js manifest.webmanifest viewpoints.json terrain-worker.js site/
+          cp index.html sw.js manifest.webmanifest viewpoints.json terrain-worker.js site/
           cp -r icons site/
           mkdir -p site/demo && cp demo/globe.html site/demo/
           touch site/.nojekyll
