@@ -945,8 +945,8 @@ void main(){
 
 /* ---------- map ---------- */
 // Satellite imagery from Mapbox (commercial use allowed; its logo and credit must show while it is on the map).
-// The token is a public one (pk....), limited in the Mapbox account to this site's address. Until it is set, Esri's
-// imagery stands in. Tiles are 512 px (@2x) shown as 512: a quarter of the requests of 256 px tiles (Mapbox bills per tile).
+// The token is a public one (pk....), limited in the Mapbox account to this site's address (so a local copy gets no
+// satellite imagery). There is no other satellite source to fall back on. Tiles are 512 px (@2x) shown as 512: a quarter of the requests of 256 px tiles (Mapbox bills per tile).
 const MAPBOX_TOKEN = 'pk.eyJ1Ijoib2hhZHNhaTMiLCJhIjoiY214aHB1eHF1MDN1ODJ6c2FlMnEwb3d6YSJ9.LodPrEb98Py8nGMWAc3dlQ';
 const mbSat = (z, x, y) => `https://api.mapbox.com/v4/mapbox.satellite/${z}/${x}/${y}@2x.jpg90?access_token=${MAPBOX_TOKEN}`;
 /* Street and topographic maps: OpenFreeMap's vector tiles (OpenStreetMap data, ODbL; free, no key, no limit on use)
@@ -955,12 +955,9 @@ const mbSat = (z, x, y) => `https://api.mapbox.com/v4/mapbox.satellite/${z}/${x}
 const OFM_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const THUMB_STREETS = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e9e6df"/><path d="M-2 28 42 12M8-2l8 44M30-2 24 42" stroke="#fff" stroke-width="4"/><path d="M-2 28 42 12" stroke="#f3c26b" stroke-width="2.4"/><rect x="18" y="20" width="9" height="7" fill="#b9d8a7"/><path d="M0 36q10-4 20 0t20 0v4H0z" fill="#9cc6e8"/></svg>');
 const THUMB_TOPO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#a47c55" stroke-width="1"><rect width="40" height="40" fill="#efece4" stroke="none"/><path d="M20 6c9 0 15 6 14 14s-8 14-16 13S5 26 6 18 12 6 20 6z"/><path d="M20 11c6 0 10 4 9 9s-5 9-10 8-9-5-8-10 4-7 9-7z"/><path d="M20 16c3 0 5 2 4 4s-3 4-5 3-3-2-3-4 2-3 4-3z" stroke-width="1.4"/><path d="M-2 34q12-6 22 2t22-4" stroke="#fff" stroke-width="2.4"/></svg>');
-const ESRI_SAT = {name: 'לוויין', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution: 'Imagery © Esri, Maxar, Earthstar Geographics', thumb: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/3/4'};
 const BASEMAPS = {
-  satellite: MAPBOX_TOKEN
-    ? {name: 'לוויין', tiles: [mbSat('{z}', '{x}', '{y}').replace('https:', 'mbsat:')], tileSize: 512, maxzoom: 22, logo: true, thumb: mbSat(3, 4, 3),
-       attribution: "<a href='https://www.mapbox.com/about/maps/' target='_blank'>© Mapbox</a> <a href='https://www.maxar.com/' target='_blank'>© Maxar</a>"}
-    : ESRI_SAT,
+  satellite: {name: 'לוויין', tiles: [mbSat('{z}', '{x}', '{y}').replace('https:', 'mbsat:')], tileSize: 512, maxzoom: 22, logo: true, thumb: mbSat(3, 4, 3),
+    attribution: "<a href='https://www.mapbox.com/about/maps/' target='_blank'>© Mapbox</a> <a href='https://www.maxar.com/' target='_blank'>© Maxar</a>"},
   streets: {name: 'רחובות', vector: true, thumb: THUMB_STREETS},
   topo: {name: 'טופוגרפית', vector: true, topo: true, thumb: THUMB_TOPO}
 };
@@ -986,23 +983,12 @@ const map = new maplibregl.Map({
 });
 // Mapbox tiles go through our own loader. A refusal (401/403/429) can be one remembered from earlier, by the browser
 // (Mapbox lets it keep one for 12 hours) or by their servers: so a refused tile is asked for once more past every
-// cache, and if it's refused again Esri's tile for the same square stands in, so the map has no hole. Only after
-// several such refusals (the address limit doesn't let us through: a local copy, a browser that hides the page
-// address for privacy, or the account stopped) does the whole satellite map move to Esri.
-let mbRefused = 0;
+// cache before it counts as missing.
 const REFUSED = [401, 403, 429];
 maplibregl.addProtocol('mbsat', async (params, ctl) => {
   const url = params.url.replace('mbsat:', 'https:'), signal = ctl.signal;
   let r = await fetch(url, {signal});
   if(REFUSED.includes(r.status)) r = await fetch(url, {signal, cache: 'reload'});
-  if(REFUSED.includes(r.status)){
-    if(++mbRefused === 3 && BASEMAPS.satellite !== ESRI_SAT) setTimeout(() => {
-      BASEMAPS.satellite = ESRI_SAT;
-      if(basemap === 'satellite') setBasemap('satellite'); else buildMaps();
-    });
-    const [z, x, y] = url.match(/satellite\/(\d+)\/(\d+)\/(\d+)/).slice(1);
-    r = await fetch(ESRI_SAT.tiles[0].replace('{z}', z).replace('{y}', y).replace('{x}', x), {signal});
-  }
   if(!r.ok) throw Object.assign(new Error(`tile ${r.status}`), {status: r.status});
   return {data: await r.arrayBuffer()};
 });
@@ -2248,7 +2234,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v77';
+const APP_VERSION = 'redsky-v78';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
