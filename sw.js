@@ -1,11 +1,12 @@
 // Service worker: keeps the app itself available and fast. Forecast data and map tiles always come from the network.
-const VERSION = 'redsky-v74';
+const VERSION = 'redsky-v76';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './viewpoints.json', './terrain-worker.js',
   './icons/icon-192.png', './icons/mapbox-logo.svg', './icons/icon-512.png', './icons/apple-touch-icon.png',
   'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css',
   'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js',
   'https://unpkg.com/suncalc@1.9.0/suncalc.js',
+  'https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js',
 ];
 
 self.addEventListener('install', e => {

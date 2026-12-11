@@ -58,7 +58,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .qmark i{font-style:normal;color:var(--mid);font-weight:600}
 
 /* side buttons and panels */
-#dim{font:700 14px var(--f-display);color:var(--fg)}
 #compass svg{width:24px;height:24px;transition:transform .15s linear}
 /* guided tour: the control in a ring over a dimmed screen, the note with an arrow to it */
 #tourRing{position:fixed;z-index:60;border-radius:14px;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(5,6,12,.55);pointer-events:none;transition:all .25s ease}
@@ -269,7 +268,6 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
   <button class="glass" id="compass" title="צפון למעלה" aria-label="צפון למעלה">
     <svg viewBox="0 0 24 24"><path d="M12 3l3.2 9H8.8z" fill="#e5322d"/><path d="M12 21l-3.2-9h6.4z" fill="currentColor" opacity=".75"/></svg>
   </button>
-  <button class="glass" id="dim" title="מבט מלמעלה או בתלת־ממד" aria-label="מעבר לתלת־ממד">3D</button>
   <button class="glass helpq" id="helpBtn" title="איך משתמשים" aria-label="איך משתמשים">?</button>
   <button class="glass" id="viewBtn" aria-pressed="false" title="שדה הראייה מהנקודה" aria-label="שדה הראייה מהנקודה">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5s2.6-3.6 6-3.6 6 3.6 6 3.6-2.6 3.6-6 3.6-6-3.6-6-3.6z"/><circle cx="9" cy="12.5" r="1.6" fill="currentColor"/><path d="M14.5 9.5 21 5.5M15 12.5h6.5M14.5 15.5 21 19.5" stroke-dasharray="1.6 1.9"/></svg>
@@ -308,7 +306,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
       <li>הגלובוס מראה איפה בעולם יש עכשיו זריחה או שקיעה. הצד החשוך הוא לילה, והעננים לאורך קו השקיעה והזריחה נצבעים לפי האור שבאמת מגיע אליהם. הסיכוי לשמיים אדומים בנקודה שבחרתם מופיע בסמלים מעל הסרגל ובנתוני הנקודה.</li>
       <li>העיגול על הסרגל למטה הוא ראש הזמן: גררו אותו כדי לנוע בזמן, או הקישו עליו כדי לראות את הימים הבאים חולפים (הקשה נוספת עוצרת). החזיקו אותו שנייה בלי לזוז (גם באמצע גרירה), והסרגל יתקרב לגרירה מדויקת, עם סרגל שעות וחץ לזריחה או לשקיעה הקרובה; עוד שנייה בלי לזוז מחזירה לקנה מידה רגיל. הסרגל מתקדם מימין לשמאל. הכפתורים בצד מדליקים ומכבים בהקשה אחת את שדה הראייה (עין עם קווי מבט), העננים (ענן) וצבעי השקיעה עליהם (ענן אדום).</li>
       <li>בחרו נקודה: לחיצה ארוכה על הגלובוס, חיפוש מקום למעלה או לחצו על כפתור המיקום שבקצה שורת החיפוש. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
-      <li>הקשה קצרה על המפה מראה מה יש שם (שם וגובה); לחיצה ארוכה בוחרת את הנקודה; הקשה כפולה רק מתקרבת. כדי להתרחק באגודל אחד: הקשה כפולה בלי להרים את האצבע בפעם השנייה, וגרירה למעלה או למטה. הכוכב בשורת החיפוש שומר את הנקודה ברשימת המקומות שלכם. בראש עמודת הכפתורים בצד: המצפן מחזיר את הצפון למעלה, ו-2D/3D עובר בין מבט מלמעלה למבט מוטה.</li>
+      <li>הקשה קצרה על המפה מראה מה יש שם (שם וגובה); לחיצה ארוכה בוחרת את הנקודה; הקשה כפולה רק מתקרבת. כדי להתרחק באגודל אחד: הקשה כפולה בלי להרים את האצבע בפעם השנייה, וגרירה למעלה או למטה. הכוכב בשורת החיפוש שומר את הנקודה ברשימת המקומות שלכם. בראש עמודת הכפתורים בצד: המצפן מחזיר את הצפון למעלה.</li>
       <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, והוא זז יחד עם הסרגל. כשמדליקים את כפתור העין בצד (שדה הראייה), כל מה שלא רואים מהנקודה מוחשך מאוד (עד כמה שאפשר לראות ממנה, בלי גבול מרחק קבוע). המפה לא זזה, והכפתור מתמלא בצבע עד שהחישוב מוכן. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
       <li>הזוהר הירוק סביב הקטבים הוא אורות הצפון (והדרום). הוא מצויר בגובה האמיתי שלו, מעל העננים, ומופיע רק בחושך. בנתוני הנקודה מופיע הסיכוי לזוהר ואם העננים שם מסתירים אותו.</li>
     </ol>
@@ -320,7 +318,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
       <div style="margin-top:8px">אורות הצפון: ירוק ואדום גבוה מעל העננים, רק בחושך. בשעה הקרובה לפי מפת NOAA, ובהמשך הערכה לפי תחזית עוצמת הסערה (Kp) ל-3 ימים. בנתוני הנקודה רואים גם אם עננים מסתירים אותו.</div>
     </div>
     <p class="small" id="runInfo">הדגמה.</p>
-    <p class="small">תחזית עננים: ECMWF (נתונים פתוחים, CC BY 4.0). אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Mapbox, OpenStreetMap, OpenTopoMap. גבהים: Mapterhorn (לפי המקורות שלו). שמות מקומות: GeoNames (CC BY 4.0). נקודות תצפית: OpenStreetMap (ODbL). זו הערכה מבוססת תחזית, לא הבטחה.</p>
+    <p class="small">תחזית עננים: ECMWF (נתונים פתוחים, CC BY 4.0). אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Mapbox, OpenFreeMap, OpenMapTiles, OpenStreetMap. גבהים: Mapterhorn (לפי המקורות שלו). שמות מקומות: GeoNames (CC BY 4.0). נקודות תצפית: OpenStreetMap (ODbL). זו הערכה מבוססת תחזית, לא הבטחה.</p>
     <h2 class="sub">איך מזהים שמיים אדומים</h2>
     <p>עננים נצבעים באדום אחרי השקיעה (או לפני הזריחה), כשהשמש כבר מתחת לאופק אבל הקרניים שלה עדיין מגיעות אל העננים מלמטה.</p>
     <p>לכל נקודה נבדקים שני דברים: האם יש מעליה עננים שיכולים להיצבע (נמוכים מגובה 1 ק״מ, בינוניים, וגבוהים כמו ענני נוצה בגובה 8 ק״מ), והאם הדרך של קרני השמש אליהם, לאורך מאות קילומטרים לכיוון השמש, פנויה מעננים שיחסמו את האור. עננים נמוכים מסתירים את השמיים שמעליהם רק כשהם כמעט סוגרים אותם, מ-90% כיסוי ומעלה.</p>
@@ -364,6 +362,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 <div class="toast glass" id="toast" hidden></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -947,19 +946,25 @@ void main(){
 // imagery stands in. Tiles are 512 px (@2x) shown as 512: a quarter of the requests of 256 px tiles (Mapbox bills per tile).
 const MAPBOX_TOKEN = 'pk.eyJ1Ijoib2hhZHNhaTMiLCJhIjoiY214aHB1eHF1MDN1ODJ6c2FlMnEwb3d6YSJ9.LodPrEb98Py8nGMWAc3dlQ';
 const mbSat = (z, x, y) => `https://api.mapbox.com/v4/mapbox.satellite/${z}/${x}/${y}@2x.jpg90?access_token=${MAPBOX_TOKEN}`;
+/* Street and topographic maps: OpenFreeMap's vector tiles (OpenStreetMap data, ODbL; free, no key, no limit on use)
+   in their "Liberty" style, drawn by MapLibre with names in Hebrew where OSM has them. The topographic map is the same
+   map with relief shading and contour lines made in the browser from Mapterhorn's elevation tiles. */
+const OFM_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+const THUMB_STREETS = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e9e6df"/><path d="M-2 28 42 12M8-2l8 44M30-2 24 42" stroke="#fff" stroke-width="4"/><path d="M-2 28 42 12" stroke="#f3c26b" stroke-width="2.4"/><rect x="18" y="20" width="9" height="7" fill="#b9d8a7"/><path d="M0 36q10-4 20 0t20 0v4H0z" fill="#9cc6e8"/></svg>');
+const THUMB_TOPO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#a47c55" stroke-width="1"><rect width="40" height="40" fill="#efece4" stroke="none"/><path d="M20 6c9 0 15 6 14 14s-8 14-16 13S5 26 6 18 12 6 20 6z"/><path d="M20 11c6 0 10 4 9 9s-5 9-10 8-9-5-8-10 4-7 9-7z"/><path d="M20 16c3 0 5 2 4 4s-3 4-5 3-3-2-3-4 2-3 4-3z" stroke-width="1.4"/><path d="M-2 34q12-6 22 2t22-4" stroke="#fff" stroke-width="2.4"/></svg>');
 const ESRI_SAT = {name: 'לוויין', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution: 'Imagery © Esri, Maxar, Earthstar Geographics', thumb: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/3/4'};
 const BASEMAPS = {
   satellite: MAPBOX_TOKEN
     ? {name: 'לוויין', tiles: [mbSat('{z}', '{x}', '{y}').replace('https:', 'mbsat:')], tileSize: 512, maxzoom: 22, logo: true, thumb: mbSat(3, 4, 3),
        attribution: "<a href='https://www.mapbox.com/about/maps/' target='_blank'>© Mapbox</a> <a href='https://www.maxar.com/' target='_blank'>© Maxar</a>"}
     : ESRI_SAT,
-  streets: {name: 'רחובות', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], attribution: '© OpenStreetMap', thumb: 'https://tile.openstreetmap.org/3/4/3.png'},
-  topo: {name: 'טופוגרפית', tiles: ['https://a.tile.opentopomap.org/{z}/{x}/{y}.png'], attribution: '© OpenTopoMap (CC-BY-SA), © OpenStreetMap', thumb: 'https://a.tile.opentopomap.org/3/4/3.png', maxzoom: 17}
+  streets: {name: 'רחובות', vector: true, thumb: THUMB_STREETS},
+  topo: {name: 'טופוגרפית', vector: true, topo: true, thumb: THUMB_TOPO}
 };
 let basemap = 'satellite';                                    // every opening starts on the satellite map
 const baseSource = k => ({type: 'raster', tileSize: BASEMAPS[k].tileSize || 256, maxzoom: BASEMAPS[k].maxzoom || 19, attribution: BASEMAPS[k].attribution, tiles: BASEMAPS[k].tiles});
 const map = new maplibregl.Map({
-  container: 'map', center: [35, 25], zoom: 1.6, attributionControl: {compact: true}, maxPitch: 85,
+  container: 'map', center: [35, 25], zoom: 1.6, attributionControl: {compact: true}, maxPitch: 0,   // always straight down: no tilted view
   style: {
     // A globe from afar, a flat (Mercator) map up close: MapLibre's 3D terrain only works fully on the flat map.
     // A clean switch at 8.5, not a gradual blend: halfway between the two, our raised layers (clouds, aurora) were
@@ -1010,11 +1015,73 @@ function addTerrain(){
     map.setTerrain(want ? {source: 'dem', exaggeration: TERRAIN_EXAG} : null); };
   map.on('zoom', sync); sync();
 }
+// the layers of the map underneath, all with ids starting 'base' so they can be taken out together
+let baseLayers = ['base'];
+const BASE_SOURCES = ['base', 'base-ne', 'base-hs', 'base-ct'];
 function setBasemap(k){
   basemap = k; store.set('globeBase', k);
-  map.removeLayer('base'); map.removeSource('base');
-  map.addSource('base', baseSource(k)); map.addLayer({id: 'base', type: 'raster', source: 'base'}, ['shade', 'overlay'].find(id => map.getLayer(id)));
+  for(const id of baseLayers) if(map.getLayer(id)) map.removeLayer(id);
+  for(const id of BASE_SOURCES) if(map.getSource(id)) map.removeSource(id);
+  baseLayers = [];
+  const b = BASEMAPS[k], before = () => ['shade', 'overlay'].find(id => map.getLayer(id));
+  if(!b.vector){
+    map.addSource('base', baseSource(k)); map.addLayer({id: 'base', type: 'raster', source: 'base'}, before());
+    baseLayers = ['base'];
+  } else vectorStyle().then(st => {
+    if(basemap !== k || baseLayers.length) return;              // switched again meanwhile
+    const rename = {openmaptiles: 'base', ne2_shaded: 'base-ne'};
+    for(const [id, src] of Object.entries(st.sources)) map.addSource(rename[id] || 'base-' + id, src);
+    if(b.topo){
+      map.addSource('base-hs', {type: 'raster-dem', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'], tileSize: 512, encoding: 'terrarium', maxzoom: 12});
+      map.addSource('base-ct', {type: 'vector', tiles: [contourUrl()], maxzoom: 15});
+    }
+    const layers = vectorLayers(st, b.topo, rename);
+    for(const l of layers) map.addLayer(l, before());
+    baseLayers = layers.map(l => l.id);
+  }).catch(() => {});
   buildMaps(); syncLogo();
+}
+let styleP = null;
+function vectorStyle(){
+  return styleP = styleP || fetch(OFM_STYLE).then(r => r.json()).then(st => {
+    maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true);
+    map.setGlyphs(st.glyphs); map.setSprite(st.sprite);
+    return st;
+  }).catch(e => { styleP = null; throw e; });
+}
+// The style's layers, with our ids and sources, names in Hebrew (else the local name) and, on the topographic map,
+// relief and contour lines under the roads and names.
+const HE_NAME = ['coalesce', ['get', 'name:he'], ['get', 'name']];
+function vectorLayers(st, topo, rename){
+  const ls = st.layers.map(l => {
+    const o = {...l, id: 'base-' + l.id};
+    if(l.source) o.source = rename[l.source] || 'base-' + l.source;
+    const tf = l.layout && l.layout['text-field'];
+    if(tf && JSON.stringify(tf).includes('name')) o.layout = {...l.layout, 'text-field': HE_NAME};
+    return o;
+  });
+  if(!topo) return ls;
+  const at = ls.findIndex(l => l['source-layer'] === 'transportation');
+  const relief = [
+    {id: 'base-hillshade', type: 'hillshade', source: 'base-hs', paint: {'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#5a4a3a', 'hillshade-highlight-color': '#fffaf0', 'hillshade-accent-color': '#6b5a48'}},
+    {id: 'base-contours', type: 'line', source: 'base-ct', 'source-layer': 'contours',
+     paint: {'line-color': '#a47c55', 'line-opacity': ['match', ['get', 'level'], 1, 0.55, 0.3], 'line-width': ['match', ['get', 'level'], 1, 1, 0.5]}},
+    {id: 'base-contour-labels', type: 'symbol', source: 'base-ct', 'source-layer': 'contours', filter: ['>', ['get', 'level'], 0],
+     layout: {'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' מ׳'], 'text-font': ['Noto Sans Regular'], 'text-size': 10},
+     paint: {'text-color': '#7d5c3c', 'text-halo-color': '#f4f1ea', 'text-halo-width': 1.2}}
+  ];
+  const k = at < 0 ? ls.length : at;
+  return [...ls.slice(0, k), ...relief, ...ls.slice(k)];
+}
+let demContours = null;
+function contourUrl(){
+  if(!demContours){
+    demContours = new mlcontour.DemSource({url: 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp', encoding: 'terrarium', maxzoom: 12, worker: true});
+    demContours.setupMaplibre(maplibregl);
+  }
+  // metres between lines, by zoom: [thin, thick]
+  return demContours.contourProtocolUrl({thresholds: {9: [200, 1000], 11: [100, 500], 12: [50, 250], 13: [20, 100], 15: [10, 50]},
+    elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours'});
 }
 // the Mapbox logo, bottom left, while the Mapbox map is showing (their terms ask for it next to the credit)
 const mbLogo = document.createElement('a');
@@ -1579,7 +1646,7 @@ function showTapInfo(lat, lon, name){
   const cv = map.getCanvasContainer(), LONG = 550, down = new Set();
   let timer = null, start = null;
   const cancel = () => { clearTimeout(timer); timer = null; };
-  // Two (or more) fingers are only for moving the map in 3D: they never choose a point, by long press or by tap.
+  // Two (or more) fingers are only for moving, zooming and turning the map: they never choose a point, by long press or by tap.
   // Any gesture that had a second finger counts as multi-touch until all fingers are up, and a little after.
   const multi = () => { cancel(); multiTouchAt = performance.now(); clearTimeout(tapTimer); tapTimer = null; };
   cv.addEventListener('pointerdown', e => {
@@ -1595,7 +1662,7 @@ function showTapInfo(lat, lon, name){
   addEventListener('touchstart', e => { if(e.touches.length > 1) multi(); }, true);
   addEventListener('touchmove', e => { if(e.touches.length > 1) multiTouchAt = performance.now(); }, true);
   // no choosing on right click: on a Mac trackpad a two-finger click is a right click, and a two-finger drag with it
-  // turns or tilts the map in 3D
+  // turns the map
   cv.addEventListener('contextmenu', e => e.preventDefault());
   function choose(x, y){
     if(!meta) return;
@@ -1622,12 +1689,9 @@ $('layersBtn').onclick = () => openPanel('layers');
 // compass: turns with the map (its red tip points north); a tap puts north back up
 function syncNav(){
   $('compass').querySelector('svg').style.transform = `rotateX(${map.getPitch()*0.6}deg) rotate(${-map.getBearing()}deg)`;
-  const flat = map.getPitch() < 5; $('dim').textContent = flat ? '3D' : '2D'; $('dim').setAttribute('aria-label', flat ? 'מעבר לתלת־ממד' : 'מבט מלמעלה');
 }
 map.on('rotate', syncNav); map.on('pitch', syncNav); map.on('load', syncNav);
 $('compass').onclick = () => map.easeTo({bearing: 0, duration: 600});
-// 2D / 3D: straight down, or tilted (and a little closer, where the terrain and the clouds' heights show)
-$('dim').onclick = () => map.getPitch() < 5 ? map.easeTo({pitch: 65, duration: 900}) : map.easeTo({pitch: 0, bearing: 0, duration: 900});
 // one-tap switches on the main view: sunset colours, clouds, field of view
 function sideToggle(id, k, after){
   const b = $(id); b.setAttribute('aria-pressed', String(show[k]));
@@ -2156,7 +2220,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v74';
+const APP_VERSION = 'redsky-v76';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2227,7 +2291,6 @@ const TOUR = [
   ['#evs', 'הזריחות והשקיעות בנקודה שנבחרה. הצבע הוא הסיכוי לשמיים אדומים; הקשה קופצת לרגע הזה.'],
   ['#knob', 'ראש הזמן: הקשה מפעילה ועוצרת, גרירה מזיזה בזמן, והחזקה בלי לזוז מתקרבת לגרירה מדויקת.'],
   ['#compass', 'מצפן: הקשה מחזירה את הצפון למעלה.'],
-  ['#dim', 'מעבר בין מבט מלמעלה (2D) למבט מוטה (3D) עם תבליט הקרקע.'],
   ['#viewBtn', 'שדה הראייה: מחשיך את מה שלא רואים מהנקודה.'],
   ['#cloudsBtn', 'הדלקה וכיבוי של העננים.'],
   ['#redBtn', 'צבעי השקיעה על העננים: כמה אטום הצבע, כך הסיכוי.'],
