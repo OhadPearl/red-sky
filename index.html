@@ -134,6 +134,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .fav .nm{font-weight:500;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .fav .best{font-size:14px;color:var(--muted)}
 .fav .best b{color:var(--good)}
+.fav .ftz{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .strip{display:flex;gap:2px}
 .strip i{width:14px;height:9px;border-radius:2px;background:var(--line)}
 .strip i:nth-child(2n){margin-inline-end:4px}
@@ -165,6 +166,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* time bar: runs right to left, like Hebrew (earlier on the right) */
 .bottom{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);right:12px;left:12px;z-index:10;padding:10px 14px 8px;border-radius:18px;display:flex;flex-direction:column;gap:6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.clock small{font:500 12px var(--f-body);opacity:.75}
 .clock{margin-top:8px;padding:4px 14px;border-radius:999px;font:700 17px var(--f-display);font-variant-numeric:tabular-nums;pointer-events:none}   /* the bar's time, under the search bar */
 .ctrls{display:flex;gap:6px}
 .chip{font-size:14px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--fg)}
@@ -364,6 +366,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
+<script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
@@ -1364,7 +1367,28 @@ function horizonLine(e){
 
 /* ---------- time ---------- */
 const slider = $('slider'), clock = $('clock');
-const fmtTime = t => new Date(t*1000).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+// Times are shown on the chosen point's own clock (its time zone, from tz-lookup); with no point, on the device's.
+const DEVICE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone, tzCache = new Map(), fmtCache = new Map();
+function tzAt(lat, lon){
+  lon = ((lon + 540) % 360) - 180; const k = lat.toFixed(2) + ',' + lon.toFixed(2);
+  if(!tzCache.has(k)){ let z = DEVICE_TZ;
+    try{ if(typeof tzlookup === 'function'){ z = tzlookup(lat, lon); new Intl.DateTimeFormat('en', {timeZone: z}); } }catch(e){ z = DEVICE_TZ; }
+    tzCache.set(k, z); }
+  return tzCache.get(k);
+}
+const ptTz = () => point && point.tz || DEVICE_TZ;
+function fmtOf(tz, opts){ const k = tz + JSON.stringify(opts); if(!fmtCache.has(k)) fmtCache.set(k, new Intl.DateTimeFormat(opts.locale || 'he-IL', {...opts, locale: undefined, timeZone: tz})); return fmtCache.get(k); }
+const fmtTime = (t, tz = ptTz()) => fmtOf(tz, {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(t*1000);
+const dayKey = (t, tz = ptTz()) => fmtOf(tz, {locale: 'en-CA', year: 'numeric', month: '2-digit', day: '2-digit'}).format(t*1000);   // 2026-12-11
+// seconds the zone is ahead of UTC at time t
+function tzOffset(t, tz = ptTz()){
+  const p = Object.fromEntries(fmtOf(tz, {locale: 'en-US', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23'})
+    .formatToParts(t*1000).map(x => [x.type, +x.value]));
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)/1000 - Math.floor(t);
+}
+// "GMT+2" style, for showing which clock a time is on
+const tzLabel = (t, tz) => { const m = Math.round(tzOffset(t, tz)/60), a = Math.abs(m);
+  return 'GMT' + (m < 0 ? '−' : '+') + Math.floor(a/60) + (a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''); };
 // Behind the globe: dark space, and a thin glow of air around the Earth's edge where that edge is in daylight
 // (blue, fading through dusk colours to nothing on the night side), the way the Earth looks from orbit.
 // Up close the map is flat (no edge in view) and the sky above the horizon takes the colour of the sky over the
@@ -1435,7 +1459,9 @@ map.on('move', drawSpace); addEventListener('resize', drawSpace);
 map.on('moveend', updateSky); map.on('load', updateSky);
 function update(){
   const t = +slider.value; map.triggerRepaint(); markSelected(); updateSky();
-  clock.textContent = fmtTime(t);
+  // the point's clock; when it differs from the phone's, say which one it is
+  const tz = ptTz(), off = tzOffset(t, tz) !== tzOffset(t, DEVICE_TZ);
+  clock.innerHTML = fmtTime(t) + (off ? `<small> ${tzLabel(t, tz)}</small>` : '');
   place($('knob'), t);
   if(playing && !drag) keepThumbInView();
   drawSunLine(); colorVPSoon();
@@ -1474,12 +1500,13 @@ function eventsAt(lat, lon){
   return out;
 }
 const best = evs => evs.filter(e => e.v != null && e.t > Date.now()/1000).sort((a,b) => b.v - a.v)[0];
-const dayWord = t => { const d = new Date(t*1000), n = new Date(); const diff = Math.round((new Date(d.toDateString()) - new Date(n.toDateString()))/864e5);
-  return diff === 0 ? 'היום' : diff === 1 ? 'מחר' : 'ב' + d.toLocaleDateString('he-IL', {weekday: 'long'}); };
+// "היום", "מחר", "ביום שישי": by the calendar of the place (tz), not of the phone
+const dayWord = (t, tz = ptTz()) => { const diff = Math.round((Date.parse(dayKey(t, tz)) - Date.parse(dayKey(Date.now()/1000, tz)))/864e5);
+  return diff === 0 ? 'היום' : diff === 1 ? 'מחר' : 'ב' + fmtOf(tz, {weekday: 'long'}).format(t*1000); };
 
 let keepQuick = false;
 function setPoint(lat, lon, name){
-  point = {lat, lon, name: name || null}; store.set('globePoint', {lat, lon, name: name || null}); markVP(null);
+  point = {lat, lon, name: name || null, tz: tzAt(lat, lon)}; store.set('globePoint', {lat, lon, name: name || null}); markVP(null);
   if(typeof quickMarks !== 'undefined' && !keepQuick) clearQuick();
   const pin = document.createElement('div'); pin.className = 'pin';
   pin.innerHTML = '<svg viewBox="0 0 34 44" width="26" height="34"><path d="M17 43C17 43 3 26.5 3 16a14 14 0 0 1 28 0c0 10.5-14 27-14 27z" fill="#e5322d" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="5.2" fill="#fff"/></svg>';
@@ -1491,9 +1518,9 @@ function setPoint(lat, lon, name){
     const noon = meta.day0 + d*86400 + 43200 - lon*240;
     if(noon >= +slider.min && noon <= +slider.max){
       const s = document.createElement('span');
-      // "היום, 3.12", then "שישי, 4.12", "שבת, 5.12"… (the place's solar day; "today" by the device's date)
-      const dd = new Date((noon + lon*240)*1000), dm = `${dd.getUTCDate()}.${dd.getUTCMonth() + 1}`, now = new Date();
-      const isToday = dd.getUTCDate() === now.getDate() && dd.getUTCMonth() === now.getMonth();
+      // "היום, 3.12", then "שישי, 4.12", "שבת, 5.12"… (the place's solar day; "today" by the place's calendar)
+      const dd = new Date((noon + lon*240)*1000), dm = `${dd.getUTCDate()}.${dd.getUTCMonth() + 1}`;
+      const isToday = dd.toISOString().slice(0, 10) === dayKey(Date.now()/1000);
       s.textContent = (isToday ? 'היום' : dd.toLocaleDateString('he-IL', {weekday: 'long', timeZone: 'UTC'}).replace(/^יום /, '')) + ', ' + dm;
       place(s, noon); days.appendChild(s);
     }
@@ -1550,9 +1577,9 @@ function markSelected(){
 const PCELL = 2;
 let placeIdx = null; const placeCells = new Map();
 const cellKey = (la, lo) => `${Math.floor(la/PCELL)*PCELL}_${Math.floor(lo/PCELL)*PCELL}`;
-const cellsIndex = () => placeIdx || (placeIdx = fetch('places/cells.json').then(r => r.json()).then(a => new Set(a)).catch(() => { placeIdx = null; return new Set(); }));
+const cellsIndex = () => placeIdx || (placeIdx = fetch('places/cells.json').then(r => r.json()).then(a => new Set(a)).catch(e => { placeIdx = null; throw e; }));   // a failed load is tried again next time
 function placeCell(key){
-  if(!placeCells.has(key)) placeCells.set(key, cellsIndex().then(idx => idx.has(key) ? fetch(`places/cells/${key}.json`).then(r => r.ok ? r.json() : []) : [])
+  if(!placeCells.has(key)) placeCells.set(key, cellsIndex().then(idx => idx.has(key) ? fetch(`places/cells/${key}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }) : [])
     .catch(() => { placeCells.delete(key); return []; }));
   return placeCells.get(key);
 }
@@ -1776,10 +1803,11 @@ function renderFavs(){
   const el = $('favPanel');
   if(!favs.length){ el.innerHTML = '<h3>המקומות שלי</h3><div class="empty">עוד לא שמרתם מקומות. בחרו נקודה ולחצו על הכוכב בשורת החיפוש.</div>'; return; }
   el.innerHTML = '<h3>המקומות שלי</h3>' + favs.map(f => {
-    const list = eventsAt(f.lat, f.lng), bb = best(list);
-    const strip = list.map(e => `<i title="${dayWord(e.t)}, ${e.mode==='sunset'?'שקיעה':'זריחה'} ${e.v ?? '–'}%" style="${e.v>15?'background:'+rgbaOf(e.v):''}${e.t<Date.now()/1000?';opacity:.35':''}"></i>`).join('');
+    const list = eventsAt(f.lat, f.lng), bb = best(list), tz = tzAt(f.lat, f.lng), now = Date.now()/1000;
+    const strip = list.map(e => `<i title="${dayWord(e.t, tz)}, ${e.mode==='sunset'?'שקיעה':'זריחה'} ${e.v ?? '–'}%" style="${e.v>15?'background:'+rgbaOf(e.v):''}${e.t<Date.now()/1000?';opacity:.35':''}"></i>`).join('');
     return `<div class="fav"><button class="go" data-id="${f.id}"><span class="nm"></span><span class="strip">${strip}</span>
-      <span class="best">${bb ? `הכי טוב: ${dayWord(bb.t)} ב${bb.mode==='sunset'?'שקיעה':'זריחה'} <b>${bb.v}%</b>` : 'אין תחזית'}</span></button>
+      <span class="best">${bb ? `הכי טוב: ${dayWord(bb.t, tz)} ב${bb.mode==='sunset'?'שקיעה':'זריחה'} ב-${fmtTime(bb.t, tz)} <b>${bb.v}%</b>` : 'אין תחזית'}</span>
+      <span class="ftz">עכשיו שם ${fmtTime(now, tz)} · ${tzLabel(now, tz)}</span></button>
       <button class="del" data-del="${f.id}" aria-label="מחיקה" title="מחיקה">×</button></div>`;
   }).join('');
   [...el.querySelectorAll('.go .nm')].forEach((n,i) => n.textContent = favs[i].name);   // user text: set safely
@@ -2092,7 +2120,7 @@ function favAlert(){
   const good = favs.map(f => { const b = best(eventsAt(f.lat, f.lng)); return b && b.v >= 55 ? {f, b} : null; }).filter(Boolean).sort((a, b) => a.b.t - b.b.t);
   $('favDot').hidden = !good.length;
   if(good.length){ const {f, b} = good[0];
-    toast(`סיכוי טוב לשמיים אדומים ב${f.name}: ${dayWord(b.t)} ב${b.mode === 'sunset' ? 'שקיעה' : 'זריחה'} (${b.v}%)` + (good.length === 2 ? ', ובעוד מקום אחד' : good.length > 2 ? `, ובעוד ${good.length - 1} מקומות` : ''), 7000); }
+    toast(`סיכוי טוב לשמיים אדומים ב${f.name}: ${dayWord(b.t, tzAt(f.lat, f.lng))} ב${b.mode === 'sunset' ? 'שקיעה' : 'זריחה'} (${b.v}%)` + (good.length === 2 ? ', ובעוד מקום אחד' : good.length > 2 ? `, ובעוד ${good.length - 1} מקומות` : ''), 7000); }
 }
 
 /* ---------- share card: an image of the forecast plus a message with a navigation link ---------- */
@@ -2220,7 +2248,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v76';
+const APP_VERSION = 'redsky-v77';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2431,8 +2459,9 @@ function haptic(pulses){
 // the hour ruler shown in place of the day names while zoomed in
 function buildHours(){
   const box = $('hours'); box.innerHTML = '';
-  for(let t = Math.ceil(+slider.min/3600)*3600; t <= +slider.max; t += 3600){
-    const sp = document.createElement('span'); sp.textContent = fmtTime(t); if(new Date(t*1000).getHours() % 6 === 0) sp.className = 'major';
+  const off = tzOffset(+slider.min);    // whole hours on the point's clock (some zones are off by :30 or :45)
+  for(let t = Math.ceil((+slider.min + off)/3600)*3600 - off; t <= +slider.max; t += 3600){
+    const sp = document.createElement('span'), tx = fmtTime(t); sp.textContent = tx; if(+tx.slice(0, 2) % 6 === 0) sp.className = 'major';
     place(sp, t); box.appendChild(sp); }
 }
 // while zoomed in: an arrow at the edge of the bar toward the nearest sunrise or sunset, if it is out of view
