@@ -188,6 +188,8 @@ input[type=range]::-moz-range-thumb{opacity:0}
 /* the two cloud switches show their colour in the icon (red, light grey) rather than an orange button; dim when off */
 #redBtn[aria-pressed="true"],#cloudsBtn[aria-pressed="true"]{background:var(--panel)}
 #redBtn[aria-pressed="false"] path,#cloudsBtn[aria-pressed="false"] path{fill:#5b6070;stroke:#8a90a0}
+/* while zooming in fades the clouds away, their button fades toward its "off" look with them (--cf: 0 shown … 1 gone) */
+#cloudsBtn[aria-pressed="true"] path{fill:color-mix(in srgb,#5b6070 calc(var(--cf,0)*100%),#d9dde5);stroke:color-mix(in srgb,#8a90a0 calc(var(--cf,0)*100%),#fff)}
 /* field of view being worked out: colour fills the button from the bottom, over and over */
 .side button svg{position:relative;z-index:1}
 .side button.loading{overflow:hidden}
@@ -230,10 +232,11 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 .me .cone[hidden]{display:none}
 
 .toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px)}
-.loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);pointer-events:none;z-index:5;text-align:center;padding:0 24px}
-.loading svg{width:min(42vw,190px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
-.loading #ldFill{transition:y .25s linear}
-.loading .pct{font-size:17px;font-variant-numeric:tabular-nums;color:var(--fg)}
+/* the opening loader (by id: the side buttons use a "loading" class of their own) */
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);pointer-events:none;z-index:5;text-align:center;padding:0 24px}
+#loading svg{width:min(42vw,190px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+#ldFill{transition:y .25s linear}
+#loading .pct{font-size:17px;font-variant-numeric:tabular-nums;color:var(--fg)}
 .maplibregl-ctrl-attrib{font-size:10px}
 .mb-logo{display:block;line-height:0}.mb-logo[hidden]{display:none}
 </style>
@@ -241,7 +244,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);d
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
 <div id="map" aria-label="גלובוס"></div>
-<div class="loading" id="loading" role="progressbar" aria-label="טוען תחזית לכל העולם" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<div id="loading" role="progressbar" aria-label="טוען תחזית לכל העולם" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
   <svg viewBox="1.8 3.4 20.8 15.8" aria-hidden="true"><defs><clipPath id="ldClip"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z"/></clipPath></defs>
     <path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" fill="#d9dde5" fill-opacity=".22"/>
     <rect id="ldFill" x="0" y="19" width="24" height="20" fill="#e3172b" clip-path="url(#ldClip)"/>
@@ -683,18 +686,7 @@ const CLOUD_LAYERS = [ // name, drawn height km (real, before exaggeration), cha
 const GLOW_KM = 7;
 // clouds fade out between these zooms (the colours stay): up close they would hide the ground
 // from about the zoom where mountain shadows appear, sunset colours clear from the middle of the screen outward (see CLOUD_FRAG)
-const EDGE_GLOW = z => Math.max(0, Math.min(1, (z - 7.3)/(10 - 7.3)));   // window opens at zoom 7.3, frame only from 10
-// How high the camera is above the middle of the view (km): its distance to it times the ground scale, vertically.
-function cameraAltKm(){
-  const c = map.getCenter(), mpp = 40075016.7*Math.cos(c.lat*D2R)/(512*2**map.getZoom());
-  return map.transform.cameraToCenterDistance*mpp*Math.cos(map.getPitch()*D2R)/1000;
-}
-// The clear window in the sunset colours is for looking down on the clouds; with the camera below them (tilted,
-// close) it makes no sense: 0 at or under the highest layer as drawn, 1 from twice that height up.
-function aboveClouds(){
-  const top = CLOUD_LAYERS[CLOUD_LAYERS.length - 1][1]*CLOUD_EXAGGERATION*cloudExag();
-  return Math.max(0, Math.min(1, (cameraAltKm() - top)/top));
-}
+const EDGE_GLOW = z => Math.max(0, Math.min(1, (z - 7.3)/(10 - 7.3)));   // window opens at zoom 7.3, frame only from 10, and stays open all the way in
 // the whole screen, in device pixels from the bottom left (as gl_FragCoord): the window is centred on it
 function screenFrame(gl){
   const vp = gl.getParameter(gl.VIEWPORT);
@@ -889,7 +881,7 @@ void main(){
         const h = km*CLOUD_EXAGGERATION*cloudExag(); gl.uniform1f(L.u_elev, elev(h)); gl.uniform3f(L.u_channel, ...mask); gl.uniform1f(L.u_opac, op);
         gl.uniform1f(L.u_layerH, top); gl.uniform1f(L.u_ownSlab, k); gl.uniform1f(L.u_sunColour, show.red ? 1 : 0); gl.uniform1f(L.u_onlyRed, show.clouds ? 0 : 1);
         gl.uniform1f(L.u_cloudFade, CLOUD_FADE(map.getZoom()));
-        gl.uniform1f(L.u_edge, EDGE_GLOW(map.getZoom())*aboveClouds()); gl.uniform4f(L.u_frame, ...screenFrame(gl));
+        gl.uniform1f(L.u_edge, EDGE_GLOW(map.getZoom())); gl.uniform4f(L.u_frame, ...screenFrame(gl));
         this.drawTiles(gl, sh);                // clipped at the planet's edge: exaggerated cloud heights shouldn't poke out
       });
     }
@@ -961,7 +953,7 @@ const BASEMAPS = {
   streets: {name: 'רחובות', vector: true, thumb: THUMB_STREETS},
   topo: {name: 'טופוגרפית', vector: true, topo: true, thumb: THUMB_TOPO}
 };
-let basemap = 'satellite';                                    // every opening starts on the satellite map
+let basemap = 'streets';                                      // every opening starts on the street map (added on load)
 const baseSource = k => ({type: 'raster', tileSize: BASEMAPS[k].tileSize || 256, maxzoom: BASEMAPS[k].maxzoom || 19, attribution: BASEMAPS[k].attribution, tiles: BASEMAPS[k].tiles});
 const map = new maplibregl.Map({
   container: 'map', center: [35, 25], zoom: 1.6, attributionControl: {compact: true}, maxPitch: 0,   // always straight down: no tilted view
@@ -970,12 +962,9 @@ const map = new maplibregl.Map({
     // A clean switch at 8.5, not a gradual blend: halfway between the two, our raised layers (clouds, aurora) were
     // drawn out of place, as torn sheets over the map.
     version: 8, projection: {type: ['step', ['zoom'], 'vertical-perspective', 8.5, 'mercator']},
-    sources: {
-      base: baseSource(basemap)
-    },
+    sources: {},
     layers: [
-      {id: 'bg', type: 'background', paint: {'background-color': '#05060a'}},
-      {id: 'base', type: 'raster', source: 'base'}
+      {id: 'bg', type: 'background', paint: {'background-color': '#05060a'}}
     ],
     // no built-in atmosphere: its glow is lit from a fixed direction that has nothing to do with the real sun
     sky: {'atmosphere-blend': 0}
@@ -992,7 +981,7 @@ maplibregl.addProtocol('mbsat', async (params, ctl) => {
   if(!r.ok) throw Object.assign(new Error(`tile ${r.status}`), {status: r.status});
   return {data: await r.arrayBuffer()};
 });
-map.on('load', () => { map.addLayer(overlay); addShade(); addPointLayers(); addTerrain(); });
+map.on('load', () => { map.addLayer(overlay); addShade(); addPointLayers(); addTerrain(); setBasemap(basemap); });
 
 /* 3D terrain (Mapterhorn elevation) from TERRAIN_Z, where the map is already flat; off further out, where the globe
    can't carry it. Our own surface layers (mountain shadows, field of view) are draped on it: see shadeLayer. */
@@ -1005,7 +994,7 @@ function addTerrain(){
   map.on('zoom', sync); sync();
 }
 // the layers of the map underneath, all with ids starting 'base' so they can be taken out together
-let baseLayers = ['base'];
+let baseLayers = [];
 const BASE_SOURCES = ['base', 'base-ne', 'base-hs', 'base-ct'];
 function setBasemap(k){
   basemap = k; store.set('globeBase', k);
@@ -1055,8 +1044,10 @@ function vectorLayers(st, topo, rename){
     {id: 'base-hillshade', type: 'hillshade', source: 'base-hs', paint: {'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#5a4a3a', 'hillshade-highlight-color': '#fffaf0', 'hillshade-accent-color': '#6b5a48'}},
     {id: 'base-contours', type: 'line', source: 'base-ct', 'source-layer': 'contours',
      paint: {'line-color': '#a47c55', 'line-opacity': ['match', ['get', 'level'], 1, 0.55, 0.3], 'line-width': ['match', ['get', 'level'], 1, 1, 0.5]}},
+    // the height alone, in metres: with a Hebrew unit next to it the map's text layout put the minus of negative heights
+    // (the Dead Sea) on the wrong side
     {id: 'base-contour-labels', type: 'symbol', source: 'base-ct', 'source-layer': 'contours', filter: ['>', ['get', 'level'], 0],
-     layout: {'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' מ׳'], 'text-font': ['Noto Sans Regular'], 'text-size': 10},
+     layout: {'symbol-placement': 'line', 'text-field': ['number-format', ['get', 'ele'], {}], 'text-font': ['Noto Sans Regular'], 'text-size': 10},
      paint: {'text-color': '#7d5c3c', 'text-halo-color': '#f4f1ea', 'text-halo-width': 1.2}}
   ];
   const k = at < 0 ? ls.length : at;
@@ -1652,7 +1643,7 @@ function showTapInfo(lat, lon, name){
   tapInfo.setLngLat([lon, lat]).setDOMContent(el).addTo(map);
   const set = (sel, txt) => { if(seq === tapSeq) el.querySelector(sel).textContent = txt; };
   (name ? Promise.resolve(name) : nameOf(lat, lon)).then(n => set('.ti-n', n || 'נקודה במפה')).catch(() => set('.ti-n', 'נקודה במפה'));
-  tAsk({type: 'elev', lat, lon}).then(({h}) => { if(h != null) set('.ti-h', `גובה ${Math.round(h)} מ׳`); }).catch(() => {});
+  tAsk({type: 'elev', lat, lon}).then(({h}) => { if(h != null) set('.ti-h', `גובה \u200E${Math.round(h)} מ׳`); }).catch(() => {});
 }
 // long press: choose the point. A press that moves (a drag of the map) doesn't count.
 (() => {
@@ -1712,6 +1703,8 @@ function sideToggle(id, k, after){
 }
 sideToggle('redBtn', 'red');
 sideToggle('cloudsBtn', 'clouds');
+const syncCloudBtn = () => $('cloudsBtn').style.setProperty('--cf', (1 - CLOUD_FADE(map.getZoom())).toFixed(3));
+map.on('zoom', syncCloudBtn); syncCloudBtn();
 // the field of view never moves the map: it darkens what the point can't see, wherever the map is
 sideToggle('viewBtn', 'view', () => { if(point){ viewFor = null; requestView(point); } if(!show.view) $('viewBtn').classList.remove('loading'); });
 $('pointBtn').onclick = () => openPanel('point');
@@ -2179,7 +2172,7 @@ async function drawCard(){
   const cw = (W - 2*P)/facts.length; c.textAlign = 'center';
   facts.forEach(([a, b], i) => { const cx = R - cw*(i + .5); c.fillStyle = '#fff'; c.font = '700 50px Rubik'; c.fillText(a, cx, 1000); c.fillStyle = '#a3a9ba'; c.font = '400 28px Heebo'; c.fillText(b, cx, 1042); });
   if(hz){ const txt = hz.horSun < 0.4 ? 'אופק פתוח' : `אופק בגובה ${hz.horSun.toFixed(1)}°`;
-    c.fillStyle = '#c9cdd8'; c.font = '400 30px Heebo'; c.fillText(`${txt} לכיוון ה${modeName(e.mode)} · גובה ${Math.round(hz.h0)} מ׳`, W/2, 1108); }
+    c.fillStyle = '#c9cdd8'; c.font = '400 30px Heebo'; c.fillText(`${txt} לכיוון ה${modeName(e.mode)} · גובה \u200E${Math.round(hz.h0)} מ׳`, W/2, 1108); }
   const evs = pointEvents.filter(x => x.v != null), gap = 10;
   if(evs.length){ const bw = (W - 2*P - gap*(evs.length - 1))/evs.length, top = 1170;
     evs.forEach((x, i) => { const left = R - (i + 1)*bw - i*gap, sel = x.t === e.t, past = x.t < Date.now()/1000 - 1200;
@@ -2234,7 +2227,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v78';
+const APP_VERSION = 'redsky-v79';
 try{
   if('serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
