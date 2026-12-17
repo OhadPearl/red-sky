@@ -2,3 +2,5 @@
 .DS_Store
 # forecast data: built and published by .github/workflows/pages.yml, never committed
 globe/
+# sky photos and the forecast next to them (server/collect_sky.py)
+observations/
