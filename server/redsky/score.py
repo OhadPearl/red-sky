@@ -1,4 +1,4 @@
-"""The red-sky score, ported from the app (index.html, "sampling & red-sky model") to NumPy.
+"""The red-sky score, ported from the app (map.html, "sampling & red-sky model") to NumPy.
 
 Score = (is there cloud to paint) x (does sunlight reach it in the glow) x (can it be seen from the ground),
 per forecast model. Every function works on many cells at once; the constants must stay equal to the app's."""

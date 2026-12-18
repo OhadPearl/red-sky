@@ -1,10 +1,10 @@
-# Builds design/kit.html from the app's index.html: copies its stylesheet, markup and icons, and inlines images.
+# Builds design/kit.html from the app's map.html: copies its stylesheet, markup and icons, and inlines images.
 # Run from anywhere: python3 design/src/build.py
 import base64, datetime, json, pathlib, re
 
 SRC = pathlib.Path(__file__).resolve().parent
 ROOT = SRC.parent.parent
-app = (ROOT / 'index.html').read_text(encoding='utf-8')
+app = (ROOT / 'map.html').read_text(encoding='utf-8')
 tpl = (SRC / 'kit.template.html').read_text(encoding='utf-8')
 
 def data_uri(p, mime):

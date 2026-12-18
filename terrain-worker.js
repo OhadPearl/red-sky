@@ -72,7 +72,7 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a)/(b - a))
    clockwise from north). It doesn't depend on the time, so it is worked out once per tile; the map then compares
    the sun with it every frame. Packed as a 512x512 RGBA image: quadrant k (left-right, top-bottom) holds directions
    4k..4k+3 in R, G, B, A. Encoding: byte = (angle + 5°)·5, i.e. 0.2° steps from -5° to +46°. */
-// It is worked out on the GPU (HZ_GEN_FS in index.html); the worker only gathers the elevation it needs:
+// It is worked out on the GPU (HZ_GEN_FS in map.html); the worker only gathers the elevation it needs:
 // the 3x3 tiles around it at full detail and 3x3 tiles 8x coarser for distant mountains, plus where the tile sits.
 async function horizonDem(z, x, y){
   const zd = Math.min(z, DEM_MAX), k = 2**(z - zd);
