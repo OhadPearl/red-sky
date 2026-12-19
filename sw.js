@@ -1,5 +1,5 @@
 // Service worker: keeps the app itself available and fast. Forecast data and map tiles always come from the network.
-const VERSION = 'redsky-v83';
+const VERSION = 'redsky-v84';
 // What the cards need: saved as soon as the app is opened.
 const SHELL = [
   './index.html', './places.js', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png',

@@ -124,6 +124,7 @@ dialog .q .x{width:44px;min-height:44px;padding:0;background:none;color:var(--mu
 .hit em{font:700 17px var(--f-display);font-style:normal}
 .hit svg{width:26px;height:26px;flex:none;color:#ffc23d}
 .hits p{margin:0;padding:16px 10px;color:var(--muted)}
+.menu small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
 .foot{margin:18px 4px 0;font-size:14px;color:var(--muted)}
 .err{padding:22px 18px;text-align:center}
 .err button{margin-top:12px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600}
@@ -154,12 +155,14 @@ dialog button{min-height:46px;padding:0 24px;border-radius:999px;background:var(
   <main class="cards" id="cards"></main>
   <button class="add" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספת מקום</button>
   <p class="foot" id="foot"></p>
+  <p class="foot" data-support hidden><a target="_blank" rel="noopener">תמיכה בפרויקט</a></p>
 </div>
 <div class="shade" id="shade" hidden></div>
 <nav class="menu" id="menu" hidden>
   <button data-open="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>מה רואים כאן</button>
   <button id="install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>התקנה בטלפון</button>
   <a href="mailto:ohadsai3@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7.5 8 6 8-6"/></svg>יצירת קשר</a>
+  <a data-support target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z"/></svg><span>תמיכה בפרויקט<small>עוזרת לנו להחזיק את האפליקציה</small></span></a>
   <hr>
   <a class="legal" href="privacy.html">מדיניות פרטיות</a>
   <a class="legal" href="terms.html">תנאי שימוש</a>
@@ -487,6 +490,11 @@ addEventListener('keydown', e => { if(e.key === 'Escape' && !$('menu').hidden){ 
 $('menu').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if(b) $(b.dataset.open).showModal(); if(e.target.closest('a,button')) menu(false); });
 for(const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if(e.target === d || e.target.closest('[data-close]')) d.close(); });
 if(NATIVE) for(const a of document.querySelectorAll('.legal')){ a.href = SITE + a.getAttribute('href'); a.target = '_blank'; }
+// Supporting the project: the address of our payment page (Grow). Empty: nothing about it shows. Never in the iOS app, where Apple
+// wants a tip to the developer to be an in-app purchase.
+const SUPPORT = 'https://pay.grow.link/OTQ5ODc~66db581766da1b5d9f17e2fd050e1c4c-NDQ3OTM3OA';
+function offerSupport(url){ for(const x of document.querySelectorAll('[data-support]')){ x.hidden = !url || !!NATIVE; if(url && !NATIVE) (x.matches('a') ? x : x.querySelector('a')).href = url; } }
+offerSupport(SUPPORT);
 let installEvt = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 if(NATIVE || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) $('install').hidden = true;
 $('install').onclick = async () => {
@@ -497,7 +505,7 @@ $('install').onclick = async () => {
 };
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v83';
+const APP_VERSION = 'redsky-v84';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
