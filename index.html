@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700&display=swap">
 <style>
 /* The first screen: five places, each a small sky whose colour is the chance. Light on purpose (about 30 KB of forecast);
-   the map with everything in it is map.html, from the menu ("God Mode"). */
+   the map with everything in it is map.html, from the globe beside the menu ("God Mode"). */
 :root{--bg:#0d0f16;--panel:#1a1d27;--fg:#f2f3f7;--muted:#a3a9b9;--line:rgba(255,255,255,.12);--accent:#ff6a4f;--good:#ff7a62;--mid:#ffab6b;
   --f-body:"Heebo",system-ui,-apple-system,sans-serif;--f-display:"Rubik","Heebo",system-ui,sans-serif;color-scheme:dark}
 [hidden]{display:none!important}
@@ -35,6 +35,10 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 h1{margin:0;font:700 24px/1.2 var(--f-display)}
 .menuBtn{width:48px;height:48px;margin-inline-end:-10px;display:grid;place-items:center;border-radius:14px}
 .menuBtn svg{width:26px;height:26px}
+.tools{display:flex;align-items:center;gap:6px}
+.godBtn{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--accent);transition:transform .12s}
+.godBtn:active{transform:scale(.9)}
+.godBtn svg{width:30px;height:30px}
 
 /* the menu grows from its button */
 .shade{position:fixed;inset:0;z-index:9}
@@ -45,10 +49,6 @@ h1{margin:0;font:700 24px/1.2 var(--f-display)}
 .menu a,.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;color:var(--fg);text-decoration:none;text-align:start}
 .menu a:hover,.menu button:hover{background:rgba(255,255,255,.07)}
 .menu svg{width:22px;height:22px;flex:none;color:var(--muted)}
-.menu .big{align-items:flex-start;padding:12px;background:rgba(255,106,79,.14);margin-bottom:4px}
-.menu .big svg{color:var(--accent);margin-top:1px}
-.menu b{display:block;font-weight:700}
-.menu small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 12px}
 
 /* a card */
@@ -59,11 +59,11 @@ h1{margin:0;font:700 24px/1.2 var(--f-display)}
 .art{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:400/150;overflow:visible}
 .top::before{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(10,11,18,.6),rgba(10,11,18,.36) 34%,transparent 58%);z-index:1;pointer-events:none}
 .in{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:1fr auto;gap:2px 12px;align-items:start}
-.pl{font:500 17px/1.3 var(--f-body);display:flex;align-items:center;gap:6px}
-.pl svg{width:16px;height:16px}
+.pl{font:700 28px/1.15 var(--f-display);display:flex;align-items:center;gap:6px}
+.pl svg{width:20px;height:20px}
 .when{font-size:15px;color:rgba(255,255,255,.86);font-variant-numeric:tabular-nums}
-.say{margin-top:6px;font:700 24px/1.2 var(--f-display)}
-.pct{grid-row:1/3;grid-column:2;direction:ltr;font:700 22px/1.2 var(--f-display);font-variant-numeric:tabular-nums;padding:5px 11px;border-radius:999px;background:rgba(10,11,18,.5)}
+.say{margin-top:6px;font:500 18px/1.3 var(--f-body)}
+.pct{grid-row:1/3;grid-column:2;direction:ltr;font:700 19px/1.2 var(--f-display);font-variant-numeric:tabular-nums;padding:5px 11px;border-radius:999px;background:rgba(10,11,18,.5)}
 .more{grid-column:1/-1;font-size:15px;color:rgba(255,255,255,.9)}
 .more b{font-weight:700}
 .chev{position:absolute;z-index:2;left:calc(50% - 10px);bottom:-1px;width:20px;height:20px;opacity:.75;transition:transform .2s}
@@ -103,17 +103,20 @@ dialog button{min-height:46px;padding:0 24px;border-radius:999px;background:var(
 <div class="page">
   <header>
     <h1>שמיים אדומים</h1>
+    <div class="tools">
+    <a class="godBtn" href="map.html#god" title="God Mode" aria-label="God Mode, מפת העולם">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18M4.6 7.2c4.4 2 10.4 2 14.8 0M4.6 16.8c4.4-2 10.4-2 14.8 0"/></svg>
+    </a>
     <button class="menuBtn" id="menuBtn" aria-label="תפריט" aria-expanded="false" aria-controls="menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
+    </div>
   </header>
   <main class="cards" id="cards"></main>
   <p class="foot" id="foot"></p>
 </div>
 <div class="shade" id="shade" hidden></div>
 <nav class="menu" id="menu" hidden>
-  <a class="big" href="map.html#god"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M5.5 12h13M12 5.5c-4.4 4-4.4 9 0 13M12 5.5c4.4 4 4.4 9 0 13"/><path d="M2.5 14.5C1.6 17.5 4 18 8 16.8M21.5 9.5C22.4 6.5 20 6 16 7.2"/></svg>
-    <span><b>God Mode</b><small>כל העולם על גלובוס, עם עננים, שדה ראייה ונקודות תצפית. טוען הרבה יותר נתונים</small></span></a>
   <button data-open="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>מה רואים כאן</button>
   <button id="install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>התקנה בטלפון</button>
   <a href="mailto:ohadsai3@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7.5 8 6 8-6"/></svg>יצירת קשר</a>
@@ -139,7 +142,8 @@ if(NATIVE) document.documentElement.classList.add('app');
 const CITIES = [{id: 'haifa', name: 'חיפה', lat: 32.813, lon: 34.999}, {id: 'telaviv', name: 'תל אביב', lat: 32.08, lon: 34.78},
   {id: 'beersheva', name: 'באר שבע', lat: 31.252, lon: 34.791}, {id: 'eilat', name: 'אילת', lat: 29.558, lon: 34.948}].map(c => ({...c, tz: IL}));
 let me = store.get('here', null), finding = false, meta = null, region = null, loadedAt = 0, failed = false, offline = false;
-const open = new Set(), far = new Map();       // the opened cards; numbers of places outside the region file
+let chose = false;                            // a card was opened or closed by hand
+const open = new Set([me ? 'here' : CITIES[0].id]), far = new Map();       // the opened cards; numbers of places outside the region file
 
 /* ---------- the forecast: the fine grid around Israel in one small file; elsewhere single bytes of the world's file ---------- */
 async function get(name, opt){ const r = await fetch(SITE + 'globe/' + name, opt); if(!r.ok) throw new Error(r.status); return r; }
@@ -263,11 +267,11 @@ function draw(){
   if(me && offline && !inRegion(me) && !far.has(key(me))) far.set(key(me), []);
   $('foot').textContent = (offline ? 'אין חיבור, זו התחזית האחרונה שנשמרה. ' : '') + (old ? 'שימו לב, התחזית ישנה. ' : '') + 'תחזית מ־' + f(IL, {weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(Date.parse(meta.run)) + '. מתעדכנת פעמיים ביום.';
 }
-$('cards').addEventListener('click', e => { const b = e.target.closest('.top'); if(!b) return; const id = b.dataset.id, on = !open.has(id); on ? open.add(id) : open.delete(id); b.setAttribute('aria-expanded', on); $('d-' + id).classList.toggle('open', on); });
+$('cards').addEventListener('click', e => { const b = e.target.closest('.top'); if(!b) return; const id = b.dataset.id, on = !open.has(id); chose = true; on ? open.add(id) : open.delete(id); b.setAttribute('aria-expanded', on); $('d-' + id).classList.toggle('open', on); });
 
 /* ---------- where I am: asked for only by a tap; after that looked up quietly at each opening ---------- */
 function find(tapped){
-  const ok = (lat, lon) => { finding = false; me = {id: 'here', name: 'המיקום שלי', lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); draw(); tellWidget(); if(meta) farAway(me); };
+  const ok = (lat, lon) => { finding = false; if(!me){ if(!chose) open.clear(); open.add('here'); } me = {id: 'here', name: 'המיקום שלי', lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); draw(); tellWidget(); if(meta) farAway(me); };
   const no = () => { finding = false; draw(); if(tapped) note('לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון.'); };
   finding = !me; if(tapped) draw();
   if(NATIVE && window.Capacitor){ let done = false; Capacitor.nativeCallback('Location', 'watch', {}, (p, err) => { if(done) return; done = true; Capacitor.nativePromise('Location', 'stop').catch(() => {}); err || !p ? no() : ok(p.lat, p.lon); }); return; }
@@ -302,7 +306,7 @@ $('install').onclick = async () => {
 };
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v81';
+const APP_VERSION = 'redsky-v82';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});

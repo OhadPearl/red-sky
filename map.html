@@ -69,14 +69,38 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #tourBox .n{flex:1;color:var(--muted);font-size:13px}
 #tourBox button{padding:7px 14px;border-radius:999px;font:500 14px var(--f-body);background:var(--line);color:var(--fg)}
 #tourBox button.ok{background:var(--accent);color:#fff}
-.tourBtn{margin-inline-start:8px;background:var(--accent)!important;color:#fff!important}
+.tourBtn{background:var(--accent)!important;color:#fff!important}
+/* the help card: title, tour and close stay on top; each subject opens by a tap, one at a time */
+.sheet .box.helpbox{width:100%;padding:0 18px 14px}
+.helpbox header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;margin:0 -18px 2px;padding:12px 18px;background:var(--panel-solid);border-bottom:1px solid var(--line)}
+.helpbox header h2{flex:1;margin:0}
+.helpbox header .ok{margin:0;min-height:44px}
+.helpbox .hx{width:44px;height:44px;margin-inline-end:-8px;border-radius:50%;font-size:28px;line-height:1;color:var(--muted)}
+.helpbox details{border-bottom:1px solid var(--line)}
+.helpbox summary{display:flex;align-items:center;gap:12px;min-height:50px;cursor:pointer;font-weight:500;font-size:17px;list-style:none}
+.helpbox summary::-webkit-details-marker{display:none}
+.helpbox summary svg{width:24px;height:24px;flex:none}
+.helpbox summary span{flex:1}
+.helpbox summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.helpbox details[open] summary::after{transform:translateY(4px) rotate(-135deg)}
+.helpbox details>div{padding-bottom:6px;color:#c9cedb}
+.helpbox summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.helpbox .bar{height:8px;border-radius:4px;margin:0 0 10px}
+.helpbox .help{margin-top:12px}
 /* short-tap info on the map */
 .tapinfo .maplibregl-popup-content{background:var(--panel-solid);color:var(--fg);border-radius:12px;padding:8px 12px;box-shadow:var(--shadow);border:1px solid var(--line);font:400 14px var(--f-body);text-align:right}
 .tapinfo .maplibregl-popup-tip{border-top-color:var(--panel-solid)!important;border-bottom-color:var(--panel-solid)!important}
+.tapinfo.maplibregl-popup-anchor-left .maplibregl-popup-tip{border-right-color:var(--panel-solid)}
+.tapinfo.maplibregl-popup-anchor-right .maplibregl-popup-tip{border-left-color:var(--panel-solid)}
+.tapinfo.maplibregl-popup-anchor-left .maplibregl-popup-tip,.tapinfo.maplibregl-popup-anchor-right .maplibregl-popup-tip{border-top-color:transparent!important;border-bottom-color:transparent!important}
 .tapinfo .ti-n{font:600 15px var(--f-display)}
 .tapinfo .ti-h{color:var(--fg);font-size:13px;margin-top:2px}
 .tapinfo .ti-h:empty{display:none}
-.tapinfo .ti-tip{color:var(--muted);font-size:12px;margin-top:4px}
+.tapinfo .ti{display:flex;align-items:center;gap:12px}
+.tapinfo .ti-t{flex:1;min-width:0}
+.tapinfo .ti-go{flex:none;width:44px;height:44px;margin:-2px 0 -2px -6px;display:grid;place-items:center;border-radius:50%;background:rgba(255,106,79,.18);border:1.5px solid var(--accent);transition:transform .12s}
+.tapinfo .ti-go:active{transform:scale(.9)}
+.tapinfo .ti-go svg{width:24px;height:24px}
 .hint{position:fixed;z-index:30;transform:translate(-50%,-100%);padding:8px 14px;border-radius:12px;background:var(--accent);color:#fff;
   font:600 15px var(--f-display);white-space:nowrap;box-shadow:var(--shadow);pointer-events:none;animation:hintBob 1.6s ease-in-out infinite}
 .hint::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--accent)}
@@ -200,7 +224,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .chip{font-size:14px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--fg)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 select.chip{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px}
-.tlscroll{overflow-x:auto;overflow-y:hidden;padding:10px 14px 7px;margin:-10px -14px -7px;scrollbar-width:thin}   /* 14px (TL_PAD): the whole knob shows at either end */
+.tlscroll{overflow-x:auto;overflow-y:hidden;overflow-anchor:none;padding:10px 14px 7px;margin:-10px -14px -7px;scrollbar-width:thin}   /* 14px (TL_PAD): the whole knob shows at either end */
 .tlwrap{--thumb:16px;--zoom:1;position:relative;min-width:calc(var(--days,6) * 150px * var(--zoom))}   /* ~150 px a day, so sunrise and sunset never crowd; --zoom for fine dragging */
 /* the play knob rides on the slider's thumb: tap plays or pauses, drag moves in time, hold for fine dragging */
 input[type=range]{height:22px}
@@ -223,10 +247,17 @@ input[type=range]::-moz-range-thumb{opacity:0}
 /* field of view being worked out: colour fills the button from the bottom, over and over */
 .side button svg{position:relative;z-index:1}
 .side a{color:inherit;box-sizing:border-box}
-.side button.loading{overflow:hidden}
-.side button.loading::before{content:"";position:absolute;inset:0;background:var(--accent);opacity:.85;transform-origin:bottom;animation:fillUp 1.1s ease-in-out infinite}
-.side button.loading[aria-pressed="true"]{background:var(--panel)}
-@keyframes fillUp{0%{transform:scaleY(0)}70%,100%{transform:scaleY(1)}}
+.side button.loading[aria-pressed="true"]{background:var(--panel-solid)}
+.side button.loading::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(from 0deg,transparent 10%,var(--accent) 85%,#ffd0a8);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:spin .9s linear infinite}
+.side button.loading{border-radius:50%}
+@keyframes spin{to{transform:rotate(1turn)}}
+/* the field of view being worked out: a sweep around the point, with waves leaving it (transforms only, so it runs on while the page is busy) */
+.scan{width:230px;height:230px;pointer-events:none}
+.scan i{position:absolute;inset:0;border-radius:50%}
+.scan .sweep{background:conic-gradient(from 0deg,rgba(255,106,79,0) 55%,rgba(255,106,79,.6) 99%,rgba(255,220,190,.9));-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:spin 1.3s linear infinite}
+.scan .wave{border:3px solid var(--accent);box-sizing:border-box;box-shadow:0 0 14px rgba(255,106,79,.5);animation:wave 1.8s ease-out infinite}
+.scan .wave+.wave{animation-delay:-.9s}
+@keyframes wave{from{transform:scale(.08);opacity:1}to{transform:scale(1);opacity:0}}
 input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);direction:rtl}
 .evs{position:relative;height:60px;margin-bottom:4px}
 .evs .sep{position:absolute;top:4px;bottom:0;width:1px;background:var(--line)}
@@ -411,7 +442,9 @@ const godGate = (() => {
   }
   const ang = e => Math.hypot(e.clientX - X, e.clientY - Y) < R*.25 ? null : Math.atan2(e.clientY - Y, e.clientX - X);      // too near the middle to tell
   cv.addEventListener('pointerdown', e => { if(done || failed || !e.isPrimary) return; const a = ang(e); if(a == null) return; cv.setPointerCapture(e.pointerId); touched = true; last = a; from = a - acc; });
-  cv.addEventListener('pointermove', e => { if(last == null || !e.isPrimary) return; const a = ang(e); if(a == null) return; let d = a - last; if(d > Math.PI) d -= T; if(d < -Math.PI) d += T; last = a; turn(d); });
+  // While the page loads a frame can be late, and many moves arrive as one: each of them counts, or a whole round could be lost.
+  cv.addEventListener('pointermove', e => { if(last == null || !e.isPrimary) return; const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for(const m of all.length ? all : [e]){ const a = ang(m); if(a == null) continue; let d = a - last; if(d > Math.PI) d -= T; if(d < -Math.PI) d += T; last = a; turn(d); } });
   for(const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if(e.isPrimary) last = null; });
   cv.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if(d){ e.preventDefault(); turn(d*T/12); } });
   cv.addEventListener('click', e => { if(e.detail === 0) turn(T); });      // a screen reader's tap
@@ -484,34 +517,32 @@ const godGate = (() => {
 <div class="panel glass" id="pointPanel" hidden></div>
 <div class="panel glass" id="favPanel" hidden></div>
 
-<div class="sheet" id="sheet" hidden>
-  <div class="box">
-    <h2>‏God Mode: איך משתמשים</h2>
-    <ol>
-      <li>הגלובוס מראה איפה בעולם יש עכשיו זריחה או שקיעה. הצד החשוך הוא לילה, והעננים לאורך קו השקיעה והזריחה נצבעים לפי האור שבאמת מגיע אליהם. הסיכוי לשמיים אדומים בנקודה שבחרתם מופיע בסמלים מעל הסרגל ובנתוני הנקודה.</li>
-      <li>העיגול על הסרגל למטה הוא ראש הזמן: גררו אותו כדי לנוע בזמן, או הקישו עליו כדי לראות את הימים הבאים חולפים (הקשה נוספת עוצרת). החזיקו אותו שנייה בלי לזוז (גם באמצע גרירה), והסרגל יתקרב לגרירה מדויקת, עם סרגל שעות וחץ לזריחה או לשקיעה הקרובה; עוד שנייה בלי לזוז מחזירה לקנה מידה רגיל. הסרגל מתקדם מימין לשמאל. הכפתורים בצד מדליקים ומכבים בהקשה אחת את שדה הראייה (עין עם קווי מבט), העננים (ענן) וצבעי השקיעה עליהם (ענן אדום).</li>
-      <li>בחרו נקודה: לחיצה ארוכה על הגלובוס, חיפוש מקום למעלה או לחצו על כפתור המיקום שבקצה שורת החיפוש. הסמלים מעל הסרגל מראים את הסיכוי בכל זריחה ושקיעה בנקודה, והקשה על סמל קופצת לרגע שבו השמש חוצה את האופק. בנתוני הנקודה מופיעה השעה הצפויה לשיא הצבע, לפי גובה העננים שמעל הנקודה.</li>
-      <li>הקשה קצרה על המפה מראה מה יש שם (שם וגובה); לחיצה ארוכה בוחרת את הנקודה; הקשה כפולה רק מתקרבת. כדי להתרחק באגודל אחד: הקשה כפולה בלי להרים את האצבע בפעם השנייה, וגרירה למעלה או למטה. הכוכב בשורת החיפוש שומר את הנקודה ברשימת המקומות שלכם. כשהמפה מסובבת מופיע בראש עמודת הכפתורים בצד מצפן, והקשה עליו מחזירה את הצפון למעלה.</li>
-      <li>בזום קרוב רואים את הצל של ההרים לפי הטופוגרפיה, והוא זז יחד עם הסרגל. כשמדליקים את כפתור העין בצד (שדה הראייה), כל מה שלא רואים מהנקודה מוחשך מאוד (עד כמה שאפשר לראות ממנה, בלי גבול מרחק קבוע). המפה לא זזה, והכפתור מתמלא בצבע עד שהחישוב מוכן. בנתוני הנקודה מופיע מתי השמש באמת נעלמת מאחורי הרכס (או נראית מעבר לאופק כשעומדים גבוה), לעומת השקיעה בגובה הים.</li>
-      <li>הזוהר הירוק סביב הקטבים הוא אורות הצפון (והדרום). הוא מצויר בגובה האמיתי שלו, מעל העננים, ומופיע רק בחושך. בנתוני הנקודה מופיע הסיכוי לזוהר ואם העננים שם מסתירים אותו.</li>
-    </ol>
-    <h2 class="sub">איך קוראים את הצבעים</h2>
-    <div class="legend">
-      <div>העננים מצוירים בשלוש שכבות: נמוכים עד 2 ק״מ, בינוניים בגובה 2–3 ק״מ, וגבוהים מעל 3 ק״מ (מוצגים בגובה 4 ק״מ).</div>
-      <div style="margin-top:8px">שקיפות הצבע על העננים היא הסיכוי לשמיים אדומים שמחושב לאותו מקום, אותו מספר שמופיע בסמלים ובנתוני הנקודה: בסיכוי של 36% הצבע אטום ב-36%. העננים עצמם הולכים ונעלמים כשמתקרבים במפה, כדי שלא יסתירו את הקרקע. כשמתקרבים (בערך מאיפה שמופיעים צללי ההרים) נפתח חלון נקי במרכז המסך, והוא מתרחב עם הזום עד שבזום קרוב נשארת רק הילה בשולי המסך, בצבע העננים שמעל אותו מקום. הגוון לפי מיקום השמש: צהוב כ-20 דקות לפני השקיעה, כתום בשקיעה, אדום מעט אחריה, ומג'נטה בקצה. עננים גבוהים נשארים צבועים זמן רב יותר מעננים נמוכים, כי אור השמש ממשיך להגיע אליהם מעבר לקו השקיעה.</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+  <div class="box helpbox">
+    <header><h2 id="helpTitle">עזרה</h2><button class="ok tourBtn" id="tourBtn">סיור מודרך</button><button class="hx" id="sheetOk" aria-label="סגירה">×</button></header>
+    <details name="help"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21.5s-6.8-6.6-6.8-11.8a6.8 6.8 0 0 1 13.6 0c0 5.2-6.8 11.8-6.8 11.8z" fill="#e5322d"/><circle cx="12" cy="9.7" r="2.5" fill="#fff"/></svg><span>בחירת נקודה ותנועה במפה</span></summary><div><p>הקשה על המפה מראה שם וגובה, והסיכה האדומה שלידם בוחרת את הנקודה. אפשר גם ללחוץ לחיצה ארוכה, לחפש מקום למעלה, או להקיש על כפתור המיקום.</p>
+      <p>הקשה כפולה מתקרבת. כדי להתרחק באגודל אחד, הקישו פעמיים, השאירו את האצבע על המסך וגררו.</p>
+      <p>כשהמפה מסובבת מופיע מצפן. הקשה עליו מחזירה את הצפון למעלה.</p></div></details>
+    <details name="help"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="#ffc23d" stroke="#ffc23d" stroke-width="1.2" stroke-linejoin="round"/></svg><span>המקומות שלי ושיתוף</span></summary><div><p>הכוכב בשורת החיפוש שומר את הנקודה. בכל פתיחה נבדקים המקומות ששמרתם, ומופיעה הודעה כשיש סיכוי טוב באחד מהם.</p>
+      <p>להסרת מקום, החזיקו את ה־× שלו עד שהוא מתמלא.</p><p>כפתור השיתוף בנתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p></div></details>
+    <details name="help"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5s2.6-3.6 6-3.6 6 3.6 6 3.6-2.6 3.6-6 3.6-6-3.6-6-3.6z"/><circle cx="9" cy="12.5" r="1.6" fill="currentColor"/><path d="M14.5 9.5 21 5.5M15 12.5h6.5M14.5 15.5 21 19.5" stroke-dasharray="1.6 1.9"/></svg><span>שדה ראייה, הרים ונקודות תצפית</span></summary><div><p>כפתור העין מחשיך את כל מה שלא רואים מהנקודה שבחרתם. בזמן החישוב רואים סריקה סביב הנקודה.</p>
+      <p>בזום קרוב רואים את צל ההרים, והקו המקווקו מראה את כיוון השמש בזריחה או בשקיעה. בנתוני הנקודה כתוב מתי השמש באמת נעלמת מאחורי הרכס.</p>
+      <p>הנקודות הירוקות הן נקודות תצפית. כתומה או אדומה: רואים ממנה שמיים אדומים. סגולה: רואים ממנה עננים אדומים בצד שמול השמש.</p></div></details>
+    <details name="help"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" fill="#e3172b" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg><span>מה אומרים הצבעים</span></summary><div><p>ככל שהצבע על העננים אטום יותר, הסיכוי לשמיים אדומים גבוה יותר. סיכוי של 36% נצבע באטימות של 36%.</p>
       <div class="bar" style="background:linear-gradient(to left,#fff0d2,#ff9e4d 30%,#ff5c2e 55%,#e02942 78%,#80196a)"></div>
-      <div style="margin-top:8px">אורות הצפון: ירוק ואדום גבוה מעל העננים, רק בחושך. בשעה הקרובה לפי מפת NOAA, ובהמשך הערכה לפי תחזית עוצמת הסערה (Kp) ל-3 ימים. בנתוני הנקודה רואים גם אם עננים מסתירים אותו.</div>
-    </div>
-    <p class="small" id="runInfo">הדגמה.</p>
-    <p class="small">תחזית עננים: ECMWF (נתונים פתוחים, CC BY 4.0). אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Mapbox, OpenFreeMap, OpenMapTiles, OpenStreetMap. גבהים: Mapterhorn (לפי המקורות שלו). שמות מקומות: GeoNames (CC BY 4.0). נקודות תצפית: OpenStreetMap (ODbL). זו הערכה מבוססת תחזית, לא הבטחה. <a href="terms.html" target="_blank">תנאי שימוש</a> · <a href="privacy.html" target="_blank">מדיניות פרטיות</a> · <a href="mailto:ohadsai3@gmail.com">יצירת קשר</a></p>
-    <h2 class="sub">איך מזהים שמיים אדומים</h2>
-    <p>עננים נצבעים באדום אחרי השקיעה (או לפני הזריחה), כשהשמש כבר מתחת לאופק אבל הקרניים שלה עדיין מגיעות אל העננים מלמטה.</p>
-    <p>לכל נקודה נבדקים שני דברים: האם יש מעליה עננים שיכולים להיצבע (נמוכים מגובה 1 ק״מ, בינוניים, וגבוהים כמו ענני נוצה בגובה 8 ק״מ), והאם הדרך של קרני השמש אליהם, לאורך מאות קילומטרים לכיוון השמש, פנויה מעננים שיחסמו את האור. עננים נמוכים מסתירים את השמיים שמעליהם רק כשהם כמעט סוגרים אותם, מ-90% כיסוי ומעלה.</p>
-    <p>הנקודות הירוקות (מזום קרוב) הן נקודות תצפית מוכרות. כתומה או אדומה: אפשר לראות ממנה שמיים אדומים, מעליה או במרחק לכיוון השמש. סגולה: היא צופה אל עננים אדומים בצד שמול השמש, שמוארים מלפנים. בזום קרוב, הקו המקווקו מהנקודה שבחרתם מראה את כיוון השמש בזריחה או בשקיעה.</p>
-    <p>מקומות ששומרים בכוכב נבדקים בכל פתיחה, וכשיש סיכוי טוב באחד מהם מופיעה הודעה. כדי להסיר מקום מהרשימה מחזיקים את ה-× שלו עד שהוא מתמלא. כפתור השיתוף בפינת נתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p>
-    <p><button class="help" id="installBtn">התקנה בטלפון</button></p>
-    <button class="ok" id="sheetOk">הבנתי</button>
-    <button class="ok tourBtn" id="tourBtn">הסבר על כל הפיצ׳רים</button>
+      <p>הגוון הוא לפי גובה השמש: צהוב כ־20 דקות לפני השקיעה, כתום בשקיעה, אדום מעט אחריה ומג׳נטה בסוף. עננים גבוהים נשארים צבועים זמן רב יותר.</p>
+      <p>כשמתקרבים, העננים נעלמים והצבע נשאר כהילה בשולי המסך, כדי לא להסתיר את הקרקע.</p>
+      <p>שכבות העננים: נמוכים עד 2 ק״מ, בינוניים עד 3 ק״מ, וגבוהים מעל זה.</p></div></details>
+    <details name="help"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M7.5 18a4.5 4.5 0 0 1 9 0"/><path d="M12 13.5V7M9.5 9.5 12 7l2.5 2.5"/><path d="M7 4.5h10"/></svg><span>איך מחושב הסיכוי</span></summary><div><p>עננים נצבעים באדום כשהשמש כבר מתחת לאופק, והקרניים שלה עדיין מגיעות אליהם מלמטה.</p>
+      <p>לכל נקודה נבדק אם יש מעליה עננים שיכולים להיצבע, ואם הדרך של הקרניים אליהם פנויה, לאורך מאות קילומטרים לכיוון השמש.</p>
+      <p>עננים נמוכים מסתירים את השמיים שמעליהם רק כשהם מכסים 90% ומעלה.</p></div></details>
+    <details name="help"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#5fe39a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18c3-6 5-10 9-10s6 4 9 10"/><path d="M6 18c2-4 3.5-6 6-6s4 2 6 6" opacity=".6"/></svg><span>אורות הצפון</span></summary><div><p>הזוהר הירוק והאדום סביב הקטבים מופיע רק בחושך, ומצויר בגובה האמיתי שלו, מעל העננים.</p>
+      <p>בשעה הקרובה הוא לפי מפת NOAA, ובהמשך הערכה לפי תחזית Kp לשלושה ימים. בנתוני הנקודה מופיע הסיכוי לראות אותו, ואם עננים מסתירים אותו.</p></div></details>
+    <details name="help"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.8v6"/><circle cx="12" cy="7.4" r="1.1" fill="currentColor" stroke="none"/></svg><span>מקורות, תנאים ויצירת קשר</span></summary><div><p id="runInfo">הדגמה.</p>
+      <p>תחזית עננים: ECMWF (נתונים פתוחים, CC BY 4.0). אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Mapbox, OpenFreeMap, OpenMapTiles, OpenStreetMap. גבהים: Mapterhorn (לפי המקורות שלו). שמות מקומות: GeoNames (CC BY 4.0). נקודות תצפית: OpenStreetMap (ODbL).</p>
+      <p>זו הערכה מבוססת תחזית, לא הבטחה.</p>
+      <p><a href="terms.html" target="_blank">תנאי שימוש</a> · <a href="privacy.html" target="_blank">מדיניות פרטיות</a> · <a href="mailto:ohadsai3@gmail.com">יצירת קשר</a></p></div></details>
+    <button class="help" id="installBtn">התקנה בטלפון</button>
   </div>
 </div>
 <div class="sheet" id="installSheet" hidden>
@@ -1140,7 +1171,8 @@ void main(){
     });
     this.viewUploaded = viewshed;
     // only when zoomed in near the point: from afar the whole globe would go dark
-    const z = map.getZoom(); gl.uniform1f(sh.loc.u_viewAmt, Math.max(0, Math.min(1, (z - 5.5)/1.5)));
+    const z = map.getZoom(); const shown = Math.min(1, (performance.now() - viewShownAt)/450); if(shown < 1) map.triggerRepaint();      // fades in
+    gl.uniform1f(sh.loc.u_viewAmt, shown*Math.max(0, Math.min(1, (z - 5.5)/1.5)));
   },
   drawView(gl, sh){ this.bindView(gl, sh); this.drawTiles(gl, sh); },
   // relax: how far behind the globe's horizon plane geometry may still be drawn (globe radius = 1). The aurora sits
@@ -1182,7 +1214,7 @@ const BASEMAPS = {
   topo: {name: 'טופוגרפית', vector: true, topo: true, thumb: THUMB_TOPO}
 };
 if(!MAPBOX_TOKEN) delete BASEMAPS.satellite;                  // the site's token works only on the site: the app needs its own
-let basemap = 'streets';                                      // every opening starts on the street map (added on load)
+let basemap = 'topo';                                         // every opening starts on the topographic map (added on load)
 const baseSource = k => ({type: 'raster', tileSize: BASEMAPS[k].tileSize || 256, maxzoom: BASEMAPS[k].maxzoom || 19, attribution: BASEMAPS[k].attribution, tiles: BASEMAPS[k].tiles});
 const map = new maplibregl.Map({
   container: 'map', center: [35, 25], zoom: 1.6, attributionControl: {compact: true}, maxPitch: 0,   // always straight down: no tilted view
@@ -1550,13 +1582,24 @@ function localHorizon(p, e){
 }
 // field of view of the chosen point, out to as far as anything can be seen from it, worked out once per point
 let viewshed = null, viewFor = null;
-// While it is worked out the map shows no darkening and the button fills with colour; the map never moves for it.
+// While it is worked out the map shows no darkening: a sweep turns around the point and a ring around the button; then
+// the darkening fades in. The map never moves for it.
+const SCAN_MIN = 700;                     // shown at least this long, so that it doesn't just flicker
+let scan = null, viewShownAt = 0;
+function setScan(p){
+  $('viewBtn').classList.toggle('loading', !!p); $('viewBtn').setAttribute('aria-busy', String(!!p));
+  if(scan){ scan.remove(); scan = null; }
+  if(!p) return;
+  const el = document.createElement('div'); el.className = 'scan'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i class="sweep"></i><i class="wave"></i><i class="wave"></i>';
+  scan = new maplibregl.Marker({element: el, anchor: 'center', opacityWhenCovered: '1'}).setLngLat([p.lon, p.lat]).addTo(map);
+}
 function requestView(p){
   const key = `${p.lat},${p.lon}`; if(viewFor === key) return; viewFor = key; viewshed = null; map.triggerRepaint();
-  if(!show.view) { viewFor = null; return; }
-  $('viewBtn').classList.add('loading');
-  const done = () => { if(viewFor === key) $('viewBtn').classList.remove('loading'); };
-  tAsk({type: 'view', lat: p.lat, lon: p.lon}).then(v => { if(viewFor === key){ viewshed = v; map.triggerRepaint(); } done(); }).catch(done);
+  if(!show.view){ viewFor = null; setScan(null); return; }
+  setScan(p); const t0 = performance.now();
+  const then = f => setTimeout(() => { if(viewFor !== key) return; setScan(null); f(); }, Math.max(0, SCAN_MIN - (performance.now() - t0)));      // another point meanwhile has its own
+  tAsk({type: 'view', lat: p.lat, lon: p.lon}).then(v => then(() => { viewshed = v; viewShownAt = performance.now(); map.triggerRepaint(); }))
+    .catch(() => then(() => { viewFor = null; toast('לא הצלחנו לחשב את שדה הראייה. נסו שוב.', 2600); }));
 }
 // one short line about the local horizon: does terrain hide the sun earlier (or does height show it longer)?
 function horizonLine(e){
@@ -1886,27 +1929,34 @@ map.on('dblclick', () => { lastDouble = performance.now(); clearTimeout(tapTimer
 function onTap(act){
   if(tapTimer){ clearTimeout(tapTimer); tapTimer = null; return; }   // the second tap of a double tap: just the zoom
   if(performance.now() - lastDouble < 400) return;
-  tapTimer = setTimeout(() => { tapTimer = null; if(performance.now() - multiTouchAt > 500) act(); }, TAP_WAIT);
+  tapTimer = setTimeout(() => { tapTimer = null; act(); }, TAP_WAIT);      // a second finger meanwhile clears it (multi)
 }
 // A short tap shows what is there (name, height) without choosing it; a long press chooses the point.
+// Times here are those of the touches themselves (timeStamp), not of when the page got to them: close in, where the terrain and
+// the shadows start, the page can be busy for a while, and a tap after a pinch then looked like a part of the pinch.
+const MULTI_WAIT = 300;
 let pressChose = 0, multiTouchAt = 0;                               // when a long press chose a point / two fingers were last down: their clicks are ignored
 map.on('click', e => {
-  if(!meta || performance.now() - pressChose < 600 || performance.now() - multiTouchAt < 500) return;
+  const at = e.originalEvent ? e.originalEvent.timeStamp : performance.now();
+  if(!meta || at - pressChose < 600 || at - multiTouchAt < MULTI_WAIT) return;
   const vpLayers = ['vp-named', 'vp-rest'].filter(id => map.getLayer(id));
   const vp = vpLayers.length ? map.queryRenderedFeatures(e.point, {layers: vpLayers})[0] : null;
   onTap(() => {
     if(closeCards()) return;                                        // a tap with a card open only closes it
     if(tapInfo && tapInfo.isOpen()){ tapInfo.remove(); return; }    // and one with the info open only closes that
     const ll = vp ? {lng: vp.geometry.coordinates[0], lat: vp.geometry.coordinates[1]} : e.lngLat;
-    showTapInfo(ll.lat, ((ll.lng + 540) % 360) - 180, vp ? vp.properties.name : null);
+    showTapInfo(ll.lat, ((ll.lng + 540) % 360) - 180, vp ? vp.properties.name : null, vp && vp.id);
   });
 });
 // what is at a tapped spot: its name (as a chosen point would get) and the ground's height
 let tapInfo = null, tapSeq = 0;
-function showTapInfo(lat, lon, name){
-  if(!tapInfo) tapInfo = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10, className: 'tapinfo', maxWidth: '240px'});
+function chooseAt(lat, lon, name, vpId){ if(vpId != null){ setPoint(lat, lon, name || null); markVP(vpId); } else setPoint(lat, lon); }
+function showTapInfo(lat, lon, name, vpId){
+  if(!tapInfo) tapInfo = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10, className: 'tapinfo', maxWidth: '290px'});
   const seq = ++tapSeq, el = document.createElement('div');
-  el.innerHTML = '<b class="ti-n wait"></b><div class="ti-h"></div><div class="ti-tip">לחיצה ארוכה בוחרת את הנקודה</div>';
+  el.className = 'ti';
+  el.innerHTML = `<div class="ti-t"><b class="ti-n wait"></b><div class="ti-h"></div></div><button class="ti-go" title="בחירת הנקודה" aria-label="בחירת הנקודה">${ICON.pin}</button>`;
+  el.querySelector('.ti-go').onclick = () => { tapInfo.remove(); haptic(1); chooseAt(lat, lon, name, vpId); };
   tapInfo.setLngLat([lon, lat]).setDOMContent(el).addTo(map);
   const set = (sel, txt) => { if(seq !== tapSeq) return; const x = el.querySelector(sel); x.textContent = txt; x.classList.remove('wait'); x.classList.add('wipe'); };
   (name ? Promise.resolve(name) : nameOf(lat, lon)).then(n => set('.ti-n', n || 'נקודה במפה')).catch(() => set('.ti-n', 'נקודה במפה'));
@@ -1919,32 +1969,34 @@ function showTapInfo(lat, lon, name){
   const cancel = () => { clearTimeout(timer); timer = null; };
   // Two (or more) fingers are only for moving, zooming and turning the map: they never choose a point, by long press or by tap.
   // Any gesture that had a second finger counts as multi-touch until all fingers are up, and a little after.
-  const multi = () => { cancel(); multiTouchAt = performance.now(); clearTimeout(tapTimer); tapTimer = null; };
+  const multi = e => { cancel(); multiTouchAt = Math.max(multiTouchAt, e.timeStamp); clearTimeout(tapTimer); tapTimer = null; };
   cv.addEventListener('pointerdown', e => {
+    if(e.isPrimary) down.clear();                                  // the first finger on the screen: any other still listed here has left unseen
     down.add(e.pointerId);
-    if(down.size > 1){ multi(); return; }
-    if(e.button > 0) return; start = {x: e.clientX, y: e.clientY};
+    if(down.size > 1){ multi(e); return; }
+    if(e.button > 0) return; start = {x: e.clientX, y: e.clientY, t: e.timeStamp};
     cancel(); timer = setTimeout(() => { timer = null; if(down.size <= 1) choose(start.x, start.y); }, LONG);
   });
-  cv.addEventListener('pointermove', e => { if(down.size > 1) multiTouchAt = performance.now();
+  cv.addEventListener('pointermove', e => { if(down.size > 1) multiTouchAt = Math.max(multiTouchAt, e.timeStamp);
     if(timer && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) cancel(); });
-  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { if(down.size > 1) multiTouchAt = performance.now(); down.delete(e.pointerId); cancel(); }));
+  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { if(down.size > 1) multiTouchAt = Math.max(multiTouchAt, e.timeStamp); down.delete(e.pointerId);
+    const held = timer && t === 'pointerup' && e.timeStamp - start.t >= LONG; cancel(); if(held) choose(start.x, start.y, e.timeStamp); }));      // long enough, but the page was too busy to notice in time
   cv.addEventListener('pointerleave', e => { down.delete(e.pointerId); cancel(); });
-  addEventListener('touchstart', e => { if(e.touches.length > 1) multi(); }, true);
-  addEventListener('touchmove', e => { if(e.touches.length > 1) multiTouchAt = performance.now(); }, true);
+  addEventListener('touchstart', e => { if(e.touches.length > 1) multi(e); }, true);
+  addEventListener('touchmove', e => { if(e.touches.length > 1) multiTouchAt = Math.max(multiTouchAt, e.timeStamp); }, true);
   // no choosing on right click: on a Mac trackpad a two-finger click is a right click, and a two-finger drag with it
   // turns the map
   cv.addEventListener('contextmenu', e => e.preventDefault());
-  function choose(x, y){
+  function choose(x, y, at = performance.now()){
     if(!meta) return;
     const r = cv.getBoundingClientRect(), ll = map.unproject([x - r.left, y - r.top]);
     if(!ll || !isFinite(ll.lat)) return;
-    pressChose = performance.now(); clearTimeout(tapTimer); tapTimer = null;
+    pressChose = at; clearTimeout(tapTimer); tapTimer = null;
     closeCards(); tapInfo && tapInfo.remove();
     const vpLayers = ['vp-named', 'vp-rest'].filter(id => map.getLayer(id));
     const vp = vpLayers.length ? map.queryRenderedFeatures([x - r.left, y - r.top], {layers: vpLayers})[0] : null;
-    if(vp){ const [lo, la] = vp.geometry.coordinates; setPoint(la, lo, vp.properties.name || null); markVP(vp.id); }
-    else setPoint(ll.lat, ((ll.lng + 540) % 360) - 180);
+    if(vp){ const [lo, la] = vp.geometry.coordinates; chooseAt(la, lo, vp.properties.name || null, vp.id); }
+    else chooseAt(ll.lat, ((ll.lng + 540) % 360) - 180);
     haptic(1);
   }
 })();
@@ -1985,7 +2037,7 @@ sideToggle('cloudsBtn', 'clouds');
 const syncCloudBtn = () => $('cloudsBtn').style.setProperty('--cf', (1 - CLOUD_FADE(map.getZoom())).toFixed(3));
 map.on('zoom', syncCloudBtn); syncCloudBtn();
 // the field of view never moves the map: it darkens what the point can't see, wherever the map is
-sideToggle('viewBtn', 'view', () => { if(point){ viewFor = null; requestView(point); } if(!show.view) $('viewBtn').classList.remove('loading'); });
+sideToggle('viewBtn', 'view', () => { if(point){ viewFor = null; requestView(point); } });
 $('pointBtn').onclick = () => openPanel('point');
 $('favBtn').onclick = () => openPanel('fav');
 $('helpBtn').onclick = () => openSheet('sheet', $('helpBtn'));
@@ -2049,6 +2101,7 @@ function auroraLine(){
   return `<div class="fact"><span class="ic" style="color:#3fd68a">${ICON.aurora}</span><span>אורות הצפון <b>${Math.round(bestN.p)}%</b> · ב-${fmtTime(bestN.t)}</span></div>`;
 }
 const ICON = {
+  pin: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21.5s-6.8-6.6-6.8-11.8a6.8 6.8 0 0 1 13.6 0c0 5.2-6.8 11.8-6.8 11.8z" fill="#e5322d"/><circle cx="12" cy="9.7" r="2.5" fill="#fff"/></svg>',
   peak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><path d="M12 6v2.5M5.6 9.6l1.6 1.6M18.4 9.6l-1.6 1.6"/></svg>',
   ridge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg>',
   best: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
@@ -2058,7 +2111,7 @@ const ICON = {
 // The point card: the chance at the sunrise or sunset on the bar, big; then a few short facts with icons.
 function renderPoint(){
   const el = $('pointPanel');
-  if(!point){ el.innerHTML = '<div class="empty">לחיצה ארוכה על הגלובוס, או חיפוש מקום, בוחרת נקודה.</div>'; return; }
+  if(!point){ el.innerHTML = '<div class="empty">כדי לבחור נקודה, הקישו על המפה ואז על הסיכה האדומה, או חפשו מקום.</div>'; return; }
   const sel = markSelected(), list = pointEvents;
   const e = sel || list.find(x => x.t > +slider.value) || list[list.length-1], lock = e && e.locked, bb = best(list), fav = favAt(point);
   const word = x => `${dayWord(x.t)} ב${x.mode === 'sunset' ? 'שקיעה' : 'זריחה'}`;
@@ -2633,7 +2686,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v81';
+const APP_VERSION = 'redsky-v82';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2664,9 +2717,10 @@ function eventIntoView(e){
   sc.scrollLeft = -Math.max(0, Math.min(w - sc.clientWidth, fromRight - sc.clientWidth/2));
 }
 // Opening hint, in steps: it points at tomorrow's sunset, then (after a tap on it) tomorrow's sunrise, then today's
-// sunset, then it's gone. It runs once, at the first opening; HINT_ALWAYS = true shows it at every opening.
+// sunset, then it's gone. It runs at the very first opening only, finished or not; HINT_ALWAYS = true shows it at every opening.
 // The icons are rebuilt now and then (finer numbers arriving), so it finds its icon by time each time.
 const HINT_ALWAYS = false;
+if(store.get('globePoint', null)) store.set('hintDone', true);      // a place is remembered: not the first opening
 let hintFor = null, hintSteps = [];
 function hintEl(){ return hintFor ? document.querySelector(`.ev[data-t="${hintFor.t}"]`) : null; }
 function placeHint(){
@@ -2677,7 +2731,7 @@ function placeHint(){
 }
 function hintStep(){
   const st = hintSteps.shift();
-  if(!st){ store.set('hintDone', true); hintFor = null; $('hint') && $('hint').remove(); return; }
+  if(!st){ hintFor = null; $('hint') && $('hint').remove(); return; }
   hintFor = {t: Math.round(st.e.t)}; $('hint').textContent = st.text;
   eventIntoView(st.e); placeHint();
 }
@@ -2687,6 +2741,7 @@ function showHint(){
   hintSteps = [[on('מחר', 'sunset'), 'השקיעה של מחר'], [on('מחר', 'sunrise'), 'הזריחה של מחר'], [on('היום', 'sunset'), 'השקיעה של היום']]
     .filter(([e]) => e).map(([e, text]) => ({e, text}));
   if(!hintSteps.length) return;
+  store.set('hintDone', true);
   let h = $('hint');
   if(!h){ h = document.createElement('div'); h.id = 'hint'; h.className = 'hint'; document.body.appendChild(h);
     $('tlscroll').addEventListener('scroll', placeHint); addEventListener('resize', placeHint);
@@ -2837,7 +2892,7 @@ const togglePlay = () => playing ? stopPlay() : startPlay();
 // The knob: a tap plays or pauses; a drag moves in time and leaves it where it was let go. Keeping the finger still
 // on it for a second, at the start or anywhere in a drag, zooms the whole timeline in (8x) under the finger for
 // fine control, with an hour ruler and an arrow to the nearest sunrise or sunset; still for another second (after
-// moving), back to the normal scale. Letting go always ends the zoom. Each change is felt as a short vibration.
+// moving), back to the normal scale. Letting go always ends the zoom. Each change is felt (ZOOM_TAPS).
 const FINE_ZOOM = 8, HOLD_MS = 1000, STILL_PX = 5;
 let drag = null;
 const tlSpanPerPx = () => (+slider.max - +slider.min)/($('tlwrap').clientWidth - 16);
@@ -2850,9 +2905,9 @@ function knobUnder(v, x){
 // the system haptic of a hidden switch being toggled
 const hapticSwitch = (() => { const l = document.createElement('label'), i = document.createElement('input');
   i.type = 'checkbox'; i.setAttribute('switch', ''); l.style.display = 'none'; l.appendChild(i); document.body.appendChild(l); return l; })();
-function haptic(pulses){
-  if(NATIVE && window.Capacitor){ Capacitor.nativePromise('Haptics', 'tap', {pulses}).catch(() => {}); return; }
-  try{ if(navigator.vibrate && navigator.vibrate(pulses === 2 ? [14, 70, 14] : 22)) return; }catch(e){}
+function haptic(pulses, strength){          // strength 0..1 for a single tap, where the phone can tell them apart
+  if(NATIVE && window.Capacitor){ Capacitor.nativePromise('Haptics', 'tap', strength ? {pulses, strength} : {pulses}).catch(() => {}); return; }
+  try{ if(navigator.vibrate && navigator.vibrate(pulses === 2 ? [14, 70, 14] : strength ? Math.round(6 + 22*strength) : 22)) return; }catch(e){}
   try{ hapticSwitch.click(); if(pulses === 2) setTimeout(() => hapticSwitch.click(), 90); }catch(e){}
 }
 // the hour ruler shown in place of the day names while zoomed in
@@ -2875,13 +2930,33 @@ function updateFineArrow(){
   const m = Math.round(Math.abs(e.t - t)/60), dur = m >= 60 ? `${Math.floor(m/60)}:${String(m % 60).padStart(2, '0')} ש׳` : `${m} דק׳`;
   ar.textContent = later ? `← ${e.mode === 'sunset' ? 'שקיעה' : 'זריחה'} ${fmtTime(e.t)} · עוד ${dur}` : `${e.mode === 'sunset' ? 'שקיעה' : 'זריחה'} ${fmtTime(e.t)} · לפני ${dur} →`;
 }
-function setFine(on, x){
-  $('tlwrap').style.setProperty('--zoom', on ? FINE_ZOOM : 1); $('knob').classList.toggle('fine', on); $('tlwrap').classList.toggle('zoomed', on);
-  layoutEvents();
-  if(on){ buildHours(); knobUnder(+slider.value, x); }
-  else keepThumbInView();
-  haptic(on ? 2 : 1);
-  updateFineArrow();
+// back to the normal scale with the knob in the middle. Safari corrects the scroll position of a bar that became
+// shorter a moment later, on its own (it ended up at the last day), so the place is set again until that has passed.
+function zoomOut(){
+  zoomRun++; [...ZOOM_TAPS].reverse().forEach((f, i) => setTimeout(() => haptic(1, f), i*75));
+  $('tlwrap').style.setProperty('--zoom', 1); $('knob').classList.remove('fine'); $('tlwrap').classList.remove('zoomed');
+  layoutEvents(); keepThumbInView();
+  const until = performance.now() + 400, again = () => { if((drag && drag.fine) || touchedBar > until - 400) return; keepThumbInView(); if(performance.now() < until) requestAnimationFrame(again); };
+  requestAnimationFrame(again);
+}
+let touchedBar = 0; $('tlscroll').addEventListener('pointerdown', () => { touchedBar = performance.now(); }); $('tlscroll').addEventListener('wheel', () => { touchedBar = performance.now(); }, {passive: true});
+// The zoom is felt: a tap at each doubling, stronger on the way in, weaker on the way out.
+const ZOOM_TAPS = [.4, .7, 1];
+let zoomRun = 0;
+function setFine(on){
+  if(!on){ zoomOut(); updateFineArrow(); return; }
+  const run = ++zoomRun, len = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 360; let felt = 0, k = 0, last = performance.now();
+  $('knob').classList.add('fine'); $('tlwrap').classList.add('zoomed'); buildHours();
+  const step = now => {
+    if(run !== zoomRun || !drag) return;
+    k = Math.min(1, k + Math.min(40, Math.max(0, now - last))/len); last = now;      // a slow frame doesn't skip ahead: the taps stay apart
+    $('tlwrap').style.setProperty('--zoom', Math.pow(FINE_ZOOM, k)); layoutEvents();
+    drag.x0 = drag.lastX; drag.v0 = +slider.value;                // carry on from here at the new scale
+    knobUnder(+slider.value, drag.lastX); updateFineArrow();
+    while(felt < Math.floor(k*3 + 1e-6)) haptic(1, ZOOM_TAPS[felt++]);
+    if(k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 // a second without moving: switch the zoom (then the finger has to move again before the next switch)
 function armStill(x){
@@ -2889,7 +2964,7 @@ function armStill(x){
   drag.still = setTimeout(() => {
     if(!drag || drag.switched) return;
     drag.switched = true; drag.toggled = true; stopPlay();
-    drag.fine = !drag.fine; setFine(drag.fine, drag.lastX);
+    drag.fine = !drag.fine; setFine(drag.fine);
     drag.x0 = drag.lastX; drag.v0 = +slider.value;                // carry on from here at the new scale
   }, HOLD_MS);
 }
@@ -2921,8 +2996,7 @@ function squash(over){
 const endDrag = e => {
   if(!drag) return; clearTimeout(drag.still); squash(0);
   const d = drag; drag = null;
-  if(d.fine){ d.fine = false; $('tlwrap').style.setProperty('--zoom', 1); $('knob').classList.remove('fine'); $('tlwrap').classList.remove('zoomed');
-    layoutEvents(); keepThumbInView(); haptic(1); $('fineArrow').hidden = true; }
+  if(d.fine){ d.fine = false; zoomOut(); $('fineArrow').hidden = true; }
   else if(!d.moved && !d.toggled && e.type === 'pointerup' && performance.now() - d.t0 < HOLD_MS) togglePlay();
 };
 $('knob').addEventListener('pointerup', endDrag);
