@@ -33,9 +33,10 @@ html.app .page{position:fixed;inset:0;max-width:none;padding-left:max(16px,calc(
 html.app body::before{content:"";position:fixed;z-index:8;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg)}
 header{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-bottom:10px}
 h1{margin:0;font:700 24px/1.2 var(--f-display)}
-.menuBtn{width:48px;height:48px;margin-inline-end:-10px;display:grid;place-items:center;border-radius:14px}
+.menuBtn{width:48px;height:48px;display:grid;place-items:center;border-radius:14px}
 .menuBtn svg{width:26px;height:26px}
-.tools{display:flex;align-items:center;gap:6px}
+#menuBtn{margin-inline-end:-10px}
+.tools{display:flex;align-items:center;gap:2px}
 .godBtn{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--accent);transition:transform .12s}
 .godBtn:active{transform:scale(.9)}
 .godBtn svg{width:30px;height:30px}
@@ -88,6 +89,41 @@ td span{color:var(--muted);font-size:14px}
 .ask small{font-size:15px;color:var(--muted)}
 .wait{height:152px;background:linear-gradient(100deg,#1d212d 35%,#2a3040 50%,#1d212d 65%) 0 0/250% 100%;animation:shimmer 1.2s linear infinite}
 @keyframes shimmer{from{background-position:0 0}to{background-position:166% 0}}
+.top,.ask{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.rm{display:block;width:100%;min-height:48px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+.rm.sure{color:var(--good);font-weight:700}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:12px;border:1.5px dashed rgba(255,255,255,.24);border-radius:22px;color:var(--muted);font-weight:500;font-size:17px}
+.add svg{width:20px;height:20px}
+/* putting the cards in order: the one that is held becomes a sheet of paper floating over the others */
+.sorting .days{display:none}
+.sorting .card{transition:transform .24s cubic-bezier(.2,.8,.3,1);will-change:transform}
+.sorting .card:not(.lifted) .top{pointer-events:none}
+.card.lifted{z-index:6;overflow:visible;border-color:transparent;border-radius:9px;transition:box-shadow .22s ease-out,border-radius .18s;cursor:grabbing;
+  box-shadow:0 0 0 7px #f5eddd,0 0 0 8px #cdbb9c,0 9px 7px 2px rgba(0,0,0,.4),0 26px 26px 4px rgba(0,0,0,.5),0 60px 56px 10px rgba(0,0,0,.42)}
+.card.lifted .top,.card.lifted .ask{border-radius:5px;overflow:hidden}
+.card.lifted .ask{background:#262b3a}
+/* the grain of the paper and the light on its slight bend */
+.card.lifted::after{content:"";position:absolute;z-index:4;inset:-7px;border-radius:12px;pointer-events:none;mix-blend-mode:soft-light;
+  background:linear-gradient(102deg,rgba(255,255,255,.6),rgba(255,255,255,0) 26%,rgba(0,0,0,.42) 58%,rgba(255,255,255,.14) 78%,rgba(255,255,255,.5)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.card.lifted.down{transition:transform .22s cubic-bezier(.3,.9,.4,1),box-shadow .22s ease-in,border-radius .22s;box-shadow:0 0 0 0 #f5eddd,0 0 0 0 #cdbb9c,0 1px 2px rgba(0,0,0,.3),0 2px 3px rgba(0,0,0,.3),0 2px 4px rgba(0,0,0,.2);border-radius:22px}
+.card.lifted.down::after{opacity:0;transition:opacity .2s}
+.card.new{animation:arrive .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes arrive{from{transform:scale(.92);opacity:.2}}
+#search{width:min(528px,calc(100vw - 32px));margin:calc(env(safe-area-inset-top,0px) + 14px) auto auto;padding:8px;border-radius:22px}
+.q{display:flex;align-items:center;gap:4px}
+.q input{flex:1;min-width:0;height:48px;padding:0 12px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--fg);font:500 18px var(--f-body)}
+.q input:focus{outline:none}
+.q input::-webkit-search-cancel-button{-webkit-appearance:none}
+dialog .q .x{width:44px;min-height:44px;padding:0;background:none;color:var(--muted);font-size:28px;font-weight:400;line-height:1}
+.hits{max-height:min(60vh,460px);overflow-y:auto}
+.hits .hit{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:6px 10px;border-radius:12px;background:none;color:var(--fg);font-weight:400;text-align:start}
+.hits .hit+.hit{border-top:1px solid var(--line);border-radius:0}
+.hit span{flex:1;min-width:0}
+.hit b{display:block;font:700 18px/1.3 var(--f-display)}
+.hit small{color:var(--muted);font-size:14px}
+.hit em{font:700 17px var(--f-display);font-style:normal}
+.hit svg{width:26px;height:26px;flex:none;color:#ffc23d}
+.hits p{margin:0;padding:16px 10px;color:var(--muted)}
 .foot{margin:18px 4px 0;font-size:14px;color:var(--muted)}
 .err{padding:22px 18px;text-align:center}
 .err button{margin-top:12px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600}
@@ -107,12 +143,16 @@ dialog button{min-height:46px;padding:0 24px;border-radius:999px;background:var(
     <a class="godBtn" href="map.html#god" title="God Mode" aria-label="God Mode, מפת העולם">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18M4.6 7.2c4.4 2 10.4 2 14.8 0M4.6 16.8c4.4-2 10.4-2 14.8 0"/></svg>
     </a>
+    <button class="menuBtn" id="findBtn" aria-label="חיפוש והוספת מקום" title="חיפוש והוספת מקום">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+    </button>
     <button class="menuBtn" id="menuBtn" aria-label="תפריט" aria-expanded="false" aria-controls="menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     </div>
   </header>
   <main class="cards" id="cards"></main>
+  <button class="add" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספת מקום</button>
   <p class="foot" id="foot"></p>
 </div>
 <div class="shade" id="shade" hidden></div>
@@ -126,13 +166,18 @@ dialog button{min-height:46px;padding:0 24px;border-radius:999px;background:var(
 </nav>
 <dialog id="about"><h2>מה רואים כאן</h2>
   <p>הסיכוי שהעננים ייצבעו באדום בשקיעה או בזריחה הקרובה, בכל מקום. ככל שהשמיים בכרטיס אדומים יותר, הסיכוי גבוה יותר. הקשה על כרטיס פותחת את הימים הבאים.</p>
+  <p>כפתור החיפוש מוסיף מקומות למועדפים, וכל מקום שמור מקבל כרטיס. כדי לשנות את הסדר, לוחצים לחיצה ארוכה על כרטיס וגוררים אותו.</p>
   <p>כדי שזה יקרה צריך גם עננים בשמיים וגם דרך פנויה לקרני השמש אל הצד התחתון שלהם. בשמיים נקיים לגמרי הסיכוי נמוך, גם אם השקיעה עצמה יפה.</p>
   <p>הצבע החזק נמשך לפעמים רק כמה דקות, ובדרך כלל הוא מופיע אחרי השקיעה או לפני הזריחה.</p>
   <p>זו הערכה לפי תחזית עננים של ECMWF (CC BY 4.0), לא הבטחה.</p><button data-close>הבנתי</button></dialog>
+<dialog id="search" aria-label="חיפוש והוספת מקום">
+  <form class="q" id="qForm" autocomplete="off"><input id="q" type="search" enterkeyhint="search" placeholder="עיר, יישוב או מקום" aria-label="חיפוש מקום"><button type="button" class="x" data-close aria-label="סגירה">×</button></form>
+  <div class="hits" id="hits" aria-live="polite"></div></dialog>
 <dialog id="how"><h2>התקנה בטלפון</h2><p id="howText"></p><button data-close>סגירה</button></dialog>
 
 <!-- native config -->
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
+<script src="places.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('redsky.' + k, JSON.stringify(v)); }catch(e){} } };
@@ -143,7 +188,31 @@ const CITIES = [{id: 'haifa', name: 'חיפה', lat: 32.813, lon: 34.999}, {id: 
   {id: 'beersheva', name: 'באר שבע', lat: 31.252, lon: 34.791}, {id: 'eilat', name: 'אילת', lat: 29.558, lon: 34.948}].map(c => ({...c, tz: IL}));
 let me = store.get('here', null), finding = false, meta = null, region = null, loadedAt = 0, failed = false, offline = false;
 let chose = false;                            // a card was opened or closed by hand
-const open = new Set([me ? 'here' : CITIES[0].id]), far = new Map();       // the opened cards; numbers of places outside the region file
+const open = new Set(), far = new Map();       // the opened cards; numbers of places outside the region file
+
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ---------- the places: where I am, the saved ones (the same list as the map's, 'favs') and the cities, in the order the user gave them ---------- */
+let favs = store.get('favs', []);
+const same = (a, b) => Math.abs(a.lat - b.lat) < 1e-4 && Math.abs(a.lon - b.lon) < 1e-4, close = (a, b) => a.name === b.name && Math.abs(a.lat - b.lat) < .1 && Math.abs(a.lon - b.lon) < .1;
+const favPlaces = () => favs.map(x => ({id: 'f' + x.id, fav: x.id, name: x.name, lat: x.lat, lon: x.lng, tz: tzAt(x.lat, x.lng)})).filter(p => !CITIES.some(c => close(c, p)));      // a city saved on the map already has its card
+function places(){
+  const all = new Map([['here', me || {id: 'here'}], ...favPlaces().map(p => [p.id, p]), ...CITIES.map(c => [c.id, c])]);
+  const order = store.get('order', ['here']).filter(id => all.has(id)), rest = [...all.keys()].filter(id => !order.includes(id));
+  if(!order.includes('here')) order.unshift('here');
+  order.splice(order.indexOf('here') + 1, 0, ...rest.filter(id => id[0] === 'f' && all.get(id).fav).reverse());      // newly saved: the latest right after my own place
+  return [...order, ...rest.filter(id => id !== 'here' && !all.get(id).fav)].map(id => all.get(id));
+}
+const firstOpen = () => { const p = places().find(x => x.lat != null); if(p) open.add(p.id); };
+// the clock of places abroad needs tz-lookup: fetched only when there is one
+let tzWait = null;
+function clocks(){
+  if(typeof tzlookup === 'function' || tzWait || !favs.some(x => !inIsrael(x.lat, x.lng))) return;
+  tzWait = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://unpkg.com/tz-lookup@6.1.25/tz.js'; s.onload = ok; s.onerror = no; document.head.append(s); })
+    .then(() => { draw(); tellWidget(); }).catch(() => { tzWait = null; });
+}
+const readFavs = () => { favs = store.get('favs', []); clocks(); };
+function setFavs(list){ favs = list; store.set('favs', favs); clocks(); tellWidget(); }
 
 /* ---------- the forecast: the fine grid around Israel in one small file; elsewhere single bytes of the world's file ---------- */
 async function get(name, opt){ const r = await fetch(SITE + 'globe/' + name, opt); if(!r.ok) throw new Error(r.status); return r; }
@@ -159,8 +228,10 @@ async function load(){
     if(l && l.meta.to > Date.now()/1000){ meta = l.meta; region = Uint8Array.from(atob(l.region), c => c.charCodeAt(0)); }
     failed = !meta;
   }
-  draw(); if(meta && me) await farAway(me);
+  draw(); await abroad();
 }
+// the numbers of places outside the region file, one place after the other
+async function abroad(){ if(meta) for(const p of places()) if(p.lat != null && !inRegion(p)){ if(offline && !far.has(key(p))) far.set(key(p), []); await farAway(p); } }
 // sunrises and sunsets from half an hour ago on: {t, sunset, v (percent, or null), day number k}
 function eventsAt(p){
   const now = Date.now()/1000, R = meta.region, i = Math.round((p.lat - R.lat0)/R.res), j = Math.round((p.lon - R.lon0)/R.res);
@@ -230,48 +301,168 @@ const ART = {
     <path d="M139 120V78l-21 36h21z" fill="#f4e6cf"/><path d="M143 118V70q17 22 18 44z" fill="#f4e6cf" opacity=".8"/><path d="M114 119h52l-8 9h-36z" fill="${N}"/>
     <path d="M40 124c2-17 14-28 31-27 1-5 4-8 9-9-1 4-1 7 1 10 8 2 13 6 17 11 3 1 5 2 6 4-4 1-8 1-11 0-5-3-9-4-14-3-1 4-4 7-8 8 0-3 0-5 1-8-11 1-18 6-23 14 3 1 5 4 6 8-5 0-8-1-10-3-3 2-7 2-11 1 1-4 3-5 6-6z" fill="${N}"/><path d="M32 133q10-5 20 0M92 133q8-5 17 0" stroke="#f4e6cf" stroke-opacity=".7" stroke-width="1.600" fill="none"/>
     <path d="M176 150q14-17 60-19t964-2V150z" fill="${N}"/>${palm(206, 136, 56, -9, N)}${palm(224, 134, 42, 9, N)}`.replace(/(\.\d)00/g, '$1'),
+  // the walls of the Old City, the Tower of David, the domes behind and the Chords Bridge
+  jerusalem: (F, M, N, S, G) => `<path d="M0 112q60-26 130-18t140-14 130 10 800 0V150H0z" fill="${F}"/><path d="M150 98V84q0-14 15-18 15 4 15 18v14zM190 100V90q0-9 10-12 10 3 10 12v10z" fill="${M}"/><path d="M165 66v-9M200 78v-7" stroke="${M}" stroke-width="2"/><path d="M96 102h170v30H96z" fill="${M}"/>${lights(G, [106, 108, 9, 16, 2])}
+    <path d="M6 128q44-24 92 0" fill="none" stroke="${N}" stroke-width="3"/><path d="M66 128L48 62" stroke="#f4e6cf" stroke-width="3.5" stroke-linecap="round"/><path d="${[10, 20, 30, 40, 78, 88, 98].map(x => `M${48 + Math.abs(x - 48)*.02} ${62 + Math.abs(x - 48)*.5}L${x} ${128 - 12*Math.sin((x - 6)/92*Math.PI)}`).join('')}" stroke="#f4e6cf" stroke-opacity=".75" stroke-width="1"/>
+    <path d="M100 150v-32h${8}v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h1000v32z" fill="${N}"/><path d="M206 120V74h5v-5h5v5h5v-5h5v5h5v46zM214 69V52h8v17zM211 53l7-9 7 9z" fill="${N}"/><path d="M214 84h8v10h-8z" fill="${G}"/><path d="M0 136q60-6 130-2h1070v16H0z" fill="${N}"/>`,
+  // other saved places: one of four, by the name or the place
+  hills: (F, M, N, S, G) => `<path d="M0 112l46-34 34 22 58-58 52 50 34-26 60 48 900-10V150H0z" fill="${F}"/><path d="M0 124q60-26 130-12t150-10 920 8V150H0z" fill="${M}"/><path d="M0 136q90-12 190-4t210-2 800 2V150H0z" fill="${N}"/>
+    ${[[34, 40], [50, 56], [66, 44], [206, 38], [220, 50]].map(([x, h]) => `<path d="M${x} ${136 - h}q7 ${h*.5} 5 ${h}h-10q-2-${h*.5} 5-${h}z" fill="${N}"/>`).join('')}<path d="M110 134V104M104 108h26l6 5-6 5h-26z" stroke="${N}" stroke-width="3" fill="${N}"/>`,
+  lake: (F, M, N, S, G) => `<path d="M0 108l60-42 40 26 46-40 60 44 50-24 70 36 874-6V112H0z" fill="${F}"/><path d="M0 112h1200v38H0z" fill="${S}"/><path d="M0 112l60 24 40-14 46 22 60-24 50 12 70-18z" fill="${F}" opacity=".35"/><path d="M30 126h50M110 133h60M196 124h44" stroke="${G}" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M0 150v-12q50-10 110 0t50 12z" fill="${N}"/><path d="M34 138l24-32 24 32z" fill="${N}"/><path d="M58 112l9 26H49z" fill="${G}"/>${[[12, 50], [104, 44], [120, 32]].map(([x, h]) => `<path d="M${x} ${140 - h}l${h*.28} ${h}h-${h*.56}z" fill="${N}"/>`).join('')}<path d="M184 128h44l-7 9h-30z" fill="${N}"/><path d="M206 128v-12M206 112a4 4 0 1 0 .1 0z" stroke="${N}" stroke-width="3" fill="${N}"/>`,
+  town: (F, M, N, S, G) => `<path d="M0 108h22V88h18v12h20V78h24v22h18V84h20v20h60V82h16v18h22V90h26v16h30V86h20v20h904v44H0z" fill="${F}"/><path d="M96 126V88l17-16 17 16v38zM134 126V70h9V52l7-18 7 18v18h9v56zM172 126V94h30v32zM206 126V82l14-10 14 10v44zM60 126V98h30v28z" fill="${M}"/>${lights(G, [102, 94, 8, 3, 4], [140, 78, 8, 3, 6], [178, 100, 8, 3, 3], [211, 90, 8, 3, 5], [66, 104, 8, 3, 3])}<circle cx="150" cy="62" r="4" fill="${G}"/>
+    <path d="M0 124h1200v26H0z" fill="${S}"/><path d="M0 127h250M0 127" stroke="${N}" stroke-width="5"/><path d="M14 150v-20q20-16 40 0v20M70 150v-20q20-16 40 0v20M126 150v-20q20-16 40 0v20M182 150v-20q20-16 40 0v20" fill="none" stroke="${N}" stroke-width="5"/><path d="M0 142q200-8 400-2t800-2V150H0z" fill="${N}"/>`,
+  coast: (F, M, N, S, G) => `<path d="M0 116q60-18 120-6t80 4 1000-6V124H0z" fill="${F}"/><path d="M0 114h1200v36H0z" fill="${S}"/><path d="M120 122h60M30 130h40M150 134h70M196 120h40" stroke="${G}" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/><path d="M70 58L230 40v30z" fill="${G}" opacity=".28"/>
+    <path d="M0 150v-30q24-12 50-8t40 16 40 22z" fill="${N}"/><path d="M52 116l5-52h16l5 52z" fill="#f4e6cf"/><path d="M56 78h18l1 12H55zM53 102h24l1 12H52z" fill="#e2503c"/><path d="M54 64h22M57 64V52h16v12M55 52l10-9 10 9z" stroke="${N}" stroke-width="3" fill="${N}"/><path d="M60 54h10v9H60z" fill="${G}"/><path d="M176 128h40l-7 9h-26zM196 126V98l-16 26zM200 126v-22l11 20z" fill="${N}"/>`,
   // anywhere: hills, a house with the light on, trees, and you are here
   here: (F, M, N, S, G) => `<path d="M0 104q60-30 130-14t140-12 130 8 800 0V150H0z" fill="${F}"/><path d="M0 122q70-22 150-10t140-6 910 2V150H0z" fill="${M}"/><path d="M0 134q90-12 190-5t210-1 800 2V150H0z" fill="${N}"/>
     <path d="M60 133v-27l24-18 24 18v27z" fill="${N}"/><path d="M54 109l30-23 30 23" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 92V80h7v18z" fill="${N}"/><path d="M69 110h11v10H69zM88 110h11v10H88z" fill="${G}"/>
     <path d="M150 133v-14M172 133v-10" stroke="${N}" stroke-width="3.500"/><path d="M150 72l15 49h-30zM172 92l11 34h-22z" fill="${N}"/><circle cx="208" cy="112" r="13" fill="${N}"/><path d="M208 133v-12" stroke="${N}" stroke-width="3.500"/>`.replace(/(\.\d)00/g, '$1')
 };
-const SUN = {haifa: [112, 112], telaviv: [70, 116], beersheva: [186, 100], eilat: [86, 100], here: [122, 98]};
+const SUN = {haifa: [112, 112], telaviv: [70, 116], beersheva: [186, 100], eilat: [86, 100], here: [122, 98], jerusalem: [128, 92], hills: [176, 98], lake: [150, 104], town: [34, 102], coast: [150, 108]};
+function scene(p){
+  if(ART[p.id]) return p.id;
+  if(/^(מערב )?ירושלים/.test(p.name)) return 'jerusalem';
+  if(/חוף|נמל|מרינה|אגם|מפרץ|beach|bay/i.test(p.name)) return /אגם/.test(p.name) ? 'lake' : 'coast';
+  if(/הר |מצפה|מצפור|תצפית|גבעת|פסגת|רמת|נחל|מצוק|מכתש/.test(p.name + ' ')) return 'hills';
+  if(Object.values(USUAL).includes(p.name)) return 'town';      // the world's big cities
+  // within about 4 km of Israel's Mediterranean shore
+  const SHORE = [[31.25, 34.25], [31.8, 34.63], [32.1, 34.77], [32.5, 34.89], [32.83, 34.97], [33.1, 35.1]], i = SHORE.findIndex(q => q[0] > p.lat);
+  if(i > 0){ const [a, b] = [SHORE[i - 1], SHORE[i]], lon = a[1] + (b[1] - a[1])*(p.lat - a[0])/(b[0] - a[0]); if(Math.abs(p.lon - lon) < .045) return 'coast'; }
+  let h = 7; for(const c of p.name) h = (h*31 + c.charCodeAt(0)) % 9973; return h % 2 ? 'town' : 'hills';
+}
 function sky(p, v, n){
-  const [a, b, c, cl] = tone(v), k = Math.min(1, (v || 0)/75), [x, y] = SUN[p.id], art = ART[p.id];
+  const look = scene(p);
+  const [a, b, c, cl] = tone(v), k = Math.min(1, (v || 0)/75), [x, y] = SUN[look], art = ART[look];
   return `<svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="s${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset=".86" stop-color="${c}"/></linearGradient></defs><rect width="400" height="150" fill="url(#s${n})"/></svg>
-    <svg class="art" viewBox="0 0 400 150" aria-hidden="true"><path d="${CLOUDS[n]}" fill="${cl}" opacity="${(.5 + .5*k).toFixed(2)}" transform="translate(70 0)"/><circle cx="${x}" cy="${y}" r="21" fill="${mix(c, '#ffe2a0', .35 + .4*k)}"/>${art(mix('#56637f', '#7a2348', k), mix('#374057', '#471733', k), '#12141c', mix('#4b5a78', '#8a2a48', k), '#ffd98a')}</svg>`;
+    <svg class="art" viewBox="0 0 400 150" aria-hidden="true"><path d="${CLOUDS[n % CLOUDS.length]}" fill="${cl}" opacity="${(.5 + .5*k).toFixed(2)}" transform="translate(70 0)"/><circle cx="${x}" cy="${y}" r="21" fill="${mix(c, '#ffe2a0', .35 + .4*k)}"/>${art(mix('#56637f', '#7a2348', k), mix('#374057', '#471733', k), '#12141c', mix('#4b5a78', '#8a2a48', k), '#ffd98a')}</svg>`;
 }
 
 /* ---------- cards ---------- */
 const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
 function card(p, n){
-  const ev = eventsAt(p), e = ev[0], here = p.id === 'here';
-  if(!e) return `<section class="card"><div class="err">${here && !inRegion(p) && !far.has(key(p)) ? 'טוען…' : 'אין כרגע תחזית ל' + p.name}</div></section>`;
+  const here = p.id === 'here', name = esc(p.name);
+  if(p.lat == null) return `<section class="card" data-card="here"><button class="ask" id="ask"><span class="ic">${PIN}</span><span><b>${finding ? 'מאתר את המיקום…' : 'התחזית איפה שאני'}</b><small>${finding ? '' : 'המיקום נשאר בטלפון שלכם'}</small></span></button></section>`;
+  const ev = eventsAt(p), e = ev[0], wait = !inRegion(p) && !far.has(key(p)), rm = p.fav ? `<button class="rm" data-rm="${p.fav}">הסרה מהמועדפים</button>` : '';
+  if(!e) return `<section class="card" data-card="${p.id}"><div class="err">${wait ? 'טוען…' : 'אין כרגע תחזית ל' + name}</div>${rm}</section>`;
   const best = ev.slice(1).filter(x => x.v != null).sort((a, b) => b.v - a.v)[0], on = open.has(p.id), rows = [];
   for(const x of ev){ const d = date(x.t, p.tz); let r = rows[rows.length - 1]; if(!r || r.d !== d) rows.push(r = {d, t: x.t}); r[x.sunset ? 'set' : 'rise'] = x; }
   const cell = x => !x ? '<td></td>' : `<td><div><b class="${cls(x.v)}">${x.v == null ? '–' : x.v + '%'}</b><span>${hm(x.t, p.tz)}</span></div></td>`;
   const tip = best && best.v >= 30 && best.v > (e.v || 0) + 10 ? `<div class="more">${day(best.t, p.tz)} ב${what(best)}: <b>${best.v}%</b></div>` : '';
-  return `<section class="card"><button class="top" data-id="${p.id}" aria-expanded="${on}" aria-controls="d-${p.id}">${sky(p, e.v, n)}
-    <span class="in"><span class="pl">${here ? PIN : ''}${p.name}</span><span class="pct">${e.v == null ? '–' : e.v + '%'}</span><span class="when">${what(e)} ${day(e.t, p.tz)}, ${hm(e.t, p.tz)}</span><span class="say">${say(e.v)}</span>${tip.replace(/div/g, 'span')}</span>
+  return `<section class="card" data-card="${p.id}"><button class="top" data-id="${p.id}" aria-expanded="${on}" aria-controls="d-${p.id}">${sky(p, e.v, n)}
+    <span class="in"><span class="pl">${here ? PIN : ''}${name}</span><span class="pct">${e.v == null ? '–' : e.v + '%'}</span><span class="when">${what(e)} ${day(e.t, p.tz)}, ${hm(e.t, p.tz)}</span><span class="say">${wait ? 'טוען…' : say(e.v)}</span>${tip.replace(/div/g, 'span')}</span>
     <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="days${on ? ' open' : ''}" id="d-${p.id}"><div><table><thead><tr><th>יום</th><th>זריחה</th><th>שקיעה</th></tr></thead><tbody>${rows.map(r => `<tr><td>${day(r.t, p.tz)}</td>${cell(r.rise)}${cell(r.set)}</tr>`).join('')}</tbody></table></div></div></section>`;
+    <div class="days${on ? ' open' : ''}" id="d-${p.id}"><div><table><thead><tr><th>יום</th><th>זריחה</th><th>שקיעה</th></tr></thead><tbody>${rows.map(r => `<tr><td>${day(r.t, p.tz)}</td>${cell(r.rise)}${cell(r.set)}</tr>`).join('')}</tbody></table>${rm}</div></div></section>`;
 }
+let redraw = false;
 function draw(){
+  if(held){ redraw = true; return; }              // not under the finger: when the card is put down
+  if(!chose && !open.size) firstOpen();
   const el = $('cards');
   if(failed){ el.innerHTML = '<section class="card"><div class="err">לא הצלחנו לטעון את התחזית. בדקו את החיבור לאינטרנט.<br><button id="again">ניסיון נוסף</button></div></section>'; $('again').onclick = () => { failed = false; draw(); load(); }; $('foot').textContent = ''; return; }
   if(!meta){ el.innerHTML = '<div class="card wait"></div>'.repeat(5); return; }
-  const own = me ? card(me, 0) : `<section class="card"><button class="ask" id="ask"><span class="ic">${PIN}</span><span><b>${finding ? 'מאתר את המיקום…' : 'התחזית איפה שאני'}</b><small>${finding ? '' : 'המיקום נשאר בטלפון שלכם'}</small></span></button></section>`;
-  el.innerHTML = own + CITIES.map((c, i) => card(c, i + 1)).join('');
-  if($('ask')) $('ask').onclick = () => find(true);
+  el.innerHTML = places().map(card).join('');
+  if($('ask')) $('ask').onclick = () => { if(Date.now() - putDown > 350) find(true); };
   const old = Date.now()/1000 - meta.from > 2*86400;
-  if(me && offline && !inRegion(me) && !far.has(key(me))) far.set(key(me), []);
   $('foot').textContent = (offline ? 'אין חיבור, זו התחזית האחרונה שנשמרה. ' : '') + (old ? 'שימו לב, התחזית ישנה. ' : '') + 'תחזית מ־' + f(IL, {weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(Date.parse(meta.run)) + '. מתעדכנת פעמיים ביום.';
 }
-$('cards').addEventListener('click', e => { const b = e.target.closest('.top'); if(!b) return; const id = b.dataset.id, on = !open.has(id); chose = true; on ? open.add(id) : open.delete(id); b.setAttribute('aria-expanded', on); $('d-' + id).classList.toggle('open', on); });
+$('cards').addEventListener('click', e => {
+  if(Date.now() - putDown < 350){ e.preventDefault(); e.stopPropagation(); return; }      // the end of a long press is not a tap
+  const x = e.target.closest('[data-rm]');
+  if(x){ if(!x.classList.contains('sure')){ x.classList.add('sure'); x.textContent = 'להסיר? הקשה נוספת מאשרת'; setTimeout(() => { if(x.isConnected){ x.classList.remove('sure'); x.textContent = 'הסרה מהמועדפים'; } }, 3500); return; }
+    haptic(.6); setFavs(favs.filter(f => f.id !== +x.dataset.rm)); draw(); return; }
+  const b = e.target.closest('.top'); if(!b) return; const id = b.dataset.id, on = !open.has(id); chose = true; on ? open.add(id) : open.delete(id); b.setAttribute('aria-expanded', on); $('d-' + id).classList.toggle('open', on); });
+
+/* ---------- the order of the cards: a long press lifts one, and it follows the finger ---------- */
+const haptic = strength => {
+  if(NATIVE && window.Capacitor){ Capacitor.nativePromise('Haptics', 'tap', {pulses: 1, strength}).catch(() => {}); return; }
+  try{ if(navigator.vibrate) navigator.vibrate(Math.round(6 + 22*strength)); }catch(e){}
+};
+const HOLD = 420, GAP = 12; let press = null, held = null, putDown = 0;
+const scroller = () => NATIVE ? document.querySelector('.page') : document.scrollingElement;
+const letGo = () => { if(press) clearTimeout(press.timer); press = null; };
+$('cards').addEventListener('pointerdown', e => {
+  const on = e.target.closest('.top,.ask'); if(!on || held || !e.isPrimary || e.button > 0) return;
+  letGo(); press = {id: e.pointerId, el: on.closest('.card'), x: e.clientX, y: e.clientY}; press.timer = setTimeout(lift, HOLD);
+});
+addEventListener('pointermove', e => {
+  if(held && e.pointerId === held.id){ held.x = e.clientX; held.y = e.clientY; }
+  else if(press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) letGo();      // a scroll
+});
+for(const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if(held && e.pointerId === held.id) settle(); else if(press && e.pointerId === press.id) letGo(); });
+$('cards').addEventListener('touchmove', e => { if(held && e.cancelable) e.preventDefault(); }, {passive: false});      // the page stays put while a card moves
+$('cards').addEventListener('contextmenu', e => { if(press || held) e.preventDefault(); });
+function lift(){
+  const p = press, box = $('cards'), sc = scroller(); press = null; if(!p || !p.el.isConnected) return;
+  const dy = p.y - p.el.getBoundingClientRect().top;
+  box.classList.add('sorting');                                   // the opened days fold away, and the card stays under the finger
+  sc.scrollTop += p.el.getBoundingClientRect().top - (p.y - dy);
+  const items = [...box.children].map(el => ({el, top: el.offsetTop, h: el.offsetHeight})), i = items.findIndex(x => x.el === p.el);
+  held = {...p, x0: p.x, dy, items, i, at: i, base: p.el.getBoundingClientRect().top + sc.scrollTop, k: 0, tilt: 0, ty: null};
+  p.el.classList.add('lifted'); haptic(1); requestAnimationFrame(float);
+}
+function float(){
+  const s = held; if(!s || s.down) return; const sc = scroller(), me = s.items[s.i], edge = 110;
+  if(s.y < edge) sc.scrollTop -= (edge - s.y)/7; else if(s.y > innerHeight - edge) sc.scrollTop += (s.y - innerHeight + edge)/7;
+  const ty = s.y - s.dy + sc.scrollTop - s.base, v = s.ty == null ? 0 : ty - s.ty; s.ty = ty;
+  s.k += (1 - s.k)*.24; s.tilt += (Math.max(-3.5, Math.min(3.5, v*.35)) - s.tilt)*.16;      // paper: it lags a little behind the hand
+  s.el.style.transform = `translate3d(${((s.x - s.x0)*.18).toFixed(1)}px,${(ty - 9*s.k).toFixed(1)}px,0) rotate(${(-1.5*s.k + s.tilt).toFixed(2)}deg) scale(${(1 + .012*s.k).toFixed(3)})`;
+  const mid = me.top + ty + me.h/2; let at = s.i;
+  s.items.forEach((o, j) => { const c = o.top + o.h/2; if(j > s.i && mid > c) at = Math.max(at, j); if(j < s.i && mid < c) at = Math.min(at, j); });
+  if(at !== s.at){ s.at = at; haptic(.35); place(s); }
+  requestAnimationFrame(float);
+}
+// the others make room
+function place(s){ const d = s.items[s.i].h + GAP; s.items.forEach((o, j) => { if(j !== s.i) o.el.style.transform = j > s.i && j <= s.at ? `translateY(${-d}px)` : j < s.i && j >= s.at ? `translateY(${d}px)` : ''; }); }
+function settle(){
+  const s = held, {items, i, at, el} = s; s.down = true; haptic(.55);
+  const end = at > i ? items.slice(i + 1, at + 1).reduce((a, o) => a + o.h + GAP, 0) : -items.slice(at, i).reduce((a, o) => a + o.h + GAP, 0);
+  el.classList.add('down'); el.style.transform = `translate3d(0,${end}px,0)`;
+  setTimeout(() => {
+    const box = $('cards'), sc = scroller(); moveTo(el, at); const y = el.getBoundingClientRect().top;
+    box.classList.remove('sorting'); el.classList.remove('lifted', 'down'); for(const o of items) o.el.style.transform = '';
+    sc.scrollTop += el.getBoundingClientRect().top - y;             // the days open again around it, without a jump
+    putDown = Date.now(); held = null; if(redraw){ redraw = false; draw(); }
+  }, 230);
+}
+function moveTo(el, at){
+  const box = $('cards'), list = [...box.children].filter(x => x !== el); for(const x of box.children) x.style.transform = '';
+  list.splice(at, 0, el); if(box.children[at] !== el) box.insertBefore(el, list[at + 1] || null);
+  store.set('order', list.map(x => x.dataset.card)); tellWidget();
+}
+// the same from the keyboard: Alt and an arrow
+$('cards').addEventListener('keydown', e => { const d = e.altKey && {ArrowUp: -1, ArrowDown: 1}[e.key], c = d && e.target.closest('.card'); if(!c) return;
+  e.preventDefault(); const at = [...$('cards').children].indexOf(c) + d; if(at >= 0 && at < $('cards').children.length){ const f = e.target; moveTo(c, at); f.focus(); c.scrollIntoView({block: 'nearest'}); } });
+
+/* ---------- searching for a place and saving it ---------- */
+const STAR = on => `<svg viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`;
+let hits = [], asked = 0, qT = null;
+function openSearch(){ $('q').value = ''; $('hits').innerHTML = ''; $('search').showModal(); $('q').focus(); loadSearch().catch(() => {}); }
+$('findBtn').onclick = $('add').onclick = openSearch;
+$('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(search, 180); });
+$('qForm').addEventListener('submit', e => { e.preventDefault(); clearTimeout(qT); search(); $('q').blur(); });
+const cardOf = p => places().find(x => x.lat != null && x.id !== 'here' && (same(x, p) || close(x, p)));
+async function search(){
+  const q = fold($('q').value), my = ++asked; if(q.length < 2){ $('hits').innerHTML = ''; return; }
+  let rows; try{ rows = await loadSearch(); }catch(e){ if(my === asked) $('hits').innerHTML = '<p>לא הצלחנו לטעון את רשימת המקומות. בדקו את החיבור לאינטרנט.</p>'; return; }
+  if(my !== asked) return;
+  const worth = p => Math.log10(p.pop + 10) + (p.cc === 'IL' ? 2.5 : 0);      // among equal matches: Israel and large towns first
+  const found = []; for(const p of rows){ const sc = placeScore(q, p); if(sc) found.push([sc, worth(p), p]); }
+  found.sort((a, b) => b[0] - a[0] || b[1] - a[1]); hits = [];
+  for(const [, , p] of found){ if(!hits.some(h => h.name === p.n && Math.hypot(h.lat - p.lat, h.lon - p.lon) < .05)) hits.push({name: p.n, lat: p.lat, lon: p.lon, cc: p.cc}); if(hits.length === 8) break; }
+  $('hits').innerHTML = hits.length ? hits.map((p, i) => { const on = !!cardOf(p), e = meta && inRegion(p) ? eventsAt({...p, tz: IL})[0] : null;
+    return `<button class="hit" data-hit="${i}" aria-label="${esc(p.name)}, ${on ? 'כבר בכרטיסיות' : 'הוספה למועדפים'}"><span><b>${esc(p.name)}</b><small>${on ? 'כבר בכרטיסיות' : esc(country(p.cc))}</small></span>${e && e.v != null ? `<em class="${cls(e.v)}">${e.v}%</em>` : ''}${STAR(on)}</button>`; }).join('') : '<p>לא מצאנו מקום כזה. אפשר לנסות כתיב אחר, או לבחור נקודה על המפה ב־God Mode.</p>';
+}
+$('hits').addEventListener('click', e => { const b = e.target.closest('[data-hit]'); if(!b) return;
+  const h = hits[+b.dataset.hit]; let c = cardOf(h); const fresh = !c;
+  if(fresh){ const id = Date.now(); setFavs([...favs, {id, name: h.name, lat: +h.lat.toFixed(5), lng: +h.lon.toFixed(5)}]); c = {id: 'f' + id}; haptic(.7); }
+  chose = true; open.add(c.id); $('search').close(); draw(); abroad();
+  const el = document.querySelector(`[data-card="${c.id}"]`); if(!el) return; el.scrollIntoView({block: 'center'}); if(fresh) el.classList.add('new');
+});
 
 /* ---------- where I am: asked for only by a tap; after that looked up quietly at each opening ---------- */
 function find(tapped){
-  const ok = (lat, lon) => { finding = false; if(!me){ if(!chose) open.clear(); open.add('here'); } me = {id: 'here', name: 'המיקום שלי', lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); draw(); tellWidget(); if(meta) farAway(me); };
+  const ok = (lat, lon) => { finding = false; const first = !me; me = {id: 'here', name: 'המיקום שלי', lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); if(first && !chose) open.clear(); if(first && chose) open.add('here'); draw(); tellWidget(); abroad(); };
   const no = () => { finding = false; draw(); if(tapped) note('לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון.'); };
   finding = !me; if(tapped) draw();
   if(NATIVE && window.Capacitor){ let done = false; Capacitor.nativeCallback('Location', 'watch', {}, (p, err) => { if(done) return; done = true; Capacitor.nativePromise('Location', 'stop').catch(() => {}); err || !p ? no() : ok(p.lat, p.lon); }); return; }
@@ -281,13 +472,13 @@ function find(tapped){
 let noteT; function note(text){ const el = $('foot'); el.textContent = text; el.scrollIntoView({block: 'nearest'}); clearTimeout(noteT); noteT = setTimeout(draw, 6000); }
 const native = (m, d) => NATIVE && window.Capacitor && Capacitor.nativePromise ? Capacitor.nativePromise('WidgetData', m, d || {}) : Promise.reject(new Error('web'));
 function tellWidget(){
-  if(!NATIVE) return; const favs = store.get('favs', []), tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  native('save', {places: [...favs.map(x => ({id: String(x.id), name: x.name, lat: x.lat, lon: x.lng, tz})), ...CITIES.filter(c => !favs.some(x => x.name === c.name))], last: null, me}).catch(() => {});
+  if(!NATIVE) return;
+  native('save', {places: places().filter(p => p.lat != null && p.id !== 'here').map(p => ({id: p.fav ? String(p.fav) : p.id, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz})), last: null, me}).catch(() => {});
 }
 // a tap on a widget: its card, or the map for a place that has none
 window.openTapped = () => native('opened').then(p => { if(p.lat == null) return;
-  const c = [me, ...CITIES].find(x => x && Math.abs(x.lat - p.lat) < .02 && Math.abs(x.lon - p.lon) < .02); if(!c){ location.href = `map.html?at=${p.lat},${p.lon}`; return; }
-  open.add(c.id); if(meta) draw(); const b = document.querySelector(`[data-id="${c.id}"]`); if(b) b.scrollIntoView({block: 'center'}); }).catch(() => {});
+  const c = places().find(x => x.lat != null && Math.abs(x.lat - p.lat) < .02 && Math.abs(x.lon - p.lon) < .02); if(!c){ location.href = `map.html?at=${p.lat},${p.lon}`; return; }
+  chose = true; open.add(c.id); if(meta) draw(); const b = document.querySelector(`[data-id="${c.id}"]`); if(b) b.scrollIntoView({block: 'center'}); }).catch(() => {});
 
 /* ---------- menu, install ---------- */
 const menu = on => { $('menu').hidden = !on; $('shade').hidden = !on; $('menuBtn').setAttribute('aria-expanded', on); };
@@ -306,18 +497,20 @@ $('install').onclick = async () => {
 };
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v82';
+const APP_VERSION = 'redsky-v83';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => { if(had && !done){ done = true; location.reload(); } });
 }
+addEventListener('pageshow', e => { if(e.persisted){ readFavs(); draw(); abroad(); } });      // back from the map, where places may have been saved
 document.addEventListener('visibilitychange', () => { if(document.visibilityState !== 'visible') return;
+  readFavs();
   if(offline || Date.now() - loadedAt > 30*60000) load(); else draw();
   if(!NATIVE && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
 setInterval(() => { if(meta && document.visibilityState === 'visible' && !finding) draw(); }, 5*60000);      // an event passes, a new one leads
 
-draw(); load().then(() => { if(NATIVE) openTapped(); });
+clocks(); draw(); load().then(() => { if(NATIVE) openTapped(); });
 if(me) find(false); if(NATIVE) tellWidget();
 </script>
 </body>

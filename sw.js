@@ -1,8 +1,8 @@
 // Service worker: keeps the app itself available and fast. Forecast data and map tiles always come from the network.
-const VERSION = 'redsky-v82';
+const VERSION = 'redsky-v83';
 // What the cards need: saved as soon as the app is opened.
 const SHELL = [
-  './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png',
+  './index.html', './places.js', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png',
   'https://unpkg.com/suncalc@1.9.0/suncalc.js',
 ];
 // What only photo mode needs: saved the first time it is opened, so that the cards stay light.
