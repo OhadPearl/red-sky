@@ -1,0 +1,36 @@
+# Publishes the site again when a new ECMWF run is out, twice a day. The run is complete around 09:38 and 21:38 UTC, and
+# GitHub starts scheduled jobs anything from minutes to six hours late: so several early starts, each of which waits for
+# the run (server/refresh.py). One that finds nothing to do ends in seconds.
+name: Refresh the forecast
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+    - cron: '23 7 * * *'
+    - cron: '53 8 * * *'
+    - cron: '7 10 * * *'
+    - cron: '37 11 * * *'
+    - cron: '23 17 * * *'
+    - cron: '23 19 * * *'
+    - cron: '53 20 * * *'
+    - cron: '7 22 * * *'
+    - cron: '37 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u server/refresh.py
+        env:
+          GH_TOKEN: ${{ github.token }}

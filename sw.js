@@ -1,8 +1,8 @@
 // Service worker: keeps the app itself available and fast. Forecast data and map tiles always come from the network.
-const VERSION = 'redsky-v84';
+const VERSION = 'redsky-v85';
 // What the cards need: saved as soon as the app is opened.
 const SHELL = [
-  './index.html', './places.js', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png',
+  './index.html', './places.js?' + VERSION, './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png',
   'https://unpkg.com/suncalc@1.9.0/suncalc.js',
 ];
 // What only photo mode needs: saved the first time it is opened, so that the cards stay light.
@@ -15,7 +15,8 @@ const PHOTO = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // our own files past the browser's cache: it may still hold the ones of the version before
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => u[0] === '.' ? new Request(u, {cache: 'reload'}) : u))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -25,6 +26,15 @@ self.addEventListener('activate', e => {
 });
 
 const scopePath = new URL(self.registration.scope).pathname;
+const bare = u => { const x = new URL(u, self.registration.scope); return x.origin + x.pathname; }, LIBS = new Set([...SHELL, ...PHOTO].map(bare));
+// Keeps a forecast file. Its number files are asked for by their run (?run=…) and one run of each is kept, so that the numbers
+// of one run are never read with the days of another.
+async function keep(req, res) {
+  const c = await caches.open(VERSION), url = new URL(req.url); await c.put(req, res);
+  if (url.searchParams.has('run')) for (const k of await c.keys()) { const u = new URL(k.url); if (u.pathname === url.pathname && u.search !== url.search) await c.delete(k); }
+}
+// a saved copy, marked as one: the page says that there is no connection, and asks again when it is back
+const savedCopy = req => caches.match(req).then(hit => { if (!hit) return Response.error(); const h = new Headers(hit.headers); h.set('x-saved', '1'); return new Response(hit.body, {status: hit.status, headers: h}); });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -38,14 +48,14 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate' && !appPage) return;
   if (appPage && (req.mode === 'navigate' || req.destination === 'document' || req.destination === '')) {
     const key = page === 'map.html' ? './map.html' : './index.html';
-    e.respondWith(fetch(req, {cache: 'no-store'}).then(r => { const copy = r.clone(); if (r.ok) caches.open(VERSION).then(c => c.put(key, copy)); return r; })
-      .catch(() => caches.match(key)));
+    e.respondWith(fetch(req, {cache: 'no-store'}).then(r => { if (r.status >= 500) throw new Error(r.status); const copy = r.clone(); if (r.ok) e.waitUntil(caches.open(VERSION).then(c => c.put(key, copy)).catch(() => {})); return r; })
+      .catch(() => caches.match(key).then(hit => hit || Response.error())));
     return;
   }
   // Forecast data: network first (a new run twice a day), the last copy when offline.
   if (same && url.pathname.startsWith(scopePath + 'globe/') && /\.(json|bin)$/.test(url.pathname)) {
-    e.respondWith(fetch(req, {cache: 'no-cache'}).then(r => { const copy = r.clone(); if (r.status === 200) caches.open(VERSION).then(c => c.put(req, copy)); return r; })
-      .catch(() => caches.match(req)));
+    e.respondWith(fetch(req, {cache: 'no-cache'}).then(r => { if (r.status === 200) e.waitUntil(keep(req, r.clone()).catch(() => {})); return r; })
+      .catch(() => savedCopy(req)));
     return;
   }
   // Place names (places/): the saved copy at once, refreshed from the network for next time; they rarely change.
@@ -56,9 +66,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Libraries, fonts and icons: cache first (versioned URLs don't change).
-  if ([...SHELL, ...PHOTO].some(s => req.url.endsWith(s.replace('./', '/')) || req.url === s) ||
+  if (LIBS.has(url.origin + url.pathname) ||
       url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com') {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req, same ? {cache: 'no-cache'} : {}).then(r => {
       const copy = r.clone(); if (r.ok || r.type === 'opaque') caches.open(VERSION).then(c => c.put(req, copy)); return r;
     })));
   }

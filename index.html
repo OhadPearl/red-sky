@@ -6,6 +6,10 @@
 <title>שמיים אדומים</title>
 <meta name="description" content="הסיכוי לשקיעה ולזריחה אדומות, היום ובימים הקרובים">
 <script>if(/[?&]at=/.test(location.search)) location.replace('map.html' + location.search);      // links shared before the cards came first</script>
+<script>
+// Those who asked on its loading screen to open on God Mode: once at each opening of the app. Coming back from the map shows the cards.
+try{ if(localStorage.getItem('redsky.godFirst') === 'true' && !sessionStorage.getItem('redsky.opened')){ window.leaving = true; location.replace('map.html#god'); } sessionStorage.setItem('redsky.opened', 1); }catch(e){}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -61,7 +65,8 @@ h1{margin:0;font:700 24px/1.2 var(--f-display)}
 .top::before{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(10,11,18,.6),rgba(10,11,18,.36) 34%,transparent 58%);z-index:1;pointer-events:none}
 .in{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:1fr auto;gap:2px 12px;align-items:start}
 .pl{font:700 28px/1.15 var(--f-display);display:flex;align-items:center;gap:6px}
-.pl svg{width:20px;height:20px}
+.pl svg{width:20px;height:20px;flex:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .when{font-size:15px;color:rgba(255,255,255,.86);font-variant-numeric:tabular-nums}
 .say{margin-top:6px;font:500 18px/1.3 var(--f-body)}
 .pct{grid-row:1/3;grid-column:2;direction:ltr;font:700 19px/1.2 var(--f-display);font-variant-numeric:tabular-nums;padding:5px 11px;border-radius:999px;background:rgba(10,11,18,.5)}
@@ -162,6 +167,7 @@ dialog button{min-height:46px;padding:0 24px;border-radius:999px;background:var(
   <button data-open="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>מה רואים כאן</button>
   <button id="install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>התקנה בטלפון</button>
   <a href="mailto:ohadsai3@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7.5 8 6 8-6"/></svg>יצירת קשר</a>
+  <button id="cardsFirst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4" width="15" height="7" rx="2"/><rect x="4.5" y="13" width="15" height="7" rx="2"/></svg><span>לפתוח עם הכרטיסים<small>עכשיו האפליקציה נפתחת ב־God Mode</small></span></button>
   <a data-support target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z"/></svg><span>תמיכה בפרויקט<small>עוזרת לנו להחזיק את האפליקציה</small></span></a>
   <hr>
   <a class="legal" href="privacy.html">מדיניות פרטיות</a>
@@ -180,15 +186,13 @@ dialog button{min-height:46px;padding:0 24px;border-radius:999px;background:var(
 
 <!-- native config -->
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
-<script src="places.js"></script>
+<script src="places.js?redsky-v85"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('redsky.' + k, JSON.stringify(v)); }catch(e){} } };
 // In the iOS app (native/build-www.mjs) the page is inside the app and the forecast comes from the site
 const NATIVE = window.REDSKY_NATIVE || null, SITE = NATIVE ? NATIVE.site : '', IL = 'Asia/Jerusalem';
 if(NATIVE) document.documentElement.classList.add('app');
-const CITIES = [{id: 'haifa', name: 'חיפה', lat: 32.813, lon: 34.999}, {id: 'telaviv', name: 'תל אביב', lat: 32.08, lon: 34.78},
-  {id: 'beersheva', name: 'באר שבע', lat: 31.252, lon: 34.791}, {id: 'eilat', name: 'אילת', lat: 29.558, lon: 34.948}].map(c => ({...c, tz: IL}));
 let me = store.get('here', null), finding = false, meta = null, region = null, loadedAt = 0, failed = false, offline = false;
 let chose = false;                            // a card was opened or closed by hand
 const open = new Set(), far = new Map();       // the opened cards; numbers of places outside the region file
@@ -197,15 +201,8 @@ const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /* ---------- the places: where I am, the saved ones (the same list as the map's, 'favs') and the cities, in the order the user gave them ---------- */
 let favs = store.get('favs', []);
-const same = (a, b) => Math.abs(a.lat - b.lat) < 1e-4 && Math.abs(a.lon - b.lon) < 1e-4, close = (a, b) => a.name === b.name && Math.abs(a.lat - b.lat) < .1 && Math.abs(a.lon - b.lon) < .1;
-const favPlaces = () => favs.map(x => ({id: 'f' + x.id, fav: x.id, name: x.name, lat: x.lat, lon: x.lng, tz: tzAt(x.lat, x.lng)})).filter(p => !CITIES.some(c => close(c, p)));      // a city saved on the map already has its card
-function places(){
-  const all = new Map([['here', me || {id: 'here'}], ...favPlaces().map(p => [p.id, p]), ...CITIES.map(c => [c.id, c])]);
-  const order = store.get('order', ['here']).filter(id => all.has(id)), rest = [...all.keys()].filter(id => !order.includes(id));
-  if(!order.includes('here')) order.unshift('here');
-  order.splice(order.indexOf('here') + 1, 0, ...rest.filter(id => id[0] === 'f' && all.get(id).fav).reverse());      // newly saved: the latest right after my own place
-  return [...order, ...rest.filter(id => id !== 'here' && !all.get(id).fav)].map(id => all.get(id));
-}
+const same = (a, b) => Math.abs(a.lat - b.lat) < 1e-4 && Math.abs(a.lon - b.lon) < 1e-4;
+const places = () => cardPlaces(favs, store.get('order', ['here']), me);      // places.js
 const firstOpen = () => { const p = places().find(x => x.lat != null); if(p) open.add(p.id); };
 // the clock of places abroad needs tz-lookup: fetched only when there is one
 let tzWait = null;
@@ -215,16 +212,17 @@ function clocks(){
     .then(() => { draw(); tellWidget(); }).catch(() => { tzWait = null; });
 }
 const readFavs = () => { favs = store.get('favs', []); clocks(); };
-function setFavs(list){ favs = list; store.set('favs', favs); clocks(); tellWidget(); }
+// change: from the list to the new one; the list is read again first, the map may have saved a place meanwhile (another tab)
+function setFavs(change){ favs = change(store.get('favs', favs)); store.set('favs', favs); clocks(); tellWidget(); }
 
 /* ---------- the forecast: the fine grid around Israel in one small file; elsewhere single bytes of the world's file ---------- */
 async function get(name, opt){ const r = await fetch(SITE + 'globe/' + name, opt); if(!r.ok) throw new Error(r.status); return r; }
 const parts = b => { let t = ''; for(let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return t; };      // in pieces: too many arguments at once fail
 async function load(){
   try{
-    const m = await (await get('globe.json')).json(), b = new Uint8Array(await (await get('region.bin')).arrayBuffer());
+    const j = await get('globe.json'), m = await j.json(), b = new Uint8Array(await (await get('region.bin?run=' + m.run)).arrayBuffer());      // by its run: never the numbers of one with the days of another
     if(b.length !== m.region.nLat*m.region.nLon*m.events) throw new Error('size');
-    meta = m; region = b; far.clear(); loadedAt = Date.now(); failed = offline = false;
+    meta = m; region = b; far.clear(); loadedAt = Date.now(); failed = false; offline = !!j.headers.get('x-saved');      // the service worker's copy: there was no connection
     store.set('last', {meta: m, region: btoa(parts(b))});
   }catch(e){                                     // no connection: the last forecast that arrived, if it still reaches ahead
     const l = meta ? null : store.get('last', null); offline = true;
@@ -234,7 +232,7 @@ async function load(){
   draw(); await abroad();
 }
 // the numbers of places outside the region file, one place after the other
-async function abroad(){ if(meta) for(const p of places()) if(p.lat != null && !inRegion(p)){ if(offline && !far.has(key(p))) far.set(key(p), []); await farAway(p); } }
+async function abroad(){ if(meta) for(const p of places()) if(p.lat != null && !inRegion(p)){ if(offline && !far.has(key(p))) far.set(key(p), []); await farAway(p); } }      // without a connection they stay empty until it is back
 // sunrises and sunsets from half an hour ago on: {t, sunset, v (percent, or null), day number k}
 function eventsAt(p){
   const now = Date.now()/1000, R = meta.region, i = Math.round((p.lat - R.lat0)/R.res), j = Math.round((p.lon - R.lon0)/R.res);
@@ -249,14 +247,14 @@ function eventsAt(p){
 const key = p => p.lat.toFixed(2) + ',' + p.lon.toFixed(2);
 const inRegion = p => { const R = meta.region, i = Math.round((p.lat - R.lat0)/R.res), j = Math.round((p.lon - R.lon0)/R.res); return i >= 0 && j >= 0 && i < R.nLat && j < R.nLon; };
 async function farAway(p){
-  if(inRegion(p) || far.has(key(p))) return;
+  const had = far.get(key(p)); if(inRegion(p) || had && !(had.lost && !offline)) return;
   const i = Math.max(0, Math.min(meta.nLat - 1, Math.round((p.lat - meta.lat0)/meta.res))), j = ((Math.round((p.lon - meta.lon0)/meta.res) % meta.nLon) + meta.nLon) % meta.nLon, v = [];
   try{
-    await Promise.all(eventsAt(p).map(async ({k}) => { const o = (k*meta.nLat + i)*meta.nLon + j, c = new AbortController(), r = await get('globe.bin', {headers: {Range: `bytes=${o}-${o}`}, signal: c.signal});
+    await Promise.all(eventsAt(p).map(async ({k}) => { const o = (k*meta.nLat + i)*meta.nLon + j, c = new AbortController(), r = await get('globe.bin?run=' + meta.run, {headers: {Range: `bytes=${o}-${o}`}, signal: c.signal});
       if(r.status !== 206){ c.abort(); throw new Error('no ranges'); }      // the whole 16 MB is never worth it here
       v[k] = new Uint8Array(await r.arrayBuffer())[0]; }));
     far.set(key(p), v);
-  }catch(e){ far.set(key(p), []); }
+  }catch(e){ far.set(key(p), Object.assign([], {lost: true})); }      // asked for again in a while
   draw();
 }
 
@@ -266,7 +264,6 @@ const hm = (t, tz) => f(tz, {hour: '2-digit', minute: '2-digit', hourCycle: 'h23
 const date = (t, tz) => f(tz, {en: 1, year: 'numeric', month: '2-digit', day: '2-digit'}).format(t*1000);
 const day = (t, tz) => { const d = Math.round((Date.parse(date(t, tz)) - Date.parse(date(Date.now()/1000, tz)))/864e5); return d === 0 ? 'היום' : d === 1 ? 'מחר' : f(tz, {weekday: 'long'}).format(t*1000); };
 const what = e => e.sunset ? 'שקיעה' : 'זריחה';
-const say = v => v == null ? 'אין תחזית' : v >= 55 ? 'סיכוי גבוה' : v >= 30 ? 'יש סיכוי' : v >= 10 ? 'סיכוי נמוך' : 'כמעט אין סיכוי';
 const cls = v => v >= 55 ? 'hi' : v >= 30 ? 'md' : 'lo';
 
 /* ---------- the drawing: each place has its own, under a sky whose colour is the chance: grey-blue, peach, orange, red, crimson ---------- */
@@ -324,7 +321,8 @@ const ART = {
 };
 const SUN = {haifa: [112, 112], telaviv: [70, 116], beersheva: [186, 100], eilat: [86, 100], here: [122, 98], jerusalem: [128, 92], hills: [176, 98], lake: [150, 104], town: [34, 102], coast: [150, 108]};
 function scene(p){
-  if(ART[p.id]) return p.id;
+  const city = p.id === 'here' && HOME_CITIES.find(c => c.name === p.name); if(city) return city.id;      // where I am, in a city that has its own drawing
+  if(ART[p.id] && !(p.id === 'here' && p.name === 'ירושלים')) return p.id;
   if(/^(מערב )?ירושלים/.test(p.name)) return 'jerusalem';
   if(/חוף|נמל|מרינה|אגם|מפרץ|beach|bay/i.test(p.name)) return /אגם/.test(p.name) ? 'lake' : 'coast';
   if(/הר |מצפה|מצפור|תצפית|גבעת|פסגת|רמת|נחל|מצוק|מכתש/.test(p.name + ' ')) return 'hills';
@@ -353,7 +351,7 @@ function card(p, n){
   const cell = x => !x ? '<td></td>' : `<td><div><b class="${cls(x.v)}">${x.v == null ? '–' : x.v + '%'}</b><span>${hm(x.t, p.tz)}</span></div></td>`;
   const tip = best && best.v >= 30 && best.v > (e.v || 0) + 10 ? `<div class="more">${day(best.t, p.tz)} ב${what(best)}: <b>${best.v}%</b></div>` : '';
   return `<section class="card" data-card="${p.id}"><button class="top" data-id="${p.id}" aria-expanded="${on}" aria-controls="d-${p.id}">${sky(p, e.v, n)}
-    <span class="in"><span class="pl">${here ? PIN : ''}${name}</span><span class="pct">${e.v == null ? '–' : e.v + '%'}</span><span class="when">${what(e)} ${day(e.t, p.tz)}, ${hm(e.t, p.tz)}</span><span class="say">${wait ? 'טוען…' : say(e.v)}</span>${tip.replace(/div/g, 'span')}</span>
+    <span class="in"><span class="pl">${here ? PIN + (p.name === 'המיקום שלי' ? '' : '<i class="vh">המיקום שלי: </i>') : ''}${name}</span><span class="pct">${e.v == null ? '–' : e.v + '%'}</span><span class="when">${what(e)} ${day(e.t, p.tz)}, ${hm(e.t, p.tz)}</span><span class="say">${wait ? 'טוען…' : chanceWord(e.v)}</span>${tip.replace(/div/g, 'span')}</span>
     <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="days${on ? ' open' : ''}" id="d-${p.id}"><div><table><thead><tr><th>יום</th><th>זריחה</th><th>שקיעה</th></tr></thead><tbody>${rows.map(r => `<tr><td>${day(r.t, p.tz)}</td>${cell(r.rise)}${cell(r.set)}</tr>`).join('')}</tbody></table>${rm}</div></div></section>`;
 }
@@ -364,16 +362,19 @@ function draw(){
   const el = $('cards');
   if(failed){ el.innerHTML = '<section class="card"><div class="err">לא הצלחנו לטעון את התחזית. בדקו את החיבור לאינטרנט.<br><button id="again">ניסיון נוסף</button></div></section>'; $('again').onclick = () => { failed = false; draw(); load(); }; $('foot').textContent = ''; return; }
   if(!meta){ el.innerHTML = '<div class="card wait"></div>'.repeat(5); return; }
+  const on = el.contains(document.activeElement) && document.activeElement.dataset, at = on && (on.id ? `[data-id="${on.id}"]` : on.rm ? `[data-rm="${on.rm}"]` : '');
   el.innerHTML = places().map(card).join('');
-  if($('ask')) $('ask').onclick = () => { if(Date.now() - putDown > 350) find(true); };
+  if(at && el.querySelector(at)) el.querySelector(at).focus({preventScroll: true});      // the keyboard stays where it was
+  if($('ask')) $('ask').onclick = () => find(true);
   const old = Date.now()/1000 - meta.from > 2*86400;
   $('foot').textContent = (offline ? 'אין חיבור, זו התחזית האחרונה שנשמרה. ' : '') + (old ? 'שימו לב, התחזית ישנה. ' : '') + 'תחזית מ־' + f(IL, {weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(Date.parse(meta.run)) + '. מתעדכנת פעמיים ביום.';
 }
+// the end of a long press is not a tap: its click comes while the card is still on its way down
+$('cards').addEventListener('click', e => { if(held || Date.now() - putDown < 350){ e.preventDefault(); e.stopPropagation(); } }, true);
 $('cards').addEventListener('click', e => {
-  if(Date.now() - putDown < 350){ e.preventDefault(); e.stopPropagation(); return; }      // the end of a long press is not a tap
   const x = e.target.closest('[data-rm]');
   if(x){ if(!x.classList.contains('sure')){ x.classList.add('sure'); x.textContent = 'להסיר? הקשה נוספת מאשרת'; setTimeout(() => { if(x.isConnected){ x.classList.remove('sure'); x.textContent = 'הסרה מהמועדפים'; } }, 3500); return; }
-    haptic(.6); setFavs(favs.filter(f => f.id !== +x.dataset.rm)); draw(); return; }
+    haptic(.6); setFavs(l => l.filter(f => f.id !== +x.dataset.rm)); draw(); return; }
   const b = e.target.closest('.top'); if(!b) return; const id = b.dataset.id, on = !open.has(id); chose = true; on ? open.add(id) : open.delete(id); b.setAttribute('aria-expanded', on); $('d-' + id).classList.toggle('open', on); });
 
 /* ---------- the order of the cards: a long press lifts one, and it follows the finger ---------- */
@@ -399,7 +400,10 @@ function lift(){
   const p = press, box = $('cards'), sc = scroller(); press = null; if(!p || !p.el.isConnected) return;
   const dy = p.y - p.el.getBoundingClientRect().top;
   box.classList.add('sorting');                                   // the opened days fold away, and the card stays under the finger
-  sc.scrollTop += p.el.getBoundingClientRect().top - (p.y - dy);
+  // where the page can't scroll that far (near its top or its end), room is added around the cards instead: without it the card was
+  // lifted far from the finger and changed places although nobody had moved it
+  const off = () => p.el.getBoundingClientRect().top - (p.y - dy);
+  sc.scrollTop += off(); if(off() < -.5) box.style.paddingTop = -off() + 'px'; else if(off() > .5){ box.style.paddingBottom = off() + 'px'; sc.scrollTop += off(); }
   const items = [...box.children].map(el => ({el, top: el.offsetTop, h: el.offsetHeight})), i = items.findIndex(x => x.el === p.el);
   held = {...p, x0: p.x, dy, items, i, at: i, base: p.el.getBoundingClientRect().top + sc.scrollTop, k: 0, tilt: 0, ty: null};
   p.el.classList.add('lifted'); haptic(1); requestAnimationFrame(float);
@@ -422,8 +426,8 @@ function settle(){
   const end = at > i ? items.slice(i + 1, at + 1).reduce((a, o) => a + o.h + GAP, 0) : -items.slice(at, i).reduce((a, o) => a + o.h + GAP, 0);
   el.classList.add('down'); el.style.transform = `translate3d(0,${end}px,0)`;
   setTimeout(() => {
-    const box = $('cards'), sc = scroller(); moveTo(el, at); const y = el.getBoundingClientRect().top;
-    box.classList.remove('sorting'); el.classList.remove('lifted', 'down'); for(const o of items) o.el.style.transform = '';
+    const box = $('cards'), sc = scroller(); el.style.transition = 'none'; moveTo(el, at); const y = el.getBoundingClientRect().top;      // where it lies, not where a slow frame still shows it
+    box.classList.remove('sorting'); box.style.padding = ''; el.classList.remove('lifted', 'down'); for(const o of items) o.el.style.transform = ''; el.style.transition = '';
     sc.scrollTop += el.getBoundingClientRect().top - y;             // the days open again around it, without a jump
     putDown = Date.now(); held = null; if(redraw){ redraw = false; draw(); }
   }, 230);
@@ -431,7 +435,7 @@ function settle(){
 function moveTo(el, at){
   const box = $('cards'), list = [...box.children].filter(x => x !== el); for(const x of box.children) x.style.transform = '';
   list.splice(at, 0, el); if(box.children[at] !== el) box.insertBefore(el, list[at + 1] || null);
-  store.set('order', list.map(x => x.dataset.card)); tellWidget();
+  store.set('order', fullOrder(list.map(x => x.dataset.card), allPlaces(favs, store.get('order', ['here']), me).map(p => p.id))); tellWidget();
 }
 // the same from the keyboard: Alt and an arrow
 $('cards').addEventListener('keydown', e => { const d = e.altKey && {ArrowUp: -1, ArrowDown: 1}[e.key], c = d && e.target.closest('.card'); if(!c) return;
@@ -444,7 +448,7 @@ function openSearch(){ $('q').value = ''; $('hits').innerHTML = ''; $('search').
 $('findBtn').onclick = $('add').onclick = openSearch;
 $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(search, 180); });
 $('qForm').addEventListener('submit', e => { e.preventDefault(); clearTimeout(qT); search(); $('q').blur(); });
-const cardOf = p => places().find(x => x.lat != null && x.id !== 'here' && (same(x, p) || close(x, p)));
+const cardOf = p => places().find(x => x.lat != null && (x.id !== 'here' ? [x] : x.covers).some(y => same(y, p) || sameTown(y, p)));      // my own card also stands for the ones of the same place
 async function search(){
   const q = fold($('q').value), my = ++asked; if(q.length < 2){ $('hits').innerHTML = ''; return; }
   let rows; try{ rows = await loadSearch(); }catch(e){ if(my === asked) $('hits').innerHTML = '<p>לא הצלחנו לטעון את רשימת המקומות. בדקו את החיבור לאינטרנט.</p>'; return; }
@@ -458,33 +462,40 @@ async function search(){
 }
 $('hits').addEventListener('click', e => { const b = e.target.closest('[data-hit]'); if(!b) return;
   const h = hits[+b.dataset.hit]; let c = cardOf(h); const fresh = !c;
-  if(fresh){ const id = Date.now(); setFavs([...favs, {id, name: h.name, lat: +h.lat.toFixed(5), lng: +h.lon.toFixed(5)}]); c = {id: 'f' + id}; haptic(.7); }
+  if(fresh){ const id = Date.now(); setFavs(l => [...l, {id, name: h.name, lat: +h.lat.toFixed(5), lng: +h.lon.toFixed(5)}]); c = {id: 'f' + id}; haptic(.7); }
   chose = true; open.add(c.id); $('search').close(); draw(); abroad();
   const el = document.querySelector(`[data-card="${c.id}"]`); if(!el) return; el.scrollIntoView({block: 'center'}); if(fresh) el.classList.add('new');
 });
 
 /* ---------- where I am: asked for only by a tap; after that looked up quietly at each opening ---------- */
 function find(tapped){
-  const ok = (lat, lon) => { finding = false; const first = !me; me = {id: 'here', name: 'המיקום שלי', lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); if(first && !chose) open.clear(); if(first && chose) open.add('here'); draw(); tellWidget(); abroad(); };
-  const no = () => { finding = false; draw(); if(tapped) note('לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון.'); };
+  const ok = (lat, lon) => { finding = false; const first = !me; me = {id: 'here', name: 'המיקום שלי', town: me && kmBetween(me, {lat, lon}) < 1 ? me.town : null, lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); if(first && !chose) open.clear(); if(first && chose) open.add('here'); draw(); tellWidget(); abroad(); nameMe(); };
+  const no = () => { finding = false; draw(); nameMe(); if(tapped) note('לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון.'); };
   finding = !me; if(tapped) draw();
-  if(NATIVE && window.Capacitor){ let done = false; Capacitor.nativeCallback('Location', 'watch', {}, (p, err) => { if(done) return; done = true; Capacitor.nativePromise('Location', 'stop').catch(() => {}); err || !p ? no() : ok(p.lat, p.lon); }); return; }
+  if(NATIVE && window.Capacitor){ let done = false; setTimeout(() => { if(!done && finding) no(); }, 20000);      // no answer yet: say so; one that comes later still counts
+    Capacitor.nativeCallback('Location', 'watch', {}, (p, err) => { if(done) return; done = true; Capacitor.nativePromise('Location', 'stop').catch(() => {}); err || !p ? no() : ok(p.lat, p.lon); }); return; }
   if(!navigator.geolocation) return no();
   navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude, p.coords.longitude), no, {timeout: 15000, maximumAge: 600000});
+}
+// the name of the place I am in, for my card; until it is known (or without a connection) the card says "my location"
+async function nameMe(){
+  const at = me; if(!at) return; let town = null; try{ town = await townAt(at.lat, at.lon); }catch(e){ return; }
+  if(me !== at || town === at.town) return; at.town = town; store.set('here', at); draw(); tellWidget();
 }
 let noteT; function note(text){ const el = $('foot'); el.textContent = text; el.scrollIntoView({block: 'nearest'}); clearTimeout(noteT); noteT = setTimeout(draw, 6000); }
 const native = (m, d) => NATIVE && window.Capacitor && Capacitor.nativePromise ? Capacitor.nativePromise('WidgetData', m, d || {}) : Promise.reject(new Error('web'));
 function tellWidget(){
   if(!NATIVE) return;
-  native('save', {places: places().filter(p => p.lat != null && p.id !== 'here').map(p => ({id: p.fav ? String(p.fav) : p.id, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz})), last: null, me}).catch(() => {});
+  native('save', widgetData(favs, store.get('order', ['here']), me, store.get('globePoint', null))).catch(() => {});
 }
 // a tap on a widget: its card, or the map for a place that has none
 window.openTapped = () => native('opened').then(p => { if(p.lat == null) return;
-  const c = places().find(x => x.lat != null && Math.abs(x.lat - p.lat) < .02 && Math.abs(x.lon - p.lon) < .02); if(!c){ location.href = `map.html?at=${p.lat},${p.lon}`; return; }
+  const c = places().find(x => x.lat != null && [x, ...(x.covers || [])].some(y => Math.abs(y.lat - p.lat) < .02 && Math.abs(y.lon - p.lon) < .02)); if(!c){ location.href = `map.html?at=${p.lat},${p.lon}`; return; }
   chose = true; open.add(c.id); if(meta) draw(); const b = document.querySelector(`[data-id="${c.id}"]`); if(b) b.scrollIntoView({block: 'center'}); }).catch(() => {});
 
 /* ---------- menu, install ---------- */
-const menu = on => { $('menu').hidden = !on; $('shade').hidden = !on; $('menuBtn').setAttribute('aria-expanded', on); };
+const menu = on => { if(on) $('cardsFirst').hidden = !store.get('godFirst', false); $('menu').hidden = !on; $('shade').hidden = !on; $('menuBtn').setAttribute('aria-expanded', on); };
+$('cardsFirst').onclick = () => store.set('godFirst', false);
 $('menuBtn').onclick = () => menu($('menu').hidden); $('shade').onclick = () => menu(false);
 addEventListener('keydown', e => { if(e.key === 'Escape' && !$('menu').hidden){ menu(false); $('menuBtn').focus(); } });
 $('menu').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if(b) $(b.dataset.open).showModal(); if(e.target.closest('a,button')) menu(false); });
@@ -505,7 +516,7 @@ $('install').onclick = async () => {
 };
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v84';
+const APP_VERSION = 'redsky-v85';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
@@ -516,10 +527,13 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
   readFavs();
   if(offline || Date.now() - loadedAt > 30*60000) load(); else draw();
   if(!NATIVE && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
-setInterval(() => { if(meta && document.visibilityState === 'visible' && !finding) draw(); }, 5*60000);      // an event passes, a new one leads
+setInterval(() => { if(meta && document.visibilityState === 'visible' && !finding){ draw(); abroad(); } }, 5*60000);      // an event passes, a new one leads
+addEventListener('online', () => { if(offline || failed) load(); });
 
-clocks(); draw(); load().then(() => { if(NATIVE) openTapped(); });
-if(me) find(false); if(NATIVE) tellWidget();
+if(!window.leaving){      // on the way to God Mode: nothing to load here, and the place tapped on a widget is the map's to open
+  clocks(); draw(); load().then(() => { if(NATIVE) openTapped(); });
+  if(me){ nameMe(); find(false); } if(NATIVE) tellWidget();
+}
 </script>
 </body>
 </html>

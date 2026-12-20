@@ -13,15 +13,19 @@ const SUN_R = 0.267;                                                  // the sun
 
 /* ---------- elevation tiles ---------- */
 const cache = new Map(), CACHE_MAX = 60;
+// Tiles that did not arrive (no connection): not remembered as "nothing there", as a missing tile (404, the open sea) is.
+const lost = new Map(), LOST_FOR = 15000, pause = ms => new Promise(r => setTimeout(r, ms));
 function dem(z, x, y){
   const n = 1 << z; x = ((x % n) + n) % n;
   if(y < 0 || y >= n) return Promise.resolve(null);
   const k = `${z}/${x}/${y}`;
   let p = cache.get(k);
   if(p){ cache.delete(k); cache.set(k, p); return p; }
+  if(Date.now() - lost.get(k) < LOST_FOR) return Promise.resolve(null);      // just failed: the rays of one search ask for the same tile many times
   p = (async () => {
     try{
-      const r = await fetch(TILE.replace('{z}', z).replace('{x}', x).replace('{y}', y));
+      const ask = () => fetch(TILE.replace('{z}', z).replace('{x}', x).replace('{y}', y)).then(r => { if(!r.ok && r.status !== 404) throw new Error(r.status); return r; });
+      const r = await ask().catch(() => pause(500).then(ask)); lost.delete(k);      // a dropped one is asked for once more
       if(!r.ok) return null;
       const bm = await createImageBitmap(await r.blob());
       const c = new OffscreenCanvas(bm.width, bm.height), g = c.getContext('2d', {willReadFrequently: true});
@@ -29,7 +33,7 @@ function dem(z, x, y){
       const d = g.getImageData(0, 0, bm.width, bm.height).data, h = new Float32Array(bm.width*bm.height);
       for(let i = 0; i < h.length; i++) h[i] = d[4*i]*256 + d[4*i+1] + d[4*i+2]/256 - 32768;
       return h;
-    }catch(e){ return null; }
+    }catch(e){ lost.set(k, Date.now()); if(cache.get(k) === p) cache.delete(k); return null; }
   })();
   cache.set(k, p);
   while(cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
@@ -94,8 +98,17 @@ async function sampleLL(lat, lon, z){
   const px = Math.min(SIZE - 1, Math.floor((X - tx)*SIZE)), py = Math.min(SIZE - 1, Math.floor((Y - ty)*SIZE));
   return h[py*SIZE + px];
 }
+// the ground of the point itself: without it there is nothing to work out (0 only where there is no tile: the sea)
+async function groundAt(lat, lon){
+  const h = await sampleLL(lat, lon, DEM_MAX); if(h != null) return h;
+  const n = 2**DEM_MAX, x = Math.floor((lon + 180)/360*n), y = Math.floor((1 - Math.log(Math.tan(Math.PI/4 + lat*D2R/2))/Math.PI)/2*n);
+  if(lost.has(`${DEM_MAX}/${((x % n) + n) % n}/${y}`)) throw new Error('no elevation'); return 0;
+}
+// Right next to the point a small step is not a ridge: the elevation has a cell every 20-30 m, with houses and trees in it.
+// So a rise of up to 3 m within 30 m doesn't count; anything higher or further does.
+const NEAR = 30, STEP = 3, smallRise = (d, h, ground) => d <= NEAR && h - ground <= STEP;
 async function horizon(lat, lon, azs){
-  const h0 = ((await sampleLL(lat, lon, DEM_MAX)) ?? 0) + 1.7;             // eye height at the marked spot
+  const ground = await groundAt(lat, lon), h0 = ground + 1.7;                        // eye height at the marked spot
   const hor = [], at = [];
   for(const az of azs){
     const ce = Math.sin(az*D2R), cn = Math.cos(az*D2R);
@@ -104,7 +117,7 @@ async function horizon(lat, lon, azs){
       const la = lat + cn*d/R/D2R, lo = lon + ce*d/(R*Math.cos(lat*D2R))/D2R;
       const z = d < 12e3 ? DEM_MAX : d < 50e3 ? 10 : 8;
       const h = await sampleLL(la, lo, z);
-      if(h != null){ const a = (h - h0)/d - d/(2*R_EFF); if(a > best){ best = a; bd = d; bh = h; } }
+      if(h != null && !smallRise(d, h, ground)){ const a = (h - h0)/d - d/(2*R_EFF); if(a > best){ best = a; bd = d; bh = h; } }
       d += Math.max(30, d*0.02);
     }
     hor.push(Math.atan(best)/D2R); at.push([Math.round(bd), Math.round(bh)]);
@@ -145,7 +158,7 @@ const VIEW_LEVELS = [10e3, 40e3, 160e3, 640e3], VIEW_NG = 2048;
 const DEM_TIERS = [[10e3, DEM_MAX], [40e3, 11], [100e3, 10], [200e3, 9], [Infinity, 8]];
 async function viewshed(lat, lon){
   const sN = await preload(lat, lon, 10e3, DEM_MAX);
-  const h0 = (sN(lat, lon) ?? 0) + 1.7;
+  const ground = await groundAt(lat, lon), h0 = ground + 1.7;
   // the highest ground that could matter: look over the widest area once, coarsely
   const coarse = await preload(lat, lon, 640e3, 5), hPeak = Math.max(0, coarse.max());
   const reach = Math.min(VIEW_LEVELS[VIEW_LEVELS.length - 1], Math.sqrt(2*R_EFF*Math.max(2, h0)) + Math.sqrt(2*R_EFF*(hPeak*1.2 + 150)) + 5e3);
@@ -177,7 +190,7 @@ async function viewshed(lat, lon){
       const curve = d/(2*R_EFF);
       if(h != null){
         const a = (h - h0)/d - curve;
-        if(a >= best){ best = a; mark(ce*d, cn*d); if(d > far) far = d; }
+        if(a >= best){ if(!smallRise(d, h, ground)) best = a; mark(ce*d, cn*d); if(d > far) far = d; }
       }
       if((hTop - h0)/d - curve < best) break;                    // nothing further can rise into view
       const L = levels.find(L => d < L.half*reachOut*0.998) || levels[levels.length - 1];   // step by the grid being filled
