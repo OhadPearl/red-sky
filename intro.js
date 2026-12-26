@@ -46,11 +46,15 @@ void main(){
   cv.id = 'intro'; cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:1000;background:#0a1424;touch-action:none';
   document.body.append(cv);
+  // who made it, in the sky above the globe; it appears once its font is there
+  const by = document.createElement('div'); by.textContent = 'נוצר ע״י מטיילים בארץ'; by.setAttribute('aria-hidden', 'true');
+  by.style.cssText = 'position:fixed;left:0;right:0;top:40%;z-index:1001;text-align:center;direction:rtl;font:400 21px/1.3 "Shmul","Ohad Square",sans-serif;color:#fff6ea;opacity:0;pointer-events:none';
+  document.body.append(by); let ready = 0, seen = 0; document.fonts.load('21px Shmul', 'נוצר').then(() => ready = 1, () => ready = 1);
   let fine = 2; const size = () => { const k = Math.min(devicePixelRatio || 1, fine); cv.width = Math.round(innerWidth*k); cv.height = Math.round(innerHeight*k); g.viewport(0, 0, cv.width, cv.height); };
   size(); addEventListener('resize', size);
 
   const FADE = 2.35, OUT = .45; let t = 0, last = 0, out = 0, skip = false, frames = 0, slow = 0;
-  const t0 = performance.now(), end = () => { say('end frames=' + frames + ' slow=' + slow + ' fine=' + fine + ' t=' + t.toFixed(2) + ' ms=' + Math.round(performance.now() - t0) + ' skip=' + skip); removeEventListener('resize', size); cv.remove(); const x = g.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); };
+  const t0 = performance.now(), end = () => { say('end frames=' + frames + ' slow=' + slow + ' fine=' + fine + ' t=' + t.toFixed(2) + ' ms=' + Math.round(performance.now() - t0) + ' skip=' + skip); removeEventListener('resize', size); cv.remove(); by.remove(); const x = g.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); };
   const step = now => {
     // a late frame, while the page behind is busy, slows the picture down for a moment rather than making it jump
     const dt = last ? Math.min(.07, (now - last)/1000) : 0; if(last && now - last > 30) slow++; last = now; t += dt;
@@ -58,7 +62,8 @@ void main(){
     if(skip || t > FADE) out += dt/(skip ? .25 : OUT);
     if(out >= 1) return end();
     g.uniform1f(uT, t); g.uniform2f(uR, cv.width, cv.height); g.drawArrays(g.TRIANGLES, 0, 3);
-    cv.style.opacity = 1 - out*out*(3 - 2*out); if(out > 0) cv.style.pointerEvents = 'none';
+    if(ready && t > .3) seen = Math.min(1, seen + dt/.5);
+    cv.style.opacity = 1 - out*out*(3 - 2*out); by.style.opacity = seen*cv.style.opacity; if(out > 0) cv.style.pointerEvents = 'none';
     requestAnimationFrame(step);
   };
   cv.addEventListener('pointerdown', e => { e.preventDefault(); skip = true; });
