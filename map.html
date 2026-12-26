@@ -36,11 +36,10 @@ html,body{height:100%;margin:0;font-synthesis:none;background:#05060a;color:var(
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}   /* padding: iOS adds 1em at the sides, which pushed the icons off centre */
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* solid night at the top and the bottom, for the text to stand on; flat colours only, no gradients or shadows (as in index.html) */
-.shadeT,.shadeB{position:fixed;left:0;right:0;z-index:8;pointer-events:none;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+/* solid night at the top, for the text to stand on; flat colours only, no gradients or shadows (as in index.html) */
+.shadeT{position:fixed;left:0;right:0;z-index:8;pointer-events:none;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
 .shadeT{top:0;height:calc(env(safe-area-inset-top,0px) + 80px);background:var(--night)}
-/* solid under the time bar, and just above it it dissolves into the map */
-.shadeB{bottom:0;height:calc(var(--deck-h) + 34px);--s:calc(var(--deck-h) - 12px);background:linear-gradient(to top,rgb(10 20 36) var(--s),rgb(10 20 36/.84) calc(var(--s) + 14px),rgb(10 20 36/.5) calc(var(--s) + 26px),rgb(10 20 36/.18) calc(var(--s) + 37px),rgb(10 20 36/0))}
+
 
 /* on top: the place and the moment, and the search that opens over them */
 .top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;z-index:20;padding:0 20px;pointer-events:none}
@@ -133,7 +132,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* the tools float over the map in one flat colour: night on a light map, cream on a dark one (.dim, set by toneTools); one that is on has a dot beside it */
 .tools{--g:var(--night);--g2:#3d4c70}
 .dim .tools{--g:#fff6ea;--g2:#c3c6d6}
-.tools{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 26px);z-index:16;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 110px - var(--info-h,0px));transition:opacity .2s}
+.tools{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 8px);z-index:16;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 110px - var(--info-h,0px));transition:opacity .2s}
 .tools button,.tools a{width:48px;height:46px;display:grid;place-items:center;position:relative;color:inherit}
 .tools svg{width:27px;height:27px;transition:opacity .2s}
 /* popTools */
@@ -146,8 +145,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #locate.on{--g:#c43a1c}.dim #locate.on{--g:#ff8a4c}
 .tools .dot{top:6px;left:6px;width:9px;height:9px}
 .badge{position:absolute;top:-6px;left:-8px;min-width:20px;padding:1px 5px;border-radius:999px;font:700 11px/16px var(--f-display);color:#fff;background:var(--accent);}
-.panel{position:fixed;right:calc(max(6px,env(safe-area-inset-right,0px)) + 54px);bottom:calc(var(--deck-h) + 44px);z-index:15;      /* clear of the night that dissolves above the deck (.shadeB: 34px) */
-  width:min(340px,calc(100vw - 72px));border-radius:26px;padding:16px;box-sizing:border-box;max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 134px);overflow:auto}
+.panel{position:fixed;right:calc(max(6px,env(safe-area-inset-right,0px)) + 54px);bottom:calc(var(--deck-h) + 14px);z-index:15;
+  width:min(340px,calc(100vw - 72px));border-radius:26px;padding:16px;box-sizing:border-box;max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 104px);overflow:auto}
 .panel h3{margin:0 0 8px;font:500 14px/1 var(--f-body);letter-spacing:.06em;color:var(--muted)}
 .panel h3:not(:first-child){margin-top:14px}
 .maps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -236,8 +235,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .sheet .x{position:absolute;top:20px;left:20px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:23px;line-height:1}
 .pt-btns{display:flex;gap:8px;flex-wrap:wrap}
 
-/* the deck: the time bar. While the map is moved, the text and the tools leave (.moving) */
-.deck{position:fixed;left:0;right:0;bottom:0;z-index:10;padding-top:14px;padding-bottom:var(--safe-b);pointer-events:none}
+/* the deck: the time bar, a card that floats on the map. While the map is moved, the text and the tools leave (.moving) */
+.deck{position:fixed;left:max(10px,calc(50% - 514px));right:max(10px,calc(50% - 514px));bottom:10px;z-index:10;padding-top:14px;padding-bottom:max(6px,calc(var(--safe-b) - 10px));border-radius:34px;background:var(--night)}
 .deck>*{pointer-events:auto;transition:transform .35s cubic-bezier(.3,.8,.3,1),opacity .2s}
 .moving .tools{opacity:0;pointer-events:none}
 .moving:not(.info) .head{opacity:0}
@@ -292,6 +291,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 .ev svg{position:relative;z-index:1;width:26px;height:26px}
 .ev .t{position:relative;z-index:1;font-size:13px;font-variant-numeric:tabular-nums;line-height:1}
 .ev.sel{font-weight:700}
+.ev.none{color:#8d97b5;--g:#8d97b5}      /* passed before this forecast began, or after its end */
 /* the chance: water that stands in the tile, as high as the chance (--v); it goes on 12px below the tile, for the swell of the filling */
 .ev .w{position:absolute;left:0;right:0;bottom:-12px;height:calc(var(--v) + 12px);background:var(--c)}
 .ev .w::before{content:"";position:absolute;left:0;bottom:calc(100% - .5px);width:260px;height:6px;background:inherit;transform:scaleY(0);transform-origin:0 100%;
@@ -419,7 +419,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v91"></script>
+<script src="intro.js?redsky-v92"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -529,7 +529,7 @@ const godGate = (() => {
   <div class="pct" id="ldPct">0%</div>
 </div>
 
-<div class="shadeT"></div><div class="shadeB"></div>
+<div class="shadeT"></div>
 <div class="top" id="top">
   <div class="hrow">
     <div class="head"><div class="hn"><h1><button type="button" id="pointBtn" aria-expanded="false" aria-controls="pointPanel" title="נתוני הנקודה"><svg class="mypin" viewBox="0 0 20 26" aria-hidden="true"><path fill="#c43a1c" fill-rule="evenodd" d="M10 0a10 10 0 0 0-10 10c0 7 10 16 10 16s10-9 10-16A10 10 0 0 0 10 0zM10 6.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6z"/></svg><span id="ptName"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.4" d="m5 8.6 7 7 7-7"/></svg></button></h1><button type="button" class="bare" id="favStar" aria-pressed="false" title="שמירה במקומות שלי" aria-label="שמירה במקומות שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.7" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button></div>
@@ -639,7 +639,7 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v91"></script>
+<script src="places.js?redsky-v92"></script>
 <script>
 const $ = id => document.getElementById(id);
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
@@ -1822,7 +1822,10 @@ let point = null, pointEvents = [], pointAll = [], pinMarker = null;      // the
 // (its length changes: a run is 144 hours long and up to a day old).
 const AHEAD = 48*3600; let allDays = false;
 function setSpan(){
-  const min = Math.ceil(meta.from/300)*300, full = Math.floor(meta.to/300)*300, soon = Math.ceil((Date.now()/1000 + AHEAD)/300)*300, more = full - soon >= 3*3600 && !allDays;
+  let min = Math.ceil(meta.from/300)*300, full = Math.floor(meta.to/300)*300, soon = Math.min(full, Math.ceil((Date.now()/1000 + AHEAD)/300)*300);
+  // a day that is on the bar is there whole, from before its sunrise to after its sunset, also when one of them has passed or is after the forecast
+  if(point){ const a = min, z = allDays ? full : soon, days = eventsAt(point.lat, point.lon, true); for(const e of days) if(days.some(x => x.noon === e.noon && x.t >= a && x.t <= z)){ min = Math.min(min, Math.floor(e.t/300)*300 - 3600); if(z === full) full = Math.max(full, Math.ceil(e.t/300)*300 + 3600); else soon = Math.max(soon, Math.ceil(e.t/300)*300 + 3600); } }
+  const more = full - soon >= 3*3600 && !allDays;
   slider.min = min; slider.max = more ? soon : full; $('tlwrap').style.setProperty('--days', ((slider.max - min)/86400).toFixed(2));
   $('laterBtn').hidden = !more; if(more && !later){ const b = $('laterBtn'); b.title = 'הימים הבאים'; b.setAttribute('aria-label', `טעינת ${Math.round((full - soon)/3600)} השעות הבאות`); }
 }
@@ -1855,15 +1858,15 @@ function laterDone(){
 }
 
 // every sunrise and sunset at lat/lon inside the forecast, with its score (null where there is no data)
-function eventsAt(lat, lon){
+function eventsAt(lat, lon, all){      // all: also those before and after the forecast, without a number
   const out = [];
   for(let d = 0; d < meta.events/2; d++){
     const noon = meta.day0 + d*86400 + 43200 - lon*240;               // local mean noon, as the server uses
     const times = SunCalc.getTimes(new Date(noon*1000), lat, lon);
     ['sunrise','sunset'].forEach((mode, m) => {
       const t = times[mode].getTime()/1000;
-      if(!isFinite(t) || t < meta.from || t > meta.to) return;
-      const b = scoreNear(lat, lon, d*2 + m); out.push({t, mode, noon, v: b && b.v, from: b});
+      const out_ = t < meta.from || t > meta.to; if(!isFinite(t) || out_ && !all) return;
+      const b = out_ ? null : scoreNear(lat, lon, d*2 + m); out.push({t, mode, noon, v: b && b.v, from: b});
     });
   }
   return out;
@@ -1913,10 +1916,10 @@ const starOf = t => { const el = t && t.closest && t.closest('.favstar'); return
 function openFav(f){ setPoint(f.lat, f.lng, f.name); update(); if($('pointPanel').hidden) openPanel('point'); haptic(1); }
 // the days, sunrises and sunsets of the chosen point along the bar
 function buildBar(){
-  if(!point) return;
+  if(!point) return; setSpan();
   const lon = point.lon, evs = $('evs'), days = $('days'); evs.innerHTML = ''; days.innerHTML = ''; if(fillT0) evs.style.setProperty('--late', (performance.now() - fillT0)/1000 + 's');      // built again in the middle of the filling, it goes on from there
   pointEvents = []; evs.appendChild(pill); pillAt = null;
-  const list = pointAll.filter(e => e.t >= +slider.min && e.t <= +slider.max);
+  const list = eventsAt(point.lat, point.lon, true).filter(e => e.t >= +slider.min && e.t <= +slider.max);
   for(let d = 0; d < meta.events/2; d++){
     const noon = meta.day0 + d*86400 + 43200 - lon*240, mid = noon - 43200;
     // the name of the day at its noon; where the bar begins or ends in the middle of a day, over the part that shows (if it has a sunrise or sunset)
@@ -1935,7 +1938,7 @@ function buildBar(){
     const up = e.mode === 'sunrise', b = document.createElement('button'); b.className = 'ev'; b.style.setProperty('--i', pointEvents.length);
     b.innerHTML = (e.v ? '<i class="w"></i>' : '') + sunIcon(up) + `<span class="t">${fmtTime(e.t)}</span>`;
     if(e.v != null){ b.style.setProperty('--c', e.v > 80 ? '#c43a1c' : e.v >= 30 ? '#dd5c29' : '#4b5a86'); b.style.setProperty('--v', Math.max(4, e.v) + '%'); b.title = `${up ? 'זריחה' : 'שקיעה'}: סיכוי ${e.v}%`; }
-    else b.title = 'אין תחזית לזמן הזה';
+    else { b.title = 'אין תחזית לזמן הזה'; b.classList.add('none'); }
     b.setAttribute('aria-label', `${b.title}, ${dayWord(e.t)} ${fmtTime(e.t)}`);
     b.onclick = () => jumpTo(e); b.dataset.t = Math.round(e.t);
     evs.appendChild(b); pointEvents.push({...e, el: b});
@@ -1964,7 +1967,6 @@ function keepThumbInView(){
 function jumpTo(e){
   const t = e.t;
   slider.value = Math.max(+slider.min, Math.min(+slider.max, t));
-  if(point.kind !== 'none') map.flyTo({center: [point.lon, point.lat], zoom: Math.max(map.getZoom(), 3), duration: 900});
   update();
 }
 // The thin line around the chosen event. It glides only from one event straight to another (a tap); when the time
@@ -2677,7 +2679,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v91';
+const APP_VERSION = 'redsky-v92';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -3041,7 +3043,7 @@ addEventListener('touchend', e => endDrag({type: 'touchend'})); addEventListener
 $('knob').addEventListener('contextmenu', e => e.preventDefault());
 $('knob').addEventListener('click', e => { if(e.detail === 0) togglePlay(); });   // keyboard (Enter / Space)
 // the panels stand above the time bar and the dark reaches a little above the deck, whatever their height
-new ResizeObserver(() => document.documentElement.style.setProperty('--deck-h', $('deck').offsetHeight + 'px')).observe($('deck'));
+new ResizeObserver(() => document.documentElement.style.setProperty('--deck-h', $('deck').offsetHeight + 10 + 'px')).observe($('deck'));
 new ResizeObserver(() => document.documentElement.style.setProperty('--info-h', $('pointPanel').hidden ? '0px' : $('pointPanel').offsetHeight + 'px')).observe($('pointPanel'));
 new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', $('bar').offsetHeight + 'px')).observe($('bar'));
 new ResizeObserver(() => layoutEvents()).observe($('tlwrap'));
