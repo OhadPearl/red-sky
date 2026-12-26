@@ -3,10 +3,11 @@
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Shmul";src:url("fonts/shmul.ttf") format("truetype");font-display:swap}      /* Ohad's own hand, for the big headings */
 :root{color-scheme:dark;--bg:#0a1424;--fg:#fff6ea;--muted:#b9bfd2;--line:rgba(255,226,190,.18);--accent:#ffa27c}
 body{margin:0;font-synthesis:none;background:var(--bg);color:var(--fg);font:400 16px/1.7 "Ohad Square",system-ui,-apple-system,sans-serif}
 main{max-width:680px;margin:0 auto;padding:24px 20px 64px}
-h1{font:500 31px/1.3 "Ohad Square",sans-serif;margin:18px 0 4px}
+h1{font:400 32px/1.3 "Shmul","Ohad Square",sans-serif;margin:18px 0 4px}
 h2{font:500 19px/1.4 "Ohad Square",sans-serif;margin:30px 0 8px;color:var(--accent)}
 p,ul{margin:0 0 12px}
 ul{padding-inline-start:22px}

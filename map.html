@@ -20,13 +20,14 @@
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Shmul";src:url("fonts/shmul.ttf") format("truetype");font-display:swap}      /* Ohad's own hand, for the big headings */
 /* Layout: full-screen globe. The screen darkens towards its top and bottom and the text stands right on that: the place on top, and in the
    deck at the bottom the chance and the time bar; the tools float at the side. Only what opens (panels, search, sheets) has a surface: night glass. */
 :root{--accent:#f0642e;--night:#0a1424;--red:#f0642e;
   --panel:#182540;
   --tip:#182540;--strip:#182540;--chip:#22314f;--fg:#fff6ea;--muted:#c9c7d0;--line:rgba(255,226,190,.18);--tick:rgba(255,226,190,.12);
   --g:#ff8a4c;--g2:#c2491f;--sel:#fff0d8;--sel-fg:#14203a;--good:#ff8a4c;--mid:#ffb066;--link:#ffb392;
-  --f-body:"Ohad Square",system-ui,-apple-system,sans-serif;--f-display:var(--f-body);--bar-h:130px;--deck-h:290px;--safe-b:max(10px,calc(env(safe-area-inset-bottom,0px) - 2px))}
+  --h:"Shmul","Ohad Square",sans-serif;--f-body:"Ohad Square",system-ui,-apple-system,sans-serif;--f-display:var(--f-body);--bar-h:130px;--deck-h:290px;--safe-b:max(10px,calc(env(safe-area-inset-bottom,0px) - 2px))}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;font-synthesis:none;background:#05060a;color:var(--fg);font:16px/1.45 var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden}
 #map{position:fixed;inset:0}
@@ -46,12 +47,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .head{min-width:0;transition:opacity .2s;}
 .hn{display:flex;align-items:center;gap:4px}
-.hn h1{margin:0;min-width:0;font:500 31px/1.15 var(--f-display)}
-/* the name opens the place's card, with its chance */
-#pointBtn{display:flex;align-items:center;gap:7px;max-width:100%;pointer-events:auto}
+.hn h1{margin:0;min-width:0;font:400 32px/1.15 var(--h)}
+/* the name opens the place's details: the top of the screen grows down with them (#pointPanel) */
+#pointBtn{display:flex;align-items:center;gap:8px;max-width:100%;pointer-events:auto}
 #ptName{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pointBtn svg{flex:none;width:18px;height:18px;margin-top:5px;transition:transform .2s}
-#pointBtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+#pointBtn svg{flex:none}
+#pointBtn .mypin{display:none;width:17px;height:22px}.mine #pointBtn .mypin{display:block}
+#pointBtn .chev{width:20px;height:20px;margin-top:5px;transition:transform .3s}
+#pointBtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
 #clock{pointer-events:auto}
 .hs{font-size:16px;color:#ffc79c}
 .hs small{font-size:13px;opacity:.8}
@@ -79,7 +82,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .results .none{padding:12px 16px;color:var(--muted)}
 
 /* side buttons and panels */
-#compass{position:fixed;z-index:15;left:12px;top:calc(env(safe-area-inset-top,0px) + 90px);margin:0}
+#compass{position:fixed;z-index:14;left:12px;top:calc(env(safe-area-inset-top,0px) + 90px + var(--info-h,0px));margin:0}
 #compass svg{transition:transform .15s linear}
 /* guided tour: the control in a ring over a dimmed screen, the note with an arrow to it */
 #tourRing{position:fixed;z-index:60;border-radius:14px;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(5,6,12,.55);pointer-events:none;transition:all .25s ease}
@@ -130,7 +133,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* the tools float over the map in one flat colour: night on a light map, cream on a dark one (.dim, set by toneTools); one that is on has a dot beside it */
 .tools{--g:var(--night);--g2:#3d4c70}
 .dim .tools{--g:#fff6ea;--g2:#c3c6d6}
-.tools{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 26px);z-index:16;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 110px);transition:opacity .2s}
+.tools{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 26px);z-index:16;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 110px - var(--info-h,0px));transition:opacity .2s}
 .tools button,.tools a{width:48px;height:46px;display:grid;place-items:center;position:relative;color:inherit}
 .tools svg{width:27px;height:27px;transition:opacity .2s}
 /* popTools */
@@ -143,8 +146,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #locate.on{--g:#c43a1c}.dim #locate.on{--g:#ff8a4c}
 .tools .dot{top:6px;left:6px;width:9px;height:9px}
 .badge{position:absolute;top:-6px;left:-8px;min-width:20px;padding:1px 5px;border-radius:999px;font:700 11px/16px var(--f-display);color:#fff;background:var(--accent);}
-.panel{position:fixed;right:calc(max(6px,env(safe-area-inset-right,0px)) + 54px);bottom:calc(var(--safe-b) + var(--bar-h) + 10px);z-index:15;
-  width:min(340px,calc(100vw - 72px));border-radius:26px;padding:16px;box-sizing:border-box;max-height:calc(100% - var(--safe-b) - var(--bar-h) - env(safe-area-inset-top,0px) - 90px);overflow:auto}
+.panel{position:fixed;right:calc(max(6px,env(safe-area-inset-right,0px)) + 54px);bottom:calc(var(--deck-h) + 44px);z-index:15;      /* clear of the night that dissolves above the deck (.shadeB: 34px) */
+  width:min(340px,calc(100vw - 72px));border-radius:26px;padding:16px;box-sizing:border-box;max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 134px);overflow:auto}
 .panel h3{margin:0 0 8px;font:500 14px/1 var(--f-body);letter-spacing:.06em;color:var(--muted)}
 .panel h3:not(:first-child){margin-top:14px}
 .maps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -164,21 +167,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .legend{font-size:13px;color:var(--muted);margin-top:10px}
 .legend .bar{height:8px;border-radius:4px;margin:4px 0 2px;background:linear-gradient(to left,rgba(255,150,60,.95) 25%,rgba(255,150,60,.65) 0 50%,rgba(255,150,60,.38) 0 75%,rgba(255,150,60,.15) 0)}
 .legend .ticks{display:flex;justify-content:space-between;direction:ltr;font-size:12px}
-.pt-name{font:500 19px/1.25 var(--f-display);padding-inline-end:40px}
-.pt-name svg{width:20px;height:20px;vertical-align:-4px;margin-inline-end:7px}
-#pointPanel{position:fixed}
-.pt-share{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--fg)}
+#pointPanel{top:calc(env(safe-area-inset-top,0px) + 79px);right:0;left:0;bottom:auto;width:auto;padding:6px 20px 20px;border-radius:0;background:var(--night);max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 120px);
+  clip-path:inset(0);transition:clip-path .38s cubic-bezier(.3,.8,.3,1),display .38s allow-discrete!important}
+#pointPanel[hidden]{opacity:1;transform:none;clip-path:inset(0 0 100% 0)}
+@starting-style{#pointPanel{opacity:1;transform:none;clip-path:inset(0 0 100% 0)}}
+/* the details are typed in: what is still to come keeps its room, and a cursor follows the letters (typeInfo) */
+#pointPanel .un{visibility:hidden}
+#pointPanel .cur{position:absolute;width:2.5px;background:var(--accent)}
+#pointPanel .later0{visibility:hidden}
+.pt-share{position:absolute;top:22px;left:15px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--fg)}
 .pt-share svg{width:24px;height:24px}
-.pt-when{font:500 16px/1.25 var(--f-display)}
-.pt-when small{font:400 13px var(--f-body);color:var(--muted)}
-.facts{display:flex;flex-direction:column;gap:7px;margin-top:12px}
-.fact{display:flex;align-items:center;gap:8px;font-size:14.5px;line-height:1.3}
+.pt-when{font:500 20px/1.25 var(--f-display)}
+.pt-when small{font:400 16px/1.25 var(--f-body);color:#ffc79c}
+.facts{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.fact{display:flex;align-items:center;gap:9px;font-size:16px;line-height:1.3}
 .fact .ic{width:22px;height:22px;flex:none;display:grid;place-items:center;color:var(--muted)}
 .fact .ic svg{width:19px;height:19px}
 .fact b{font-weight:600;font-variant-numeric:tabular-nums}
 .pt-sub{font-size:14px;color:var(--muted);margin-top:2px}
-.pt-head{display:flex;align-items:last baseline;gap:10px;margin-top:8px}
-.score{font:500 44px/.9 var(--f-display);letter-spacing:-.04em;direction:ltr;font-variant-numeric:tabular-nums}
+.pt-head{display:flex;align-items:last baseline;gap:14px;padding-inline-end:44px}
+.score{font:500 56px/.9 var(--f-display);letter-spacing:-.04em;direction:ltr;font-variant-numeric:tabular-nums}
 .score.tag80{padding:6px 9px 4px;border-radius:12px}
 .score small{font-size:.45em;letter-spacing:0;margin-left:2px}
 .verdict{font:500 16px/1.2 var(--f-display)}
@@ -232,8 +240,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .deck{position:fixed;left:0;right:0;bottom:0;z-index:10;padding-top:14px;padding-bottom:var(--safe-b);pointer-events:none}
 .deck>*{pointer-events:auto;transition:transform .35s cubic-bezier(.3,.8,.3,1),opacity .2s}
 .moving .tools{opacity:0;pointer-events:none}
-.moving .head{opacity:0}
-.moving .shadeT{transform:translateY(-101%)}
+.moving:not(.info) .head{opacity:0}
+.moving:not(.info) .shadeT{transform:translateY(-101%)}
 /* time bar: runs right to left, like Hebrew (earlier on the right) */
 .bottom{position:relative;max-width:1000px;margin:0 auto;padding:0 14px;display:flex;flex-direction:column;gap:6px}
 .ctrls{display:flex;gap:6px}
@@ -335,7 +343,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 #god.out{opacity:0;pointer-events:none}
 #god.out canvas{transform:scale(2.6)}
 #god .gt{position:absolute;left:24px;right:24px;text-align:center;pointer-events:none}
-#god h1{margin:0;font:300 38px/1.2 var(--f-display)}
+#god h1{margin:0;font:400 42px/1.2 var(--h)}
 #god p{margin:0;font-size:18px;text-wrap:balance}
 #god .ld{margin-top:8px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
 #god a{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:16px;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--fg);text-decoration:none;font-size:16px}
@@ -387,12 +395,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 .knob::after{inset:-4px -9px -9px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #pointPanel{transition-duration:.38s!important}
   .fav .del.holding::before{transition-duration:.7s!important}
   .tools.hello svg{animation:helloCalm .7s ease-in-out calc(var(--i)*.15s) both!important}      /* a small slow swell instead of the jump */
 }
 /* the maps' credits: a small sign just above the deck */
 .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:calc(var(--deck-h) - 4px)!important;transition:opacity .2s}
-:root:has(.panel:not([hidden])) :is(.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right){opacity:0;pointer-events:none}
+:root:has(.panel:not([hidden]):not(#pointPanel)) :is(.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right){opacity:0;pointer-events:none}
 .maplibregl-ctrl-bottom-right{right:auto!important;left:0}      /* the right side is the tools' */
 .maplibregl-ctrl-bottom-left{bottom:calc(var(--deck-h) + 30px)!important}
 .maplibregl-ctrl-attrib{font-size:10px}
@@ -402,7 +411,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v87"></script>
+<script src="intro.js?redsky-v88"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -515,7 +524,7 @@ const godGate = (() => {
 <div class="shadeT"></div><div class="shadeB"></div>
 <div class="top" id="top">
   <div class="hrow">
-    <div class="head"><div class="hn"><h1><button type="button" id="pointBtn" aria-expanded="false" aria-controls="pointPanel" title="נתוני הנקודה"><span id="ptName"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.4" d="m5 8.6 7 7 7-7"/></svg></button></h1><button type="button" class="bare" id="favStar" aria-pressed="false" title="שמירה במקומות שלי" aria-label="שמירה במקומות שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.7" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button></div>
+    <div class="head"><div class="hn"><h1><button type="button" id="pointBtn" aria-expanded="false" aria-controls="pointPanel" title="נתוני הנקודה"><svg class="mypin" viewBox="0 0 20 26" aria-hidden="true"><path fill="#c43a1c" fill-rule="evenodd" d="M10 0a10 10 0 0 0-10 10c0 7 10 16 10 16s10-9 10-16A10 10 0 0 0 10 0zM10 6.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6z"/></svg><span id="ptName"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.4" d="m5 8.6 7 7 7-7"/></svg></button></h1><button type="button" class="bare" id="favStar" aria-pressed="false" title="שמירה במקומות שלי" aria-label="שמירה במקומות שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.7" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button></div>
       <div class="hs" id="clock" aria-live="off"></div></div>
     <button type="button" class="bare" id="searchBtn" title="חיפוש מקום" aria-label="חיפוש מקום"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="2" cx="10.2" cy="10.2" r="6.9"/><path class="is" stroke-width="2.3" d="m15.4 15.4 5.5 5.5"/></svg></button>
   </div>
@@ -566,7 +575,7 @@ const godGate = (() => {
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 13.4a5.8 5.8 0 0 1 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 16.2h19.6"/></svg><span>איך מחושב הסיכוי</span></summary><div><p>עננים נצבעים באדום כשהשמש כבר מתחת לאופק, והקרניים שלה עדיין מגיעות אליהם מלמטה.</p>
       <p>לכל נקודה נבדק אם יש מעליה עננים שיכולים להיצבע, ואם הדרך של הקרניים אליהם פנויה, לאורך מאות קילומטרים לכיוון השמש.</p>
       <p>עננים נמוכים מסתירים את השמיים שמעליהם רק כשהם מכסים 90% ומעלה.</p></div></details>
-    <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8f7be8" d="M9 21c3-3 5 .5 8-2 2-1.700 3-1.500 5-2V6c-2 .5-3 1-5 3-2.500 2.500-5 .5-8 3z"/><path fill="#3fcf9c" d="M2 17.500c2.500-2.500 4-.5 6.500-1.500 3-1.200 2-4.500 5-6 3-1.400 4 0 6.500-2V1.500c-2.500 2-3.500 1-6.500 2.500-3 1.500-2 4-5 5-2.500.8-4-.5-6.500 1.500z"/><path d="M2 17.500c2.500-2.500 4-.5 6.500-1.500 3-1.200 2-4.500 5-6 3-1.400 4 0 6.500-2" fill="none" stroke="#5ff0b4" stroke-width="1.3" stroke-linecap="round"/></svg><span>אורות הצפון</span></summary><div><p>הזוהר הירוק והאדום סביב הקטבים מופיע רק בחושך, ומצויר בגובה האמיתי שלו, מעל העננים.</p>
+    <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="au0" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6bf7a8"/><stop offset=".35" stop-color="#35d6a6"/><stop offset=".68" stop-color="#8b74f0" stop-opacity=".85"/><stop offset="1" stop-color="#a06cf0" stop-opacity="0"/></linearGradient></defs><g fill="url(#au0)"><path d="M1.2 19.61h1.15v-14.68h-1.15z"/><path d="M2.28 20.37h1.15v-16.47h-1.15z"/><path d="M3.37 20.91h1.15v-13.99h-1.15z"/><path d="M4.45 21.18h1.15v-13.84h-1.15z"/><path d="M5.54 21.14h1.15v-15.79h-1.15z"/><path d="M6.62 20.79h1.15v-13.47h-1.15z"/><path d="M7.71 20.19h1.15v-11.39h-1.15z"/><path d="M8.79 19.39h1.15v-13.22h-1.15z"/><path d="M9.87 18.5h1.15v-12.34h-1.15z"/><path d="M10.96 17.62h1.15v-9.58h-1.15z"/><path d="M12.04 16.86h1.15v-11.24h-1.15z"/><path d="M13.13 16.31h1.15v-12.53h-1.15z"/><path d="M14.21 16.03h1.15v-10.32h-1.15z"/><path d="M15.29 16.05h1.15v-11.38h-1.15z"/><path d="M16.38 16.38h1.15v-14.34h-1.15z"/><path d="M17.46 16.98h1.15v-13.12h-1.15z"/><path d="M18.55 17.77h1.15v-12.79h-1.15z"/><path d="M19.63 18.66h1.15v-15.9h-1.15z"/><path d="M20.72 19.54h1.15v-15.51h-1.15z"/><path d="M21.8 20.31h1.15v-13.38h-1.15z"/></g><path d="M1.8 19.61L2.87 20.37L3.95 20.91L5.02 21.18L6.09 21.14L7.17 20.79L8.24 20.19L9.32 19.39L10.39 18.5L11.46 17.62L12.54 16.86L13.61 16.31L14.68 16.03L15.76 16.05L16.83 16.38L17.91 16.98L18.98 17.77L20.05 18.66L21.13 19.54L22.2 20.31" fill="none" stroke="#a4ffca" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>אורות הצפון</span></summary><div><p>הזוהר הירוק והאדום סביב הקטבים מופיע רק בחושך, ומצויר בגובה האמיתי שלו, מעל העננים.</p>
       <p>בשעה הקרובה הוא לפי מפת NOAA, ובהמשך הערכה לפי תחזית Kp לשלושה ימים. בנתוני הנקודה מופיע הסיכוי לראות אותו, ואם עננים מסתירים אותו.</p></div></details>
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 2.7a9.3 9.3 0 1 0 0 18.6 9.3 9.3 0 0 0 0-18.6zM12 6a1.4 1.4 0 1 1 0 2.8A1.4 1.4 0 0 1 12 6zM10.75 11.4a1.25 1.25 0 0 1 2.5 0v5.2a1.25 1.25 0 0 1-2.5 0z" fill-rule="evenodd"/></svg><span>מקורות, תנאים ויצירת קשר</span></summary><div><p id="runInfo">הדגמה.</p>
       <p>תחזית עננים: ECMWF (נתונים פתוחים, CC BY 4.0). אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Mapbox, OpenFreeMap, OpenMapTiles, OpenStreetMap. גבהים: Mapterhorn (לפי המקורות שלו). שמות מקומות: GeoNames (CC BY 4.0) ו־OpenStreetMap (ODbL). נקודות תצפית: OpenStreetMap (ODbL).</p>
@@ -622,7 +631,7 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v87"></script>
+<script src="places.js?redsky-v88"></script>
 <script>
 const $ = id => document.getElementById(id);
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
@@ -1766,7 +1775,7 @@ function renderHead(sel){
   // the point's clock; when it differs from the phone's, say which one it is
   const when = (sel ? `${day(sel.t)}, ${up(sel)} ${fmtTime(sel.t)}` : `${day(t)}, ${fmtTime(t)}`) + (off ? ` <small>${tzLabel(t, tz)}</small>` : '');
   const name = esc(ptLabel());
-  setHTML('ptName', name || '<span class="wait"></span>'); setHTML('clock', when);
+  $('top').classList.toggle('mine', point.kind === 'me'); setHTML('ptName', name || '<span class="wait"></span>'); setHTML('clock', when);
 }
 // the tools: cream where the picture behind them is dark (night, satellite, or the space around the globe)
 function toneTools(){
@@ -2008,6 +2017,7 @@ let cardsClosedAt = 0;
 function closeCards(){
   let was = !$('results').hidden || $('top').classList.contains('searching'); endSearch();
   for(const [b, p] of Object.values(PANELS)) if(!$(p).hidden){ was = true; $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); }
+  document.documentElement.classList.remove('info'); typeT0 = 0; typeRun++;
   if(was) cardsClosedAt = performance.now();
   return was;
 }
@@ -2105,7 +2115,8 @@ $('searchIn').addEventListener('keydown', e => { if(e.key === 'Escape') $('searc
 const PANELS = {menu: ['menuBtn','menuPanel'], layers: ['layersBtn','layersPanel'], point: ['pointBtn','pointPanel'], fav: ['favBtn','favPanel']};
 function openPanel(k){
   for(const [n,[b,p]] of Object.entries(PANELS)){ const on = n === k && $(p).hidden; $(p).hidden = !on; $(b).setAttribute('aria-expanded', String(on)); }
-  if(k === 'point' && !$('pointPanel').hidden) renderPoint();
+  const info = !$('pointPanel').hidden; document.documentElement.classList.toggle('info', info); typeT0 = 0; typeRun++;
+  if(k === 'point' && info){ typeT0 = performance.now(); renderPoint(); }
   if(k === 'fav' && !$('favPanel').hidden) renderFavs();
   if(!$(PANELS[k][1]).hidden) endSearch();
   const [b, p] = PANELS[k]; if(!$(p).hidden) growFrom($(p), $(b));
@@ -2153,7 +2164,7 @@ $('maps').onclick = e => { const b = e.target.closest('button'); if(b && b.datas
 const TOGGLES = [
   {k:'red', name:'צבעי שקיעה על העננים', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i2" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.2) scale(.56)"/><path class="ig" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-1.3 4.6) scale(.84)"/></svg>'},
   {k:'clouds', name:'עננים (מזום רחוק)', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.7 0) scale(1.06)"/></svg>'},
-  {k:'aurora', name:'אורות הצפון', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8f7be8" d="M12 11c3 3 6 2 10 4V3.500C18 2 15 4 12 2z"/><path fill="#3fcf9c" d="M2 17c4-4 7 3.500 12 3 5-.4 8-2 8-4.500V5c-1 3-4 4-8 4-5 0-8-4-12-2z"/><path d="M2 17c4-4 7 3.500 12 3 5-.4 8-2 8-4.5" fill="none" stroke="#5ff0b4" stroke-width="1.3" stroke-linecap="round"/></svg>'},
+  {k:'aurora', name:'אורות הצפון', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="au1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6bf7a8"/><stop offset=".35" stop-color="#35d6a6"/><stop offset=".68" stop-color="#8b74f0" stop-opacity=".85"/><stop offset="1" stop-color="#a06cf0" stop-opacity="0"/></linearGradient></defs><g fill="url(#au1)"><path d="M1.2 19.61h1.15v-14.68h-1.15z"/><path d="M2.28 20.37h1.15v-16.47h-1.15z"/><path d="M3.37 20.91h1.15v-13.99h-1.15z"/><path d="M4.45 21.18h1.15v-13.84h-1.15z"/><path d="M5.54 21.14h1.15v-15.79h-1.15z"/><path d="M6.62 20.79h1.15v-13.47h-1.15z"/><path d="M7.71 20.19h1.15v-11.39h-1.15z"/><path d="M8.79 19.39h1.15v-13.22h-1.15z"/><path d="M9.87 18.5h1.15v-12.34h-1.15z"/><path d="M10.96 17.62h1.15v-9.58h-1.15z"/><path d="M12.04 16.86h1.15v-11.24h-1.15z"/><path d="M13.13 16.31h1.15v-12.53h-1.15z"/><path d="M14.21 16.03h1.15v-10.32h-1.15z"/><path d="M15.29 16.05h1.15v-11.38h-1.15z"/><path d="M16.38 16.38h1.15v-14.34h-1.15z"/><path d="M17.46 16.98h1.15v-13.12h-1.15z"/><path d="M18.55 17.77h1.15v-12.79h-1.15z"/><path d="M19.63 18.66h1.15v-15.9h-1.15z"/><path d="M20.72 19.54h1.15v-15.51h-1.15z"/><path d="M21.8 20.31h1.15v-13.38h-1.15z"/></g><path d="M1.8 19.61L2.87 20.37L3.95 20.91L5.02 21.18L6.09 21.14L7.17 20.79L8.24 20.19L9.32 19.39L10.39 18.5L11.46 17.62L12.54 16.86L13.61 16.31L14.68 16.03L15.76 16.05L16.83 16.38L17.91 16.98L18.98 17.77L20.05 18.66L21.13 19.54L22.2 20.31" fill="none" stroke="#a4ffca" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
   {k:'terrain', name:'צללי הרים (מזום קרוב)', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i2" d="M1.6 19.6 7.8 6.6c.6-1.3 2-1.3 2.7 0l2.7 5 1.2-1.4c.7-.8 1.7-.7 2.3.2l6 9.2z"/><path class="ig" d="M3.2 19.6l4.7-5.9c.6-.8 1.6-.8 2.2 0l2 2.5 1.5-1.3c.6-.6 1.5-.5 2 .1l4.2 4.6z"/></svg>'},
   {k:'vp', name:'נקודות תצפית (מזום קרוב)', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.9" cx="12" cy="12" r="2.4"/><path class="is" stroke-width="1.9" d="M7.7 7.4a6.4 6.4 0 0 0 0 9.2M16.3 7.4a6.4 6.4 0 0 1 0 9.2M4.3 4.6a10.5 10.5 0 0 0 0 14.8M19.7 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>'},
   {k:'night', name:'יום ולילה', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M9.08 5.07A8.4 8.4 0 1 0 18.40 15.23A7.1 7.1 0 0 1 9.08 5.07z"/><circle class="ig" cx="16.9" cy="7.6" r="4.8"/></svg>'},
@@ -2209,12 +2220,11 @@ function auroraLine(){
   return `<div class="fact"><span class="ic" style="color:#3fd68a">${ICON.aurora}</span><span>אורות הצפון <b>${Math.round(bestN.p)}%</b> · ב-${fmtTime(bestN.t)}</span></div>`;
 }
 const ICON = {
-  here: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="6.9"/><circle class="ig" cx="12" cy="12" r="2.7"/><path class="is" stroke-width="1.8" d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 1.8a7.3 7.3 0 0 0-7.3 7.3C4.7 14.7 12 22.4 12 22.4s7.3-7.7 7.3-13.3A7.3 7.3 0 0 0 12 1.8zM12 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/></svg>',
   peak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M5.8 10.3a6.5 6.5 0 0 1 12.4 0z"/><path class="i2" d="M5.8 13.7a6.5 6.5 0 0 0 12.4 0z"/><path class="is" stroke-width="1.7" d="M2 12h20"/></svg>',
   ridge: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ig" cx="17" cy="6.4" r="2.7"/><path class="i2" d="M12.5 19.4l4.3-6.8c.4-.6 1.1-.6 1.5 0l4.2 6.8z"/><path class="ig" d="M1.4 19.4 8.2 9c.5-.8 1.5-.8 2 0l6.8 10.4z"/></svg>',
   best: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg>',
-  aurora: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3fcf9c" d="M2 16c4-3 6 4 11 3 4-.8 5-5 9-5V3.500c-4 0-5 4-9 5C8 9.500 6 4 2 6z"/><path d="M2 16c4-3 6 4 11 3 4-.8 5-5 9-5" fill="none" stroke="#b78bff" stroke-width="1.4" stroke-linecap="round"/><path d="M8 2.500v19" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="12.5" r="1.9" fill="#fff"/></svg>',
+  aurora: '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="au2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6bf7a8"/><stop offset=".35" stop-color="#35d6a6"/><stop offset=".68" stop-color="#8b74f0" stop-opacity=".85"/><stop offset="1" stop-color="#a06cf0" stop-opacity="0"/></linearGradient></defs><g fill="url(#au2)"><path d="M1.2 19.61h1.15v-14.68h-1.15z"/><path d="M2.28 20.37h1.15v-16.47h-1.15z"/><path d="M3.37 20.91h1.15v-13.99h-1.15z"/><path d="M4.45 21.18h1.15v-13.84h-1.15z"/><path d="M5.54 21.14h1.15v-15.79h-1.15z"/><path d="M6.62 20.79h1.15v-13.47h-1.15z"/><path d="M7.71 20.19h1.15v-11.39h-1.15z"/><path d="M8.79 19.39h1.15v-13.22h-1.15z"/><path d="M9.87 18.5h1.15v-12.34h-1.15z"/><path d="M10.96 17.62h1.15v-9.58h-1.15z"/><path d="M12.04 16.86h1.15v-11.24h-1.15z"/><path d="M13.13 16.31h1.15v-12.53h-1.15z"/><path d="M14.21 16.03h1.15v-10.32h-1.15z"/><path d="M15.29 16.05h1.15v-11.38h-1.15z"/><path d="M16.38 16.38h1.15v-14.34h-1.15z"/><path d="M17.46 16.98h1.15v-13.12h-1.15z"/><path d="M18.55 17.77h1.15v-12.79h-1.15z"/><path d="M19.63 18.66h1.15v-15.9h-1.15z"/><path d="M20.72 19.54h1.15v-15.51h-1.15z"/><path d="M21.8 20.31h1.15v-13.38h-1.15z"/></g><path d="M1.8 19.61L2.87 20.37L3.95 20.91L5.02 21.18L6.09 21.14L7.17 20.79L8.24 20.19L9.32 19.39L10.39 18.5L11.46 17.62L12.54 16.86L13.61 16.31L14.68 16.03L15.76 16.05L16.83 16.38L17.91 16.98L18.98 17.77L20.05 18.66L21.13 19.54L22.2 20.31" fill="none" stroke="#a4ffca" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.9" d="M12 14.6V3M8 6.6 12 2.6l4 4M8.4 9.8H6.4a1.8 1.8 0 0 0-1.8 1.8v7.6A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.8-1.8v-7.6a1.8 1.8 0 0 0-1.8-1.8h-2"/></svg>'
 };
 // The point card: the chance at the sunrise or sunset on the bar, big; then a few short facts with icons.
@@ -2230,17 +2240,36 @@ function renderPoint(){
   const hz = horizonLine(e); if(hz) facts.push([ICON.ridge, hz]);
   if(bb && (!e || bb.t !== e.t)) facts.push([ICON.best, `הכי טוב: ${word(bb)} <b${bb.v > 80 ? ' class="tag80"' : ''} style="color:${col(bb.v)}">${bb.v}%</b>`]);
   el.innerHTML = `<button class="pt-share" id="shareBtn" title="שיתוף" aria-label="שיתוף">${ICON.share}</button>
-    <div class="pt-name"></div>
     ${e ? `<div class="pt-head"><span class="score${e.v > 80 ? ' tag80' : ''}" style="color:${e.v == null ? 'var(--muted)' : col(e.v)}">${e.v == null ? '–' : e.v + '<small>%</small>'}</span>
-      <span class="pt-when">${chanceWord(e.v)}<br><small>${word(e)} · ${fmtTime(e.t)}</small></span></div>`
+      <span class="pt-when">${chanceWord(e.v)}<br><small>${sel ? 'לשמיים אדומים' : `${word(e)}, ${fmtTime(e.t)}`}</small></span></div>`
       : '<div class="empty" style="margin-top:10px">אין זריחה או שקיעה בטווח התחזית כאן.</div>'}
     <div class="facts">${facts.map(([ic, t]) => `<div class="fact"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}${auroraLine()}</div>${point.kind === 'none' ? '<button class="help" id="noPlace">להצגת התחזית במיקום שלי</button>' : ''}`;
   $('shareBtn').onclick = openShare;
-  const nm = el.querySelector('.pt-name');
-  if(!fav && !point.name && point.naming) nm.innerHTML = '<span class="wait"></span>';
-  else nm.textContent = fav ? fav.name : (point.name ? point.name.split(',')[0] : point.kind === 'me' ? 'המיקום שלי' : 'נקודה שנבחרה');
-  if(point.kind === 'me'){ nm.insertAdjacentHTML('afterbegin', ICON.here); nm.title = 'המיקום שלי'; }
   if(point.kind === 'none') $('noPlace').onclick = () => $('locate').click();
+  if(typeT0) typeInfo();
+}
+// The details appear as if typed, about a second and a half in all. The text is laid out in full from the start and only
+// uncovered, so nothing moves; drawn again in the middle (a new number, say), it goes on from the same moment.
+let typeT0 = 0, typeRun = 0;
+function typeInfo(){
+  const el = $('pointPanel'), run = ++typeRun, walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), parts = []; let total = 0;
+  while(walk.nextNode()){ const a = walk.currentNode; if(a.data.trim()) parts.push({a, full: a.data, from: total}); total += a.data.trim() ? a.data.length : 0; }
+  for(const p of parts){ p.b = document.createElement('span'); p.b.className = 'un'; p.a.after(p.b); p.ic = p.a.parentElement.closest('.fact')?.querySelector('.ic'); p.box = p.a.parentElement.closest('.tag80'); }
+  const cur = document.createElement('i'); cur.className = 'cur'; cur.hidden = true; el.append(cur);
+  let last = null; const speed = Math.max(60, total/1.5), step = () => {
+    if(run !== typeRun) return; const n = Math.max(0, Math.floor((performance.now() - typeT0 - 160)/1000*speed)), done = n >= total;
+    for(const p of parts){ const k = Math.max(0, Math.min(p.full.length, n - p.from)), here = !done && n >= p.from && k < p.full.length;
+      p.a.data = p.full.slice(0, k); p.b.textContent = p.full.slice(k); if(here && k) last = p;
+      const first = !parts.some(q => q !== p && q.ic === p.ic && q.from < p.from); if(p.ic && first) p.ic.classList.toggle('later0', n < p.from);
+      if(p.box && !parts.some(q => q !== p && q.box === p.box && q.from < p.from)) p.box.classList.toggle('later0', n < p.from); }
+    if(last && last.a.data){      // the cursor stands after the last letter: on its left in Hebrew, on its right in numbers
+      const at = last.a.data.length, g = document.createRange(); g.setStart(last.a, at - 1); g.setEnd(last.a, at); const r = g.getBoundingClientRect(), o = el.getBoundingClientRect();
+      if(r.height && last.a.data[at - 1].trim()){ cur.hidden = false; Object.assign(cur.style, {left: (/[\d%:A-Za-z]/.test(last.a.data[at - 1]) ? r.right + 1 : r.left - 4) - o.left + 'px', top: r.top - o.top + el.scrollTop + r.height*.12 + 'px', height: r.height*.76 + 'px'}); }
+    }
+    if(!done) return requestAnimationFrame(step);
+    cur.remove(); for(const p of parts) p.b.remove(); typeT0 = 0;
+  };
+  step();
 }
 function renderFavs(){
   const el = $('favPanel');
@@ -2636,7 +2665,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v87';
+const APP_VERSION = 'redsky-v88';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2703,7 +2732,7 @@ function showHint(){
 /* ---------- guided tour: one feature at a time, an arrow from a short note to the control ---------- */
 const TOUR = [
   ['#searchBtn', 'חיפוש מקום.'],
-  ['#pointBtn', 'המקום שהתחזית מתייחסת אליו. הקשה על השם פותחת את הסיכוי באחוזים, שיא הצבע, האופק המקומי ושיתוף.'],
+  ['#pointBtn', 'המקום שהתחזית מתייחסת אליו. הקשה עליו פותחת את הסיכוי באחוזים, שיא הצבע, האופק המקומי ושיתוף.'],
   ['#favStar', 'שמירת הנקודה שנבחרה במקומות שלכם.'],
   ['#clock', 'הרגע שמוצג על המפה.'],
   ['#evs', 'הזריחות והשקיעות. הקו שמתחת לכל אחת מתמלא לפי הסיכוי; הקשה קופצת לרגע הזה.'],
@@ -3000,6 +3029,7 @@ $('knob').addEventListener('contextmenu', e => e.preventDefault());
 $('knob').addEventListener('click', e => { if(e.detail === 0) togglePlay(); });   // keyboard (Enter / Space)
 // the panels stand above the time bar and the dark reaches a little above the deck, whatever their height
 new ResizeObserver(() => document.documentElement.style.setProperty('--deck-h', $('deck').offsetHeight + 'px')).observe($('deck'));
+new ResizeObserver(() => document.documentElement.style.setProperty('--info-h', $('pointPanel').hidden ? '0px' : $('pointPanel').offsetHeight + 'px')).observe($('pointPanel'));
 new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', $('bar').offsetHeight + 'px')).observe($('bar'));
 new ResizeObserver(() => layoutEvents()).observe($('tlwrap'));
 </script>

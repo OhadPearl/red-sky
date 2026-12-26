@@ -25,11 +25,12 @@ try{ if(localStorage.getItem('redsky.godFirst') === 'true' && !sessionStorage.ge
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Shmul";src:url("fonts/shmul.ttf") format("truetype");font-display:swap}      /* Ohad's own hand, for the big headings */
 /* One look for the whole app (the same names and values as in map.html): solid night blue at the edges, the picture between them.
    Flat colours only: night, red, amber, blue and cream, without gradients or shadows. What is written on red, amber or blue is in night. */
 :root{--accent:#f0642e;--night:#0a1424;--panel:#182540;--red:#f0642e;--amber:#ffb066;--blue:#93a0cc;
   --fg:#fff6ea;--sand:#ffc79c;--muted:#b9bfd2;--line:rgba(255,226,190,.18);--track:rgba(255,236,210,.14);--good:#ff8a4c;--mid:#ffb066;
-  --f:"Ohad Square",system-ui,-apple-system,sans-serif;--sat:env(safe-area-inset-top,0px);--sab:max(10px,calc(env(safe-area-inset-bottom,0px) - 2px));--deck-h:240px;color-scheme:dark}
+  --h:"Shmul","Ohad Square",sans-serif;--f:"Ohad Square",system-ui,-apple-system,sans-serif;--sat:env(safe-area-inset-top,0px);--sab:max(10px,calc(env(safe-area-inset-bottom,0px) - 2px));--deck-h:240px;color-scheme:dark}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--night);-webkit-text-size-adjust:100%}
@@ -46,7 +47,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .hdr{position:absolute;z-index:4;top:0;left:0;right:0;padding:calc(var(--sat) + 8px) 20px 12px;background:var(--night);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
 .hdr>div{min-width:0;}
 .hn{display:flex;align-items:center;gap:4px}
-.hdr h1{margin:0;min-width:0;font:500 31px/1.15 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr h1{margin:0;min-width:0;font:400 32px/1.15 var(--h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hdr p{margin:2px 0 0;font-size:16px;line-height:1.35;color:var(--sand)}      /* no tabular-nums on words: iOS then draws the line away from its edge */
 .bare{flex:none;width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;margin:-4px 0}
 .bare svg{width:27px;height:27px;}
@@ -156,7 +157,7 @@ td button[aria-pressed="true"] span{color:var(--fg)}
 .top{position:relative;display:block;width:100%;height:238px;text-align:start;overflow:hidden;background:var(--blue);color:var(--night)}
 .top.hi{background:var(--red)}.top.md{background:var(--amber)}.top .pic{top:76px;height:162px}
 .in{position:absolute;z-index:2;top:12px;right:20px;left:18px;display:flex;justify-content:space-between;align-items:last baseline}
-.pl{display:flex;align-items:center;gap:7px;font:500 25px/1.15 var(--f)}
+.pl{display:flex;align-items:center;gap:7px;font:400 27px/1.15 var(--h)}
 .pl svg{width:20px;height:20px;flex:none;--g:var(--night)}
 .when{display:block;margin-top:2px;font-size:15.5px}
 .top .pct{font-size:38px;line-height:1;padding:3px 0 0;color:var(--night);letter-spacing:-.03em;}
@@ -230,8 +231,8 @@ dialog p{margin:0 0 12px}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v87"></script>
-<script src="skies.js?redsky-v87"></script>
+<script src="intro.js?redsky-v88"></script>
+<script src="skies.js?redsky-v88"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -288,7 +289,7 @@ dialog p{margin:0 0 12px}
 
 <!-- native config -->
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
-<script src="places.js?redsky-v87"></script>
+<script src="places.js?redsky-v88"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('redsky.' + k, JSON.stringify(v)); }catch(e){} } };
@@ -752,7 +753,7 @@ addEventListener('keydown', e => { if(e.key === 'Escape' && step >= 0) tour(-1);
 const due = setInterval(() => { if(store.get('tour', null) !== 'due') return clearInterval(due); if(step < 0 && meta && G && now === 'home' && !document.getElementById('intro') && !document.querySelector('dialog[open]') && $('menu').hidden){ clearInterval(due); tour(0); } }, 400);
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v87';
+const APP_VERSION = 'redsky-v88';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
