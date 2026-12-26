@@ -55,18 +55,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 #star svg{width:24px;height:24px}
 
 /* ---------- the first screen: the chance over the country, and a pin for every place ---------- */
-.land{position:absolute;inset:0;overflow:hidden}      /* a drawing: it does not move */
-.world{position:relative;width:100%;height:100%;overflow:hidden}
+.land{position:absolute;inset:0;overflow:hidden}      /* a still picture of the whole country */
+.world{position:relative;width:100%;overflow:hidden}
 .world canvas,.world>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sun{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center;transition:opacity .3s}
 .sun svg{width:20px;height:26px;margin-top:-26px;fill:#fff}      /* the point of the pin is the place */
 .sun:active svg{transform:scale(1.15);transform-origin:50% 100%}
-.sun span{position:absolute;top:calc(50% - 13px + var(--dy,0px));transform:translateY(-50%);white-space:nowrap;font:700 16px/1.12 var(--f);color:var(--night);text-align:start}
+.sun span{position:absolute;top:calc(50% - 13px);transform:translateY(-50%);white-space:nowrap;font:700 16px/1.12 var(--f);color:var(--night);text-align:start}
 .sun span b{display:block;font-weight:500;font-size:15px}
-.sun .l{right:var(--far,38px)}.sun .r{left:var(--far,38px);text-align:end}
+.sun .l{right:38px}.sun .r{left:38px}.sun .u{left:50%;top:calc(50% + 3px);transform:translateX(-50%);text-align:center}.sun .u b.top80{margin-inline:auto}
 /* a chance above 80% is a red tile with a cream number, so that a rare day leaps to the eye; on the orange of the map a white tag */
 .sun b.top80{width:max-content;padding:1px 5px;margin-top:1px;border-radius:4px;background:#fff;color:#c43a1c;font-weight:700;font-size:14px;line-height:1.05}
 .sun.low span{font-weight:500;font-size:15px;}
+.sun.low b{display:none}
 .sun.me svg{fill:#c43a1c}.nm.me svg{fill:#c43a1c}
 .world.wait .sun{opacity:0}
 /* the tools float over the map, in the night of the names on it */
@@ -84,11 +85,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .tools .busy svg{animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{to{opacity:.35}}
 
-/* below: my place and its number, then the choice of the days on solid night */
-.deck{position:absolute;z-index:4;left:0;right:0;bottom:0;background:var(--night)}
+/* below: my place and its number over the foot of the map, then the choice of the days on solid night */
+.deck{position:absolute;z-index:4;left:0;right:0;bottom:0;pointer-events:none}
 .deck>*{pointer-events:auto}
 .days{background:var(--night);padding:12px 0 calc(var(--sab) + 4px)}
-.deck .chance{position:relative;padding:16px 20px 10px;background:var(--night)}
+.deck .chance{position:relative;padding:20px 20px 10px}
+/* the night of the days dissolves into the map behind the number */
+.deck .chance::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-34px;bottom:-1px;pointer-events:none;background:linear-gradient(to top,rgb(10 20 36) 0,rgb(10 20 36/.95) 22%,rgb(10 20 36/.84) 45%,rgb(10 20 36/.6) 66%,rgb(10 20 36/.24) 85%,rgb(10 20 36/0))}
 .nm{display:flex;align-items:center;gap:7px}.nm svg{flex:none;width:15px;height:19.5px;fill:#fff}
 .chance{width:100%;display:flex;align-items:flex-end;gap:16px;padding:0 20px 14px;text-align:start}      /* the number on the right, its place beside it */
 .chance{align-items:last baseline}      /* the number stands on the last line of the words */
@@ -214,10 +217,10 @@ dialog p{margin:0 0 12px}
 .hit em{font:500 19px var(--f)}
 .hit svg{width:22px;height:22px;flex:none}
 .hits p{margin:0;padding:14px 8px;border-top:1px solid var(--line);color:var(--muted)}
-@media (min-width:760px){.bar,.seg{max-width:628px;margin-left:auto;margin-right:auto}.chance{max-width:660px;margin:0 auto}.info .chance{max-width:none}}
+@media (min-width:760px){.deck .chance::before{left:-100vw;right:-100vw}.bar,.seg{max-width:628px;margin-left:auto;margin-right:auto}.chance{max-width:660px;margin:0 auto}.info .chance{max-width:none}}
 @media (max-height:520px){:root{--deck-h:168px}.pct{font-size:50px}.chance{padding-bottom:6px}.scene{height:240px}.hdr h1{font-size:25px}}
-/* a phone lying on its side: the drawing on the left, the numbers beside it */
-@media (max-height:520px) and (min-width:640px){.land{right:50%}#home>.hdr{z-index:5}#home>.tools{right:calc(50% + 6px);bottom:8px;max-height:calc(100% - var(--sat) - 92px)}.deck{left:50%;top:0;display:flex;flex-direction:column;justify-content:flex-end}.seg{margin:0 20px 8px}}
+/* a phone lying on its side: the map on the left, the numbers beside it */
+@media (max-height:520px) and (min-width:640px){.land{right:50%}#home>.hdr{z-index:5}#home>.tools{right:calc(50% + 6px);bottom:8px;max-height:calc(100% - var(--sat) - 92px)}.deck{left:50%;top:0;display:flex;flex-direction:column;justify-content:flex-end;background:var(--night)}.deck .chance::before{display:none}.seg{margin:0 20px 8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   /* less motion: the globe hardly sways, the star only lights up in its place */
   .god{--sw:4deg;--dr:.4px;--tw:1}.god :is(.gb,.c1,.c2){animation-duration:6s!important}.god .st{animation-duration:4s!important}
@@ -225,14 +228,14 @@ dialog p{margin:0 0 12px}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v92"></script>
-<script src="skies.js?redsky-v92"></script>
+<script src="intro.js?redsky-v93"></script>
+<script src="skies.js?redsky-v93"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
 </defs></svg>
 <main class="view" id="home">
-  <div class="land" id="land"><div class="world wait" id="world"><svg id="back" aria-hidden="true"></svg><canvas id="heat"></canvas><svg id="lines" aria-hidden="true"></svg><div id="suns"></div></div></div>
+  <div class="land" id="land"><div class="world wait" id="world"><canvas id="heat"></canvas><svg id="lines" aria-hidden="true"></svg><div id="suns"></div></div></div>
   <header class="hdr"><div><h1 id="moment">שמיים אדומים</h1><p id="sub">טוען את התחזית…</p></div>
     <button class="bare" id="findBtn" aria-label="חיפוש מקום" title="חיפוש מקום"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="2" cx="10.2" cy="10.2" r="6.9"/><path class="is" stroke-width="2.3" d="m15.4 15.4 5.5 5.5"/></svg></button></header>
   <nav class="tools" aria-label="כלים">
@@ -282,7 +285,7 @@ dialog p{margin:0 0 12px}
 
 <!-- native config -->
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
-<script src="places.js?redsky-v92"></script>
+<script src="places.js?redsky-v93"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('redsky.' + k, JSON.stringify(v)); }catch(e){} } };
@@ -410,15 +413,13 @@ const pct = v => `<span class="pct${v > 80 ? ' top80' : v >= 55 ? '' : v >= 30 ?
 const moment = (e, tz) => `${day(e.t, tz)} ב${what(e)}`;
 const bestOf = ev => ev.filter(e => e.v != null).sort((a, b) => b.v - a.v || a.t - b.t)[0] || ev[0];
 
-/* ---------- the first screen: a drawing of the country, a pin for each place ---------- */
+/* ---------- the first screen: the country, a pin for each place ---------- */
 const TOWNS = [['תל אביב', 32.08, 34.78], ['ירושלים', 31.778, 35.22], ['חיפה', 32.813, 34.999], ['אילת', 29.558, 34.948], ['באר שבע', 31.252, 34.791], ['טבריה', 32.79, 35.53], ['ים המלח', 31.2, 35.36],
   ['מצפה רמון', 30.61, 34.8], ['מטולה', 33.279, 35.578], ['נתניה', 32.33, 34.853], ['אשקלון', 31.669, 34.571]].map(([name, lat, lon], i) => ({id: 't' + i, name, lat, lon, tz: IL}));
-// the shore of the drawing's sea, beside the country's own; lat, lon
-const SOUTH = [[31, 28], [31, 30], [31.05, 31.5], [31.05, 32.6], [31.08, 33.2], [31.13, 33.7], [31.21, 34.05], [31.25, 34.3]], NORTH = [[33.05, 35.15], [33.09, 35.1], [33.27, 35.19], [33.4, 35.25], [33.56, 35.36], [33.75, 35.44], [33.9, 35.47], [34.1, 35.64], [34.45, 35.8], [35.6, 35.75], [38, 36]];
-// the land of the drawing, from the sea to the Jordan: the line of places.js, and between its two ends in the valley the river
-const LAND = (() => { const p = []; for(let i = 0; i < IL_LINE.length; i += 2) p.push([IL_LINE[i + 1], IL_LINE[i]]); const a = p.findIndex(q => q[1] === 35.573 && q[0] === 32.457), b = p.findIndex(q => q[1] === 35.459 && q[0] === 31.492);
-  return [...p.slice(0, a + 1), [32.38, 35.565], [32.25, 35.572], [32.12, 35.555], [32, 35.525], [31.87, 35.545], [31.76, 35.54], [31.62, 35.5], ...p.slice(b)].filter(q => ![33.334, 33.273, 33.343].includes(q[0])); })();
-const LAKES = [[[31.76, 35.5], [31.6, 35.56], [31.35, 35.56], [31.2, 35.52], [31.05, 35.42], [31.06, 35.38], [31.25, 35.4], [31.45, 35.4], [31.7, 35.46]], [[32.89, 35.6], [32.85, 35.64], [32.75, 35.63], [32.71, 35.58], [32.8, 35.53], [32.87, 35.54]]];
+// the shore: Israel's from places.js, and roughly on to both sides; lat, lon
+const SHORE = [[31, 0], [31, 30], [31.05, 31.5], [31.05, 32.6], [31.08, 33.2], [31.13, 33.7], [31.21, 34.05], [31.33, 34.22], [31.42, 34.33], [31.53, 34.43], ...IL_LINE.slice(10, 32).reduce((a, x, i, l) => i % 2 ? a : [...a, [l[i + 1], x]], []), [33.09, 35.1], [33.27, 35.19], [33.4, 35.25], [33.56, 35.36], [33.75, 35.44], [33.9, 35.47], [34.1, 35.64], [34.45, 35.8], [35.6, 35.75]];
+const LAKES = [[[31.76, 35.5], [31.6, 35.56], [31.35, 35.56], [31.2, 35.52], [31.05, 35.42], [31.06, 35.38], [31.25, 35.4], [31.45, 35.4], [31.7, 35.46]], [[32.89, 35.6], [32.85, 35.64], [32.75, 35.63], [32.71, 35.58], [32.8, 35.53], [32.87, 35.54]],
+  [[29.55, 34.96], [29.54, 35], [29.35, 34.95], [29, 34.83], [27.5, 34.6], [27.5, 34.3], [29, 34.66], [29.3, 34.73], [29.49, 34.9]]];
 const HEAT = [[0, ['#8492c4']], [25, ['#b592a4']], [45, ['#f2a066']], [60, ['#f5823f']], [80, ['#ec5a26']], [100, ['#e24a1c']]], RAMP = Array.from({length: 101}, (_, v) => { const h = between(HEAT, v)[0]; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); });
 const DROP = `<svg viewBox="0 0 20 26" aria-hidden="true"><path fill-rule="evenodd" d="M10 0a10 10 0 0 0-10 10c0 7 10 16 10 16s10-9 10-16A10 10 0 0 0 10 0zm0 6.2a3.8 3.8 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600z"/></svg>`;      // the pin of the map, also beside the name of my place
 const PX = 5; let G = null, sel = null, chosen = false, dots = [], fields = {}, shown = null, tween = 0;
@@ -427,33 +428,26 @@ const valueAt = (p, k) => { const R = meta.region, b = bestNear(p.cells || (p.ce
 const ref = () => { const p = me && meta && places().find(x => x.id === 'here'); return p && p.lat != null && eventsAt(p).length ? {...p, tz: p.tz || IL} : TOWNS[0]; };
 function measure(){
   const w = $('land').clientWidth, h = innerHeight; if(!w || !h) return false;
-  const deck = $('deck').offsetHeight || 240, side = w < innerWidth - 1, top = $('home').querySelector('.hdr').getBoundingClientRect().bottom, H = side ? h : h - deck, K = Math.max(40, Math.min((H - top - 24)/4.75, w*.25)), KX = K*.855, x0 = w*.485, y0 = top + (H - top - 3.92*K)/2 + 4;
+  const deck = $('deck').offsetHeight || 240, side = w < innerWidth - 1, head = $('home').querySelector('.hdr').getBoundingClientRect().bottom, low = side ? h - 8 : h - deck - 20, top = head + 40, K = Math.max(40, Math.min(170, (low - top)/3.8, w*.3)), KX = K*.87, x0 = Math.min(w*.47, w/2 - 10), y0 = top + (low - top - 3.8*K)/2;      // from Metula to Eilat, above the numbers
   document.documentElement.style.setProperty('--deck-h', deck + 'px');
-  const Y = la => y0 + (33.41 - la)*K, X = lo => x0 + (lo - 35.05)*KX, id = [w, h, Math.round(top), deck].join(); if(G && G.id === id) return false;
-  G = {id, w, h, H, top, K, KX, X, Y, deck, cols: Math.ceil(w/PX) + 1, rows: Math.ceil(H/PX) + 1}; fields = {}; shown = null;
-  $('heat').width = G.cols; $('heat').height = G.rows;
-  const pts = (a, o = 0) => a.map(([la, lo]) => [X(lo) + o, Y(la) + o]), line = a => pts(a).map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
-  const round = (a, o) => { const p = pts(a, o), mid = i => { const q = p[i % p.length], r = p[(i + 1) % p.length]; return [(q[0] + r[0])/2, (q[1] + r[1])/2]; }, f = q => q.map(v => v.toFixed(1)).join(' '); return 'M' + f(mid(0)) + p.map((q, i) => 'Q' + f(p[(i + 1) % p.length]) + ' ' + f(mid(i + 1))).join('') + 'z'; };
-  $('heat').style.cssText = `width:${G.cols*PX}px;height:${G.rows*PX}px;margin:${-PX/2}px;right:auto;clip-path:path("${round(LAND, PX/2)}")`;      // the forecast colours the country only
-  for(const s of ['back', 'lines']) $(s).setAttribute('viewBox', `0 0 ${w} ${h}`);
-  const E = w + 500;
-  $('back').innerHTML = `<path d="M-500 0H${E}V${h}H-500z" fill="#6a7bb6"/><path d="M-500 ${Y(31)}L${line(SOUTH)}L${line([[31.25, 35], [33.05, 35.2]])}L${line(NORTH)}L${E} -900V${h + 900}H-500z" fill="#d9c3b4"/><path d="M${line([[29.56, 34.96], [29.5, 35.02], [29.2, 34.96], [28, 34.75], [28, 34.45], [29.2, 34.8]])}z" fill="#6a7bb6"/><g id="far"></g>`;
-  $('lines').innerHTML = `${LAKES.map(a => `<path d="${round(a, 0)}" fill="#4d62a0"/>`).join('')}<g id="near"></g>`;
+  const Y = la => y0 + (33.28 - la)*K, X = lo => x0 + (lo - 34.95)*KX, H = h;
+  const id = [w, h, Math.round(top), deck].join(); if(G && G.id === id) return false;
+  G = {id, w, h, H, low, head, K, KX, X, Y, deck, cols: Math.ceil(w/PX) + 1, rows: Math.ceil(H/PX) + 1}; fields = {}; shown = null;
+  $('world').style.height = H + 'px'; $('heat').width = G.cols; $('heat').height = G.rows; $('heat').style.cssText = `width:${G.cols*PX}px;height:${G.rows*PX}px;margin:${-PX/2}px`;
+  const line = a => a.map(([la, lo]) => X(lo).toFixed(1) + ' ' + Y(la).toFixed(1)).join('L'), sea = line(SHORE), far = w + 900;
+  $('lines').setAttribute('viewBox', `0 0 ${w} ${H}`);
+  $('lines').innerHTML = `<path d="M${sea}L${far} -900L${far} ${H + 900}L-3000 ${H + 900}z" fill="#fff0d8" opacity=".2"/><path d="M${sea}" fill="none" stroke="#0a1424" stroke-width="1.8" stroke-linejoin="round"/>${LAKES.map(a => `<path d="M${line(a)}z" fill="#5f74ab"/>`).join('')}`;
   return true;
-}
-// how far the country reaches at height y: its west and east edge
-function edges(y){
-  let a = Infinity, b = -Infinity;
-  for(let i = 0; i < LAND.length; i++){ const p = LAND[i], q = LAND[(i + 1) % LAND.length], y1 = G.Y(p[0]), y2 = G.Y(q[0]); if((y1 > y) === (y2 > y)) continue; const x = G.X(p[1]) + (G.X(q[1]) - G.X(p[1]))*(y - y1)/(y2 - y1); a = Math.min(a, x); b = Math.max(b, x); }
-  return [a, b];
 }
 // the chance over the whole picture for event k: the region's grid, drawn smooth (cubic B-spline, first along each row and then down)
 function field(k){
   if(fields[k]) return fields[k];
   const R = meta.region, {cols, rows} = G, tmp = new Float32Array(R.nLat*cols), out = new Float32Array(cols*rows), base = k*R.nLat*R.nLon;
+  // beyond the fine grid the picture goes on from its edge, and fades to calm within a degree and a half
+  const past = (g, n) => Math.max(0, 1 - Math.max(0, -g, g - n + 1)*R.res/1.5), lonOf = x => (34.95 + (x*PX - G.X(34.95))/G.KX - R.lon0)/R.res, latOf = y => (33.28 - (y*PX - G.Y(33.28))/G.K - R.lat0)/R.res;
   const taps = (g, n) => { const i = Math.floor(g), t = g - i, u = 1 - t, c = j => Math.max(0, Math.min(n - 1, i + j)); return [[c(-1), u*u*u/6], [c(0), (3*t*t*t - 6*t*t + 4)/6], [c(1), (3*u*u*u - 6*u*u + 4)/6], [c(2), t*t*t/6]]; };
-  for(let x = 0; x < cols; x++){ const T = taps((34.95 + (x*PX - G.X(34.95))/G.KX - R.lon0)/R.res, R.nLon); for(let i = 0; i < R.nLat; i++){ let s = 0; for(const [j, w] of T){ const v = region[base + i*R.nLon + j]; if(v !== 255) s += v*w; } tmp[i*cols + x] = s; } }
-  for(let y = 0; y < rows; y++){ const T = taps((33.41 - (y*PX - G.Y(33.41))/G.K - R.lat0)/R.res, R.nLat); for(let x = 0; x < cols; x++){ let s = 0; for(const [i, w] of T) s += tmp[i*cols + x]*w; out[y*cols + x] = s; } }
+  for(let x = 0; x < cols; x++){ const T = taps(lonOf(x), R.nLon), q = past(lonOf(x), R.nLon); for(let i = 0; i < R.nLat; i++){ let s = 0; for(const [j, w] of T){ const v = region[base + i*R.nLon + j]; if(v !== 255) s += v*w; } tmp[i*cols + x] = s*q; } }
+  for(let y = 0; y < rows; y++){ const T = taps(latOf(y), R.nLat), q = past(latOf(y), R.nLat); for(let x = 0; x < cols; x++){ let s = 0; for(const [i, w] of T) s += tmp[i*cols + x]*w; out[y*cols + x] = s*q; } }
   return fields[k] = out;
 }
 function paint(f){
@@ -461,27 +455,19 @@ function paint(f){
   for(let i = 0, j = 0; i < f.length; i++, j += 4){ const p = Math.max(0, Math.min(99.99, f[i])), n = p | 0, t = p - n, a = RAMP[n], b = RAMP[n + 1]; d[j] = a[0] + (b[0] - a[0])*t; d[j + 1] = a[1] + (b[1] - a[1])*t; d[j + 2] = a[2] + (b[2] - a[2])*t; d[j + 3] = 255; }
   c.putImageData(im, 0, 0);
 }
-// which places get a pin: mine, the saved ones, then the known towns, as long as there is room around them. A name stands outside
-// the country, at the end of a dotted line; and the rest of the drawing (waves and a small boat) only where nothing else is
+// which places get a pin: mine, the saved ones, then the known towns, as long as there is room around them
 function placeSuns(){
-  const {w, H, X, Y} = G, r = w - ($('menuBtn').getBoundingClientRect().left || w - 54), taken = [[w - r - 4, H - 200, w, H]], out = [], hit = b => taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
+  const taken = [], out = [], box = (x, y, side, n) => { const w = n.length*9 + 34; if(side === 'u') return [x - n.length*4.5 - 2, y - 26, x + n.length*4.5 + 2, y + 37]; return side === 'l' ? [x - w, y - 31, x + 14, y + 7] : [x - 14, y - 31, x + w, y + 7]; }, hit = b => taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
   const mine = places().filter(p => p.lat != null && inRegion(p)), all = [...mine.filter(p => p.id === 'here'), ...TOWNS.slice(0, 5), ...mine.filter(p => p.fav), ...TOWNS.slice(5)];
   for(const p of all){
     if(out.some(q => kmBetween(q, p) < 6 || q.name === p.name)) continue;
-    const x = X(p.lon), y = Y(p.lat); if(x < 12 || x > w - 12 || y < G.top + 22 || y > H) continue;
-    const E = [y - 26, y - 13, y].map(edges), a = Math.min(...E.map(e => e[0])), b = Math.max(...E.map(e => e[1])), n = p.name.length*9 + 4;
-    const at = {l: Math.max(16, x - a + 9), r: Math.max(16, b - x + (p.lat < 31.78 && p.lat > 31 ? 17 : 9))}, box = (s, d) => s === 'l' ? [x - at.l - n, y - 31 + d, x - at.l, y + 5 + d] : [x + at.r, y - 31 + d, x + at.r + n, y + 5 + d];
-    const [side, dy] = (x - a <= b - x || p.lat < 31.4 ? ['l', 'r'] : ['r', 'l']).filter(s => at[s] < 90).flatMap(s => [0, -6, 6, -12, 12].map(d => [s, d])).find(([s, d]) => { const q = box(s, d); return q[0] > 4 && q[2] < w - 4 && q[1] > G.top - 2 && !hit(q); }) || ['', 0];
-    if(hit([x - 9, y - 24, x + 9, y]) && !(p.fav || p.id === 'here') || !side && !(p.fav || p.id === 'here')) continue;
-    if(side) taken.push(box(side, dy)); taken.push([x - 11, y - 26, x + 11, y + 2]); out.push({...p, x, y, side, dy, far: at[side]});
+    const x = G.X(p.lon), y = G.Y(p.lat); if(x < 12 || x > G.w - 12 || y < G.head + 20 || y > G.low + 12) continue;
+    const west = p.lon < 34.9 + Math.max(0, p.lat - 32)*.13, sides = (p.name === 'באר שבע' ? ['u', 'l', 'r'] : west ? ['l', 'r'] : ['r', 'l']).filter(s => { const b = box(x, y, s, p.name); return b[0] > 0 && b[2] < G.w && !hit(b); });
+    if(!sides.length && !(p.fav || p.id === 'here')) continue;
+    const side = sides[0] || ''; taken.push(side ? box(x, y, side, p.name) : [x - 13, y - 26, x + 13, y + 3]); out.push({...p, x, y, side});
   }
-  $('suns').innerHTML = out.map((p, i) => `<button class="sun${p.id === 'here' ? ' me' : ''}" data-sun="${i}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px${p.side ? `;--far:${(22 + p.far).toFixed(1)}px;--dy:${p.dy}px` : ''}">${DROP}${p.side ? `<span class="${p.side}">${esc(p.name)}<b></b></span>` : ''}</button>`).join('');
+  $('suns').innerHTML = out.map((p, i) => `<button class="sun${p.id === 'here' ? ' me' : ''}" data-sun="${i}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px">${DROP}${p.side ? `<span class="${p.side}">${esc(p.name)}<b></b></span>` : ''}</button>`).join('');
   dots = out.map((p, i) => ({p, el: $('suns').children[i]}));
-  const N = '#0a1424', free = b => !hit(b) && taken.push(b), put = (x, y, s) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${s}</g>`;
-  const near = out.filter(p => p.side && p.far > 24).map(p => { const s = p.side === 'l' ? -1 : 1; return `<path d="M${(p.x + s*11).toFixed(1)} ${(p.y - 15).toFixed(1)}H${(p.x + s*(p.far - 4)).toFixed(1)}" stroke="${N}" stroke-width="1.4" stroke-dasharray=".1 4" stroke-linecap="round"/>`; }).join(''); let far = '';
-  for(const [la, lo] of [[32.62, 33.65], [32.45, 33.5], [31.9, 33.45], [33, 33.8]]){ const x = Math.max(30, X(lo)), y = Y(la); if(free([x - 16, y - 28, x + 16, y + 8])){ far += put(x, y, `<g transform="scale(.6)"><path d="M-13 0h26l-5 7H-8z" fill="${N}"/><path d="M-1-2V-24L-13-2z" fill="#fff6ea"/><path d="M2-2V-19L11-2z" fill="#ffb066"/></g>`); break; } }
-  for(let y = G.top + 34, i = 0; y < Y(31.42); y += 37, i++) for(let x = 12 + i % 2*44; x < Math.min(w, edges(Math.max(y, Y(33.05)))[0]) - 40; x += 92) if(free([x - 3, y - 6, x + 27, y + 6])) far += `<path d="M${x} ${y}q4-4 8 0t8 0 8 0" fill="none" stroke="#fff6ea" stroke-width="1.7" stroke-linecap="round" opacity=".5"/>`;
-  $('near').innerHTML = near; $('far').innerHTML = far;
 }
 let sunsFor = '';
 function drawHome(){
@@ -512,7 +498,6 @@ let focus = null;
 // God Mode opens at the moment that is chosen here
 for(const a of document.querySelectorAll('a[href="map.html#god"]')) a.addEventListener('click', () => { try{ const e = meta && eventsAt(ref()).find(x => x.k === sel); if(e) sessionStorage.setItem('redskyOpen', JSON.stringify({t: e.t})); }catch(err){} });
 function reveal(smooth){ const b = $('bar'), on = b.querySelector('[aria-pressed="true"]'); if(!on) return; const r = on.getBoundingClientRect(), w = b.getBoundingClientRect(); b.scrollBy({left: r.left + r.width/2 - w.left - w.width/2, behavior: smooth ? 'smooth' : 'auto'}); }
-// Eilat lies under the numbers until the map is moved: its name waits there
 const pick = k => { sel = k; chosen = true; haptic(.3); drawHome(); reveal(true); };
 $('bar').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b) pick(+b.dataset.k); });
 // the same day at its other end; when that has passed (or is not in the forecast yet), the nearest one
@@ -727,7 +712,7 @@ $('install').onclick = async () => {
 
 /* ---------- the tour: at the very first opening, and from the menu ---------- */
 const TOUR = [
-  {on: () => { const t = $('home').querySelector('.hdr').getBoundingClientRect().bottom, d = G ? G.H : innerHeight/2; return {left: 6, top: t + 6, width: $('land').clientWidth - 12, height: d - t - 6}; }, h: 'המפה', t: 'ככל שאזור כתום ואדום יותר, הסיכוי שם לשמיים אדומים גבוה יותר. נגיעה ביישוב פותחת את התחזית שלו.'},
+  {on: () => { const t = $('home').querySelector('.hdr').getBoundingClientRect().bottom, d = $('land').clientWidth < innerWidth - 1 ? innerHeight - 6 : $('deck').getBoundingClientRect().top; return {left: 6, top: t + 6, width: $('land').clientWidth - 12, height: d - t - 6}; }, h: 'המפה', t: 'ככל שאזור כתום ואדום יותר, הסיכוי שם לשמיים אדומים גבוה יותר. נגיעה ביישוב פותחת את התחזית שלו.'},
   {on: '#best', h: 'הסיכוי איפה שאתם', t: 'זה הסיכוי לשמיים אדומים במקום שבו אתם נמצאים. נגיעה בו פותחת את כל הימים.', here: 'עד שתאשרו גישה למיקום, מופיע כאן הסיכוי בתל אביב. המיקום נשמר רק בטלפון.'},
   {on: '.days', h: 'מתי', t: 'בוחרים זריחה או שקיעה, ואז יום. המפה והמספר משתנים לפי הבחירה.'},
   {on: '#mineBtn', h: 'המקומות שלי', t: 'כאן נשמרים המקומות שאתם אוהבים, כל אחד עם הרגע הכי יפה שלו בימים הקרובים.'},
@@ -756,7 +741,7 @@ addEventListener('keydown', e => { if(e.key === 'Escape' && step >= 0) tour(-1);
 const due = setInterval(() => { if(store.get('tour', null) !== 'due') return clearInterval(due); if(step < 0 && meta && G && now === 'home' && !document.getElementById('intro') && !document.querySelector('dialog[open]') && $('menu').hidden){ clearInterval(due); tour(0); } }, 400);
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v92';
+const APP_VERSION = 'redsky-v93';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});

@@ -151,10 +151,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .panel h3:not(:first-child){margin-top:14px}
 .maps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .maps button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:var(--muted)}
-.maps .th{width:100%;aspect-ratio:1;border-radius:10px;background-size:cover;background-position:center;border:2px solid transparent;box-sizing:border-box}
+.maps .th{width:100%;aspect-ratio:3/2;border-radius:10px;background-size:cover;background-position:center;border:2px solid transparent;box-sizing:border-box}
 .maps button[aria-pressed="true"]{color:var(--fg);font-weight:500}
 .maps button[aria-pressed="true"] .th{border-color:var(--accent)}
-.tog{display:flex;align-items:center;gap:8px;width:100%;padding:8px 2px;font-size:15px;text-align:start}
+.tog{display:flex;align-items:center;gap:8px;width:100%;padding:6px 2px;font-size:15px;text-align:start}
 .tog .ic{width:32px;height:32px;display:grid;place-items:center;flex:none}
 .tog .ic svg{width:26px;height:26px}
 .tog .nm{flex:1}
@@ -163,6 +163,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .sw::after{content:"";position:absolute;top:2px;bottom:2px;right:2px;left:16px;border-radius:8px;background:#fff;transition:right .13s ease-out,left .28s ease-out}
 .tog[aria-checked="true"] .sw{background:var(--accent)}
 .tog[aria-checked="true"] .sw::after{right:16px;left:2px;transition:left .13s ease-out,right .28s ease-out}
+.alts{display:flex;gap:6px;margin:0 0 6px;padding:0 42px 0 2px}
+.alts button{flex:1;min-height:36px;border-radius:9px;background:var(--line);color:var(--muted);font-size:14px;transition:background .15s,color .15s}
+.alts button[aria-pressed="true"]{background:var(--accent);color:var(--night);font-weight:700}
 .legend{font-size:13px;color:var(--muted);margin-top:10px}
 .legend .bar{height:8px;border-radius:4px;margin:4px 0 2px;background:linear-gradient(to left,rgba(255,150,60,.95) 25%,rgba(255,150,60,.65) 0 50%,rgba(255,150,60,.38) 0 75%,rgba(255,150,60,.15) 0)}
 .legend .ticks{display:flex;justify-content:space-between;direction:ltr;font-size:12px}
@@ -419,7 +422,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v92"></script>
+<script src="intro.js?redsky-v93"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -475,20 +478,17 @@ const godGate = (() => {
     if(auto && !done && !failed) acc += (T*Math.min(.97, part) - acc)*.07;
     const t = (now - t0)/1000, k = Math.min(1, Math.abs(acc)/T), hot = mixc([255, 190, 110], [255, 52, 38], k), lon0 = (34 + (still ? 0 : t*2) - acc*R2D*.5)/R2D, S = Math.sin(.42), C = Math.cos(.42);
     c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; for(const [x, y, q, o] of stars){ c.globalAlpha = o; c.fillRect(x, y, q, q); } c.globalAlpha = 1;
-    // flat: the sea, the land, and a stripe of red between day and night
-
+    // flat: the sea and the land
     c.save(); c.beginPath(); c.arc(X, Y, R, 0, T); c.clip();
     c.fillStyle = '#3f74b5'; c.fillRect(X - R, Y - R, 2*R, 2*R);
     const px = img.data, sh = (((lon0*R2D*4) % FW) + FW) % FW + FW;
     for(let n = 0; n < row.length; n++){ if(row[n] < 0) continue; const m = n*4; px[m] = 111; px[m + 1] = 174; px[m + 2] = 116; px[m + 3] = flat[row[n] + ((col[n] + sh) | 0) % FW]; }
     bc.putImageData(img, 0, 0); c.drawImage(ball, X - R, Y - R, 2*R, 2*R);
-    // bands of cloud drifting over it; the ones near the line of dusk take the colour
+    // bands of cloud drifting over it; they redden on the way around
     for(let i = 0; i < 13; i++){ const la = ((i*47) % 130 - 62)/R2D, l = ((i*101) % 360)/R2D - lon0*1.15, z = Math.sin(la)*S + Math.cos(la)*Math.cos(l)*C; if(z < .12) continue;
-      const x = Math.cos(la)*Math.sin(l), y = Math.sin(la)*C - Math.cos(la)*Math.cos(l)*S, near = Math.max(0, 1 - Math.abs(x*.94 - y*.34 - .18)/.45)*k;
+      const x = Math.cos(la)*Math.sin(l), y = Math.sin(la)*C - Math.cos(la)*Math.cos(l)*S, near = k;
       c.fillStyle = mixc([255, 255, 255], [255, 70, 45], near); c.globalAlpha = Math.min(1, z*5); for(let j = 0; j < 4; j++){ c.beginPath(); c.ellipse(X + (x + (j - 1.5)*.085)*R, Y - (y + (j % 2)*.035)*R, R*(.11 + .03*(j % 3)), R*.035*(1 + z), -x*.4, 0, T); c.fill(); } }
     c.globalAlpha = 1;
-    // night on the right, and the red line between it and the day
-    c.translate(X, Y); c.rotate(.35); c.fillStyle = mixc([255, 176, 102], [240, 100, 46], k); c.fillRect(R*.14, -R*1.5, R*.2, 3*R); c.fillStyle = '#0a1424'; c.fillRect(R*.34, -R*1.5, R, 3*R);
     c.restore();
     // the way around, how much of it is done, and the handle
     const q = R*1.36; let end = from + acc; c.lineCap = 'round'; c.lineWidth = 10; c.strokeStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.arc(X, Y, q, 0, T); c.stroke();
@@ -578,7 +578,7 @@ const godGate = (() => {
       <div class="bar" style="background:linear-gradient(to left,#ffcd5f 25%,#ff963c 0 50%,#f04b32 0 75%,#a8236e 0)"></div>
       <p>הגוון הוא לפי גובה השמש: צהוב כ־20 דקות לפני השקיעה, כתום בשקיעה, אדום מעט אחריה ומג׳נטה בסוף. עננים גבוהים נשארים צבועים זמן רב יותר.</p>
       <p>כשמתקרבים, העננים נעלמים והצבע נשאר כהילה בשולי המסך, כדי לא להסתיר את הקרקע.</p>
-      <p>שכבות העננים: נמוכים עד 2 ק״מ, בינוניים עד 3 ק״מ, וגבוהים מעל זה.</p>
+      <p>שכבות העננים: נמוכים עד 2 ק״מ, בינוניים עד 3 ק״מ, וגבוהים מעל זה. בחלון השכבות אפשר להציג או להסתיר כל גובה בנפרד, יחד עם הצבעים שלו.</p>
       <p>סרגל הזמן נפתח על 48 השעות הקרובות, כדי לחסוך בגלישה. החץ שבסוף הסרגל טוען את שאר התחזית.</p></div></details>
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 13.4a5.8 5.8 0 0 1 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 16.2h19.6"/></svg><span>איך מחושב הסיכוי</span></summary><div><p>עננים נצבעים באדום כשהשמש כבר מתחת לאופק, והקרניים שלה עדיין מגיעות אליהם מלמטה.</p>
       <p>לכל נקודה נבדק אם יש מעליה עננים שיכולים להיצבע, ואם הדרך של הקרניים אליהם פנויה, לאורך מאות קילומטרים לכיוון השמש.</p>
@@ -639,7 +639,7 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v92"></script>
+<script src="places.js?redsky-v93"></script>
 <script>
 const $ = id => document.getElementById(id);
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
@@ -650,7 +650,7 @@ const PUBLIC_URL = NATIVE ? NATIVE.site + 'map.html' : location.origin + locatio
 const store = { get(k,d){ try{ const v=localStorage.getItem('redsky.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
                 set(k,v){ try{ localStorage.setItem('redsky.'+k, JSON.stringify(v)); }catch(e){} } };
 // Every opening starts the same way: all layers on except the field of view (switches made during a visit aren't kept)
-const show = {red: true, night: true, clouds: true, aurora: true, terrain: true, view: false, vp: true};
+const show = {red: true, night: true, clouds: true, aurora: true, terrain: true, view: false, vp: true, low: true, mid: true, high: true};
 const RED = [[0,[255,175,90,0]],[0.15,[255,180,95,0]],[0.3,[255,165,80,90]],[0.5,[255,125,55,160]],[0.7,[236,60,50,205]],[0.88,[190,25,75,225]],[1,[140,20,95,235]]];
 const ramp = v => { for(let i=1;i<RED.length;i++) if(v<=RED[i][0]){ const [p0,c0]=RED[i-1],[p1,c1]=RED[i],f=(v-p0)/(p1-p0); return c0.map((x,j)=>x+(c1[j]-x)*f); } return RED[RED.length-1][1]; };
 const LUT = Array.from({length:101}, (_,i)=>ramp(i/100));
@@ -1183,7 +1183,8 @@ void main(){
       tex(sh, 3, gl.TEXTURE_2D, this.tex.windA, 'u_windA'); tex(sh, 4, gl.TEXTURE_2D, this.tex.windB, 'u_windB');
       gl.uniform1f(L.u_f, f); gl.uniform1f(L.u_stepSec, a !== b ? cloudIdx.steps[b].t - cloudIdx.steps[a].t : 0);
       tex(sh, 0, gl.TEXTURE_2D_ARRAY, this.tex.score, 'u_score'); gl.uniform1f(L.u_events, meta.events); gl.uniform1f(L.u_tRel, t - meta.day0);
-      CLOUD_LAYERS.forEach(([, km, mask, op, top], k) => {
+      CLOUD_LAYERS.forEach(([name, km, mask, op, top], k) => {
+        if(!show[name]) return;                // switched off in the layers panel: neither its clouds nor their colour
         const h = km*CLOUD_EXAGGERATION*cloudExag(); gl.uniform1f(L.u_elev, elev(h)); gl.uniform3f(L.u_channel, ...mask); gl.uniform1f(L.u_opac, op);
         gl.uniform1f(L.u_layerH, top); gl.uniform1f(L.u_ownSlab, k); gl.uniform1f(L.u_sunColour, show.red ? 1 : 0); gl.uniform1f(L.u_onlyRed, show.clouds ? 0 : 1);
         gl.uniform1f(L.u_cloudFade, CLOUD_FADE(map.getZoom()));
@@ -2185,8 +2186,9 @@ const TOGGLES = [
 ];
 $('toggles').innerHTML = TOGGLES.map(t => `<button class="tog" role="switch" data-k="${t.k}" aria-checked="${show[t.k]}">
   <span class="ic">${t.icon}</span>
-  <span class="nm">${t.name}</span><span class="sw"></span></button>`).join('');
-$('toggles').onclick = e => { const b = e.target.closest('.tog'); if(!b) return; const k = b.dataset.k; show[k] = !show[k];
+  <span class="nm">${t.name}</span><span class="sw"></span></button>${t.k === 'clouds' ? `<div class="alts" role="group" aria-label="גובה העננים">${[['high', 'גבוהים'], ['mid', 'בינוניים'], ['low', 'נמוכים']].map(([k, n]) => `<button data-alt="${k}" aria-pressed="${show[k]}">${n}</button>`).join('')}</div>` : ''}`).join('');
+$('toggles').onclick = e => { const h = e.target.closest('[data-alt]'); if(h){ const k = h.dataset.alt; show[k] = !show[k]; h.setAttribute('aria-pressed', String(show[k])); store.set('globeShow', show); if(meta) update(); return; }
+  const b = e.target.closest('.tog'); if(!b) return; const k = b.dataset.k; show[k] = !show[k];
   b.setAttribute('aria-checked', String(show[k])); store.set('globeShow', show); if(k === 'vp') for(const id of ['vp-named', 'vp-rest']) if(map.getLayer(id)) map.setLayoutProperty(id, 'visibility', show.vp ? 'visible' : 'none'); if(meta) update(); };
 
 /* point panel: name, the chance at the moment on the bar (or the next one), best upcoming, save */
@@ -2679,7 +2681,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v92';
+const APP_VERSION = 'redsky-v93';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2756,7 +2758,7 @@ const TOUR = [
   ['#favBtn', 'המקומות ששמרתם, והסיכוי בכל אחד מהם בימים הקרובים.'],
   ['#locate', 'המיקום שלכם. הנקודה הכחולה מראה גם לאן הטלפון מכוון.'],
   ['#viewBtn', 'שדה הראייה: מחשיך את מה שלא רואים מהנקודה.'],
-  ['#layersBtn', 'סוג המפה והשכבות: צבעי השקיעה, עננים, אורות הצפון, צללי הרים, נקודות תצפית, יום ולילה.'],
+  ['#layersBtn', 'סוג המפה והשכבות: צבעי השקיעה, עננים לפי גובה, אורות הצפון, צללי הרים, נקודות תצפית, יום ולילה.'],
   ['#menuBtn', 'ההסבר המלא ושיתוף התחזית. מכאן אפשר לחזור לסיור הזה.']
 ];
 let tourAt = -1;
