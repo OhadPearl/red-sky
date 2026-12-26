@@ -1,6 +1,8 @@
 """Globe demo data: red-sky scores for the whole world at 0.25°, for every local sunrise and sunset in the run.
 Writes globe.bin (uint8 [event, lat, lon], rows from 90°S up; 255 = no data), region.bin (the same at the model's
 own 0.1° over Israel and around it) and globe.json into $REDSKY_OUT (default ../globe).
+sky.bin holds the cloud cover at those moments for the pictures of the places: uint8 percent [lat, lon, event, layer] at
+0.5°, so that one place is one short read; region-sky.bin the same as [event, lat, lon, layer] on the region's grid.
 Event k is local solar day (day0 + k//2), sunrise when k is even, sunset when odd.
 Run: server/.venv/bin/python server/demo_globe.py"""
 import datetime as dt
@@ -59,11 +61,28 @@ LA, LO = np.meshgrid(lats, lons, indexing='ij')
 la, lo = LA.ravel(), LO.ravel()
 day0 = run.replace(hour=0) - dt.timedelta(days=1)
 n_days = 8
+LAYERS = ('low', 'mid', 'high')
+
+
+def cover(src, a0, o0, res, la, lo, t):
+    """Cloud cover in percent [cell, layer] at each cell's own moment t; 255 outside the forecast."""
+    c = np.full((la.size, 3), 255, np.uint8)
+    ok = np.isfinite(t) & (t >= times[0]) & (t <= times[-1])
+    for j, L in enumerate(LAYERS):
+        c[ok, j] = np.clip(np.round(events._at_time(src[L], times, t[ok], a0, o0, res, la[ok], lo[ok]) * 100), 0, 100)
+    return c
+
+
+half = np.zeros(LA.shape, bool)
+half[::2, ::2] = True                                                  # the 0.5° cells of sky.bin
+half = half.ravel()
+skies = np.full((int(half.sum()), n_days * 2, 3), 255, np.uint8)
 out = np.full((n_days * 2, len(lats), len(lons)), 255, np.uint8)
 for d in range(n_days):
     day = (day0 + dt.timedelta(days=d)).timestamp()
     for m, mode in enumerate(('sunrise', 'sunset')):
         s = np.full(la.shape, np.nan)
+        when = np.full(la.shape, np.nan)
         # score in latitude bands to keep memory small
         for b in range(0, la.size, 200_000):
             sl = slice(b, b + 200_000)
@@ -71,7 +90,9 @@ for d in range(n_days):
             sb, tb, _ = events.score_event(stack, times, -90.0, -180.0, RES, la[sl], lo[sl], day, mode)
             sb[(tb < times[0]) | (tb > times[-1])] = np.nan
             s[sl] = sb
+            when[sl] = tb
         k = d * 2 + m
+        skies[:, d * 2 + m] = cover(stack, -90.0, -180.0, RES, la[half], lo[half], when[half])
         ok = np.isfinite(s)
         out[k].ravel()[ok] = np.round(s[ok] * 100).astype(np.uint8)
         print(f'{day0 + dt.timedelta(days=d):%Y-%m-%d} {mode}: {ok.mean()*100:.0f}% of cells have data, ≥50% on {np.mean(s[ok] >= 0.5)*100 if ok.any() else 0:.1f}%')
@@ -82,11 +103,13 @@ print(f'scored {la.size * n_days * 2 / 1e6:.1f}M cell-events in {t2-t1:.0f}s')
 flats = np.round(np.arange(REGION[0], REGION[1] + 1e-9, src_res), 3); flons = np.round(np.arange(REGION[2], REGION[3] + 1e-9, src_res), 3)
 FA, FO = np.meshgrid(flats, flons, indexing='ij'); fa, fo = FA.ravel(), FO.ravel()
 rout = np.full((n_days * 2, len(flats), len(flons)), 255, np.uint8)
+rsky = np.full((n_days * 2, fa.size, 3), 255, np.uint8)
 for d in range(n_days):
     day = (day0 + dt.timedelta(days=d)).timestamp()
     for m, mode in enumerate(('sunrise', 'sunset')):
         sb, tb, _ = events.score_event(fine, times, fine_lat0, fine_lon0, src_res, fa, fo, day, mode)
         sb[(tb < times[0]) | (tb > times[-1])] = np.nan
+        rsky[d * 2 + m] = cover(fine, fine_lat0, fine_lon0, src_res, fa, fo, tb)
         ok = np.isfinite(sb)
         rout[d * 2 + m].ravel()[ok] = np.round(sb[ok] * 100).astype(np.uint8)
 print(f'fine region {len(flats)}x{len(flons)} at {src_res}° in {time.time()-t2:.0f}s')
@@ -94,8 +117,11 @@ print(f'fine region {len(flats)}x{len(flons)} at {src_res}° in {time.time()-t2:
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'region.bin').write_bytes(rout.tobytes())
 (OUT / 'globe.bin').write_bytes(out.tobytes())
+(OUT / 'region-sky.bin').write_bytes(rsky.tobytes())
+(OUT / 'sky.bin').write_bytes(skies.tobytes())
 (OUT / 'globe.json').write_text(json.dumps({
     'run': f'{run:%Y-%m-%dT%H:%MZ}', 'res': RES, 'nLat': len(lats), 'nLon': len(lons), 'lat0': -90, 'lon0': -180,
     'day0': day0.timestamp(), 'events': n_days * 2, 'from': times[0], 'to': times[-1],
-    'region': {'res': src_res, 'lat0': float(flats[0]), 'lon0': float(flons[0]), 'nLat': len(flats), 'nLon': len(flons)}}))
+    'region': {'res': src_res, 'lat0': float(flats[0]), 'lon0': float(flons[0]), 'nLat': len(flats), 'nLon': len(flons)},
+    'sky': {'res': 2 * RES, 'nLat': len(lats[::2]), 'nLon': len(lons[::2])}}))
 print('wrote', OUT / 'globe.bin', f'{out.nbytes/1e6:.1f} MB')

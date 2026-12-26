@@ -1,13 +1,14 @@
 // Service worker: keeps the app itself available and fast. Forecast data and map tiles always come from the network.
-const VERSION = 'redsky-v85';
+const VERSION = 'redsky-v86';
 // What the cards need: saved as soon as the app is opened.
 const SHELL = [
-  './index.html', './places.js?' + VERSION, './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png',
+  './index.html', './places.js?' + VERSION, './intro.js?' + VERSION, './skies.js?' + VERSION, './manifest.webmanifest', './fonts/ohad-square-regular.woff2', './fonts/ohad-square-medium.woff2', './fonts/ohad-square-bold.woff2', './icons/icon-192.png', './icons/apple-touch-icon.png',
   'https://unpkg.com/suncalc@1.9.0/suncalc.js',
 ];
 // What only photo mode needs: saved the first time it is opened, so that the cards stay light.
 const PHOTO = [
   './viewpoints.json', './terrain-worker.js', './icons/mapbox-logo.svg', './icons/icon-512.png',
+  './fonts/map-regular-0-255.pbf', './fonts/map-regular-1280-1535.pbf', './fonts/map-bold-0-255.pbf', './fonts/map-bold-1280-1535.pbf',
   'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css',
   'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js',
   'https://unpkg.com/tz-lookup@6.1.25/tz.js',

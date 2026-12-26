@@ -13,180 +13,282 @@ try{ if(localStorage.getItem('redsky.godFirst') === 'true' && !sessionStorage.ge
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#12141b">
+<meta name="theme-color" content="#0a1424">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="שמיים אדומים">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700&display=swap">
+<link rel="preload" href="fonts/ohad-square-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ohad-square-medium.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* The first screen: five places, each a small sky whose colour is the chance. Light on purpose (about 30 KB of forecast);
-   the map with everything in it is map.html, from the globe beside the menu ("God Mode"). */
-:root{--bg:#0d0f16;--panel:#1a1d27;--fg:#f2f3f7;--muted:#a3a9b9;--line:rgba(255,255,255,.12);--accent:#ff6a4f;--good:#ff7a62;--mid:#ffab6b;
-  --f-body:"Heebo",system-ui,-apple-system,sans-serif;--f-display:"Rubik","Heebo",system-ui,sans-serif;color-scheme:dark}
+/* Ohad Square (SIL Open Font License, fonts/OFL.txt; made from Google Sans), served from here */
+@font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+/* One look for the whole app (the same names and values as in map.html): solid night blue at the edges, the picture between them.
+   Flat colours only: night, red, amber, blue and cream, without gradients or shadows. What is written on red, amber or blue is in night. */
+:root{--accent:#f0642e;--night:#0a1424;--panel:#182540;--red:#f0642e;--amber:#ffb066;--blue:#93a0cc;
+  --fg:#fff6ea;--sand:#ffc79c;--muted:#b9bfd2;--line:rgba(255,226,190,.18);--track:rgba(255,236,210,.14);--good:#ff8a4c;--mid:#ffb066;
+  --f:"Ohad Square",system-ui,-apple-system,sans-serif;--sat:env(safe-area-inset-top,0px);--sab:max(10px,calc(env(safe-area-inset-bottom,0px) - 2px));--deck-h:240px;color-scheme:dark}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100dvh;color:var(--fg);font:16px/1.45 var(--f-body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);-webkit-text-size-adjust:100%}
+body{font-synthesis:none;color:var(--fg);font:16px/1.45 var(--f);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-a{color:#ff8a72}
-button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.page{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
-/* in the iOS app the web view itself does not scroll (the map must stay put), so the cards scroll in their own box, under a strip behind the clock */
-html.app .page{position:fixed;inset:0;max-width:none;padding-left:max(16px,calc(50vw - 264px));padding-right:max(16px,calc(50vw - 264px));overflow-y:auto;overscroll-behavior:contain}
-html.app body::before{content:"";position:fixed;z-index:8;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg)}
-header{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-bottom:10px}
-h1{margin:0;font:700 24px/1.2 var(--f-display)}
-.menuBtn{width:48px;height:48px;display:grid;place-items:center;border-radius:14px}
-.menuBtn svg{width:26px;height:26px}
-#menuBtn{margin-inline-end:-10px}
-.tools{display:flex;align-items:center;gap:2px}
-.godBtn{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--accent);transition:transform .12s}
-.godBtn:active{transform:scale(.9)}
-.godBtn svg{width:30px;height:30px}
-
-/* the menu grows from its button */
-.shade{position:fixed;inset:0;z-index:9}
-.menu{position:absolute;z-index:10;top:calc(env(safe-area-inset-top,0px) + 62px);left:max(16px,calc(50vw - 264px));width:min(300px,calc(100vw - 32px));padding:6px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.55);
-  transform-origin:20px 0;transition:opacity .15s,transform .2s cubic-bezier(.2,.9,.3,1),display .15s allow-discrete}
-.menu[hidden]{opacity:0;transform:scale(.85)}
-@starting-style{.menu{opacity:0;transform:scale(.85)}}
-.menu a,.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;color:var(--fg);text-decoration:none;text-align:start}
-.menu a:hover,.menu button:hover{background:rgba(255,255,255,.07)}
-.menu svg{width:22px;height:22px;flex:none;color:var(--muted)}
-.menu hr{border:0;border-top:1px solid var(--line);margin:4px 12px}
-
-/* a card */
-.cards{display:flex;flex-direction:column;gap:12px}
-.card{position:relative;border-radius:22px;overflow:hidden;background:#262b3a;border:1px solid rgba(255,255,255,.07)}
-.top{position:relative;display:block;width:100%;height:152px;padding:15px 18px 13px;text-align:start}
-.sky{position:absolute;inset:0;width:100%;height:100%}
-.art{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:400/150;overflow:visible}
-.top::before{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(10,11,18,.6),rgba(10,11,18,.36) 34%,transparent 58%);z-index:1;pointer-events:none}
-.in{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:1fr auto;gap:2px 12px;align-items:start}
-.pl{font:700 28px/1.15 var(--f-display);display:flex;align-items:center;gap:6px}
-.pl svg{width:20px;height:20px;flex:none}
+a{color:#ffb392}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* the icons: one flat colour */
+.ig{fill:var(--g,#ff8a4c)}.i2{fill:var(--g2,#c2491f)}.is{fill:none;stroke:var(--g,#ff8a4c);stroke-linecap:round;stroke-linejoin:round}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.when{font-size:15px;color:rgba(255,255,255,.86);font-variant-numeric:tabular-nums}
-.say{margin-top:6px;font:500 18px/1.3 var(--f-body)}
-.pct{grid-row:1/3;grid-column:2;direction:ltr;font:700 19px/1.2 var(--f-display);font-variant-numeric:tabular-nums;padding:5px 11px;border-radius:999px;background:rgba(10,11,18,.5)}
-.more{grid-column:1/-1;font-size:15px;color:rgba(255,255,255,.9)}
-.more b{font-weight:700}
-.chev{position:absolute;z-index:2;left:calc(50% - 10px);bottom:-1px;width:20px;height:20px;opacity:.75;transition:transform .2s}
-[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.days{position:relative;z-index:2;background:var(--panel);display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease-out}
-.days.open{grid-template-rows:1fr}
-.days>div{overflow:hidden;visibility:hidden;transition:visibility .25s}
-.days.open>div{visibility:visible}
-table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-variant-numeric:tabular-nums}
-th{font:400 14px var(--f-body);color:var(--muted);text-align:start;padding:6px 18px}
-td,th{width:33%}
-td{padding:9px 18px;border-top:1px solid var(--line);font-size:15px}
-td:first-child{font-weight:500}
-td div{display:flex;align-items:baseline;gap:8px}
-td b{font:700 17px var(--f-display)}
-td span{color:var(--muted);font-size:14px}
-.hi{color:var(--good)}.md{color:var(--mid)}.lo{color:var(--muted)}
-.ask{position:relative;z-index:2;display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:14px 18px;text-align:start}
-.ask .ic{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff}
-.ask svg{width:23px;height:23px}
-.ask b{display:block;font:700 18px/1.3 var(--f-display)}
-.ask small{font-size:15px;color:var(--muted)}
-.wait{height:152px;background:linear-gradient(100deg,#1d212d 35%,#2a3040 50%,#1d212d 65%) 0 0/250% 100%;animation:shimmer 1.2s linear infinite}
-@keyframes shimmer{from{background-position:0 0}to{background-position:166% 0}}
+
+.view{position:fixed;inset:0;overflow:hidden;background:var(--night);transition:opacity .24s,visibility .24s}
+.view.off{opacity:0;visibility:hidden;pointer-events:none}
+.hdr{position:absolute;z-index:4;top:0;left:0;right:0;padding:calc(var(--sat) + 8px) 20px 12px;background:var(--night);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+.hdr>div{min-width:0;}
+.hn{display:flex;align-items:center;gap:4px}
+.hdr h1{margin:0;min-width:0;font:500 31px/1.15 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr p{margin:2px 0 0;font-size:16px;line-height:1.35;color:var(--sand)}      /* no tabular-nums on words: iOS then draws the line away from its edge */
+.bare{flex:none;width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;margin:-4px 0}
+.bare svg{width:27px;height:27px;}
+.hdr>.bare{margin:0 0 0 -11px}.hdr>[data-back]{margin-left:-17px}
+#star svg{width:24px;height:24px}
+
+/* ---------- the first screen: the chance over the country, and a pin for every place ---------- */
+.land{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.land::-webkit-scrollbar{display:none}
+.world{position:relative;width:100%;overflow:hidden}
+.world canvas,.world>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sun{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center;transition:opacity .3s}
+.sun svg{width:20px;height:26px;margin-top:-26px;fill:#fff}      /* the point of the pin is the place */
+.sun:active svg{transform:scale(1.15);transform-origin:50% 100%}
+.sun span{position:absolute;top:calc(50% - 13px);transform:translateY(-50%);white-space:nowrap;font:700 16px/1.12 var(--f);color:var(--night);text-align:start}
+.sun span b{display:block;font-weight:500;font-size:15px}
+.sun .l{right:38px}.sun .r{left:38px}
+/* a chance above 80% is a red tile with a cream number, so that a rare day leaps to the eye; on the orange of the map a white tag */
+.sun b.top80{width:max-content;padding:1px 5px;margin-top:1px;border-radius:4px;background:#fff;color:#c43a1c;font-weight:700;font-size:14px;line-height:1.05}
+.sun.low span{font-weight:500;font-size:15px;}
+.sun.low b{display:none}
+.sun.me svg{fill:#c43a1c}.nm.me svg{fill:#c43a1c}
+.world.wait .sun{opacity:0}
+.south{position:absolute;z-index:3;left:calc(50% + 88px);bottom:calc(var(--deck-h) + 6px);transform:translateX(-50%);min-height:44px;padding:0 14px;display:flex;align-items:center;gap:5px;font-weight:700;font-size:15px;color:var(--night);--g:var(--night);transition:opacity .2s}
+.south.off{opacity:0;pointer-events:none}
+.south svg{width:20px;height:20px}
+/* the tools float over the map, in the night of the names on it */
+.tools{position:absolute;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 8px);--g:var(--night);--g2:var(--night);z-index:3;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - var(--sat) - 92px)}
+.tools button,.tools a{width:48px;height:46px;display:grid;place-items:center}
+.tools svg{width:27px;height:27px;}
+.tools .god svg{width:38px;height:38px;overflow:visible}
+/* the way into God Mode calls quietly: the globe sways, the clouds drift, and a star twinkles beside it */
+.god .gb{transform-origin:12px 12.4px;animation:sway 3.6s ease-in-out infinite alternate}
+.god .c1{animation:drift 3.6s ease-in-out infinite alternate}.god .c2{animation:drift 4.4s ease-in-out infinite alternate-reverse}
+.god .st{transform-box:fill-box;transform-origin:50% 50%;animation:twinkle 3.2s ease-in-out infinite}
+@keyframes sway{from{transform:rotate(calc(var(--sw,9deg)*-1))}to{transform:rotate(var(--sw,9deg))}}
+@keyframes drift{from{transform:translateX(calc(var(--dr,1.1px)*-1))}to{transform:translateX(var(--dr,1.1px))}}
+@keyframes twinkle{0%,55%,100%{opacity:0;transform:scale(var(--tw,.2)) rotate(0)}75%{opacity:1;transform:none}}
+.tools .busy svg{animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.35}}
+
+/* below: my place and its number over the map, then the choice of the days on solid night */
+.deck{position:absolute;z-index:4;left:0;right:0;bottom:0;pointer-events:none}
+.deck>*{pointer-events:auto}
+.days{background:var(--night);padding:12px 0 calc(var(--sab) + 4px)}
+.deck .chance{position:relative;padding:20px 20px 10px}
+/* the night of the days dissolves into the map behind the number */
+.deck .chance::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-34px;bottom:-1px;pointer-events:none;background:linear-gradient(to top,rgb(10 20 36) 0,rgb(10 20 36/.95) 22%,rgb(10 20 36/.84) 45%,rgb(10 20 36/.6) 66%,rgb(10 20 36/.24) 85%,rgb(10 20 36/0))}
+.nm{display:flex;align-items:center;gap:7px}.nm svg{flex:none;width:15px;height:19.5px;fill:#fff}
+.sun.under{opacity:0;pointer-events:none}
+.chance{width:100%;display:flex;align-items:flex-end;gap:16px;padding:0 20px 14px;text-align:start}      /* the number on the right, its place beside it */
+.chance{align-items:last baseline}      /* the number stands on the last line of the words */
+.chance .pct{order:-1;padding-right:0}
+.chance>span:first-child{min-width:0;padding-bottom:2px;font:500 20px/1.25 var(--f)}
+.chance small{display:block;font-size:16px;font-weight:400;color:var(--sand)}
+.chance .find{color:var(--fg);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.pct{flex:none;direction:ltr;font:500 68px/.86 var(--f);letter-spacing:-.04em;font-variant-numeric:tabular-nums;padding:5px 6px 5px 0;color:var(--good)}
+.pct.mid{color:var(--mid)}
+.pct i{font-style:normal;font-size:.45em;letter-spacing:0;margin-left:3px}
+.pct.cold{color:#b3bcd9}
+.pct.top80{background:#c43a1c;color:#fff6ea;border-radius:16px}.chance .pct.top80{padding:8px 10px 6px;margin:-3px 0 -1px}
+/* sunrise or sunset, and one number for each day */
+.seg{position:relative;display:flex;gap:4px;margin:0 20px 8px;padding:3px;border-radius:12px;background:var(--panel)}
+.seg button{position:relative;transition:color .2s;flex:1;min-height:36px;border-radius:9px;color:var(--muted);font-size:16px}
+.seg [aria-pressed="true"]{color:var(--night);font-weight:700}
+/* the red behind the choice is drawn to it like to a magnet: its front edge leaps there, and the back one is pulled after it */
+.seg::before{content:"";position:absolute;top:3px;bottom:3px;border-radius:9px;background:var(--red);--near:.17s cubic-bezier(.3,0,.15,1);--late:.42s cubic-bezier(.5,0,.2,1.25)}
+.seg[data-on="0"]::before{right:3px;left:calc(50% + 2px);transition:right var(--near),left var(--late)}
+.seg[data-on="1"]::before{left:3px;right:calc(50% + 2px);transition:left var(--near),right var(--late)}
+.bar{display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;padding:0 20px;overscroll-behavior-x:contain}
+.bar::-webkit-scrollbar{display:none}
+.ev{flex:1 0 54px;height:62px;border-radius:14px;background:var(--panel);color:#d3d5e0;font-size:14.5px;line-height:1.2;white-space:nowrap}
+.ev b{display:block;margin-top:2px;font:500 22px/1.15 var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ev[aria-pressed="true"]{background:#fff6ea;color:var(--night)}
+.ev[aria-pressed="true"] b{color:var(--night)}.ev:has(b.red){background:#c43a1c;color:#fff6ea}.ev b.red{color:inherit}
+.ev[aria-pressed="true"]:has(b.red){background:#fff6ea;color:var(--night)}.ev[aria-pressed="true"] b.red{width:max-content;margin:2px auto 0;padding:0 5px;border-radius:7px;background:#c43a1c;color:#fff6ea}
+/* the chance as a filled line, from the right */
+.m{background:linear-gradient(to left,var(--c) var(--v),var(--track) 0);height:4px;border-radius:4px}
+
+/* ---------- a place: its drawing under a sky in the colour of the chance, and its days ---------- */
+.roll::-webkit-scrollbar{display:none}
+.roll{scrollbar-width:none;position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#place .roll{padding-top:calc(var(--sat) + 80px)}
+.scene{position:relative;height:clamp(240px,min(94vw,38vh),520px);overflow:hidden}
+.pic{position:absolute;inset:0;width:100%;height:100%;display:block}
+.info{max-width:620px;margin:18px auto 0;padding:0 20px calc(var(--sab) + 20px)}
+.info .chance{padding:0 0 12px;cursor:default}
+table{width:calc(100% + 8px);margin-left:-8px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+thead th{font:400 14.5px var(--f);color:var(--sand);text-align:start;padding:0 8px 2px}
+thead svg{width:22px;height:22px;vertical-align:-6px;margin-inline-start:6px}
+tbody th{font-weight:500;text-align:start;width:84px;white-space:nowrap}
+td{padding:0}
+td button{display:block;width:100%;padding:7px 8px 9px;border-radius:12px}
+td button span{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;font-size:14.5px;color:var(--muted)}
+td b{font-size:18.5px;font-weight:600;line-height:1.3}
+td button[aria-pressed="true"]{background:#22314f}
+td button[aria-pressed="true"] span{color:var(--fg)}
+.m{display:block}
+.hi{color:var(--good)}.hi.red{background:#c43a1c;color:#fff6ea}td b.red{padding:0 6px;border-radius:7px}.md{color:var(--mid)}.lo{color:#aab2cc}
+.link{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;margin-top:12px;color:var(--fg);text-decoration:none;font-weight:500;width:100%}
+.link svg{width:25px;height:25px}
+
+/* ---------- my places: one under the other, each a strip in the colour of its chance with its picture under it ---------- */
+#mine .roll{padding-top:calc(var(--sat) + 80px)}
+.cards{position:relative;max-width:620px;margin:0 auto}
+.card{position:relative;background:var(--night)}
+.top{position:relative;display:block;width:100%;height:238px;text-align:start;overflow:hidden;background:var(--blue);color:var(--night)}
+.top.hi{background:var(--red)}.top.md{background:var(--amber)}.top .pic{top:76px;height:162px}
+.in{position:absolute;z-index:2;top:12px;right:20px;left:18px;display:flex;justify-content:space-between;align-items:last baseline}
+.pl{display:flex;align-items:center;gap:7px;font:500 25px/1.15 var(--f)}
+.pl svg{width:20px;height:20px;flex:none;--g:var(--night)}
+.when{display:block;margin-top:2px;font-size:15.5px}
+.top .pct{font-size:38px;line-height:1;padding:3px 0 0;color:var(--night);letter-spacing:-.03em;}
+.top .pct.top80{color:#fff6ea;padding:6px 8px 3px;border-radius:12px}
+.ask{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:14px 20px;text-align:start;background:var(--panel)}
+.ask svg{width:28px;height:28px;flex:none}
+.ask b{display:block;font:500 19px/1.3 var(--f)}
+.ask small{font-size:15px;color:#ffe3c4}
+.wait .top{background:var(--panel);animation:pulse 1s ease-in-out infinite alternate}
 .top,.ask{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
-.rm{display:block;width:100%;min-height:48px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
-.rm.sure{color:var(--good);font-weight:700}
-.add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:12px;border:1.5px dashed rgba(255,255,255,.24);border-radius:22px;color:var(--muted);font-weight:500;font-size:17px}
-.add svg{width:20px;height:20px}
-/* putting the cards in order: the one that is held becomes a sheet of paper floating over the others */
-.sorting .days{display:none}
+/* putting them in order: the one that is held becomes a sheet of paper floating over the others */
 .sorting .card{transition:transform .24s cubic-bezier(.2,.8,.3,1);will-change:transform}
 .sorting .card:not(.lifted) .top{pointer-events:none}
-.card.lifted{z-index:6;overflow:visible;border-color:transparent;border-radius:9px;transition:box-shadow .22s ease-out,border-radius .18s;cursor:grabbing;
-  box-shadow:0 0 0 7px #f5eddd,0 0 0 8px #cdbb9c,0 9px 7px 2px rgba(0,0,0,.4),0 26px 26px 4px rgba(0,0,0,.5),0 60px 56px 10px rgba(0,0,0,.42)}
-.card.lifted .top,.card.lifted .ask{border-radius:5px;overflow:hidden}
-.card.lifted .ask{background:#262b3a}
-/* the grain of the paper and the light on its slight bend */
-.card.lifted::after{content:"";position:absolute;z-index:4;inset:-7px;border-radius:12px;pointer-events:none;mix-blend-mode:soft-light;
-  background:linear-gradient(102deg,rgba(255,255,255,.6),rgba(255,255,255,0) 26%,rgba(0,0,0,.42) 58%,rgba(255,255,255,.14) 78%,rgba(255,255,255,.5)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
-.card.lifted.down{transition:transform .22s cubic-bezier(.3,.9,.4,1),box-shadow .22s ease-in,border-radius .22s;box-shadow:0 0 0 0 #f5eddd,0 0 0 0 #cdbb9c,0 1px 2px rgba(0,0,0,.3),0 2px 3px rgba(0,0,0,.3),0 2px 4px rgba(0,0,0,.2);border-radius:22px}
-.card.lifted.down::after{opacity:0;transition:opacity .2s}
+.card.lifted{z-index:6;border-radius:4px;outline:7px solid #f5eddd;transition:outline-width .18s;cursor:grabbing}
+.card.lifted .top,.card.lifted .ask{border-radius:5px}
+.card.lifted.down{transition:transform .22s cubic-bezier(.3,.9,.4,1),outline-width .22s;outline-width:0;border-radius:0}
 .card.new{animation:arrive .5s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes arrive{from{transform:scale(.92);opacity:.2}}
-#search{width:min(528px,calc(100vw - 32px));margin:calc(env(safe-area-inset-top,0px) + 14px) auto auto;padding:8px;border-radius:22px}
-.q{display:flex;align-items:center;gap:4px}
-.q input{flex:1;min-width:0;height:48px;padding:0 12px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--fg);font:500 18px var(--f-body)}
-.q input:focus{outline:none}
-.q input::-webkit-search-cancel-button{-webkit-appearance:none}
-dialog .q .x{width:44px;min-height:44px;padding:0;background:none;color:var(--muted);font-size:28px;font-weight:400;line-height:1}
-.hits{max-height:min(60vh,460px);overflow-y:auto}
-.hits .hit{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:6px 10px;border-radius:12px;background:none;color:var(--fg);font-weight:400;text-align:start}
-.hits .hit+.hit{border-top:1px solid var(--line);border-radius:0}
-.hit span{flex:1;min-width:0}
-.hit b{display:block;font:700 18px/1.3 var(--f-display)}
-.hit small{color:var(--muted);font-size:14px}
-.hit em{font:700 17px var(--f-display);font-style:normal}
-.hit svg{width:26px;height:26px;flex:none;color:#ffc23d}
-.hits p{margin:0;padding:16px 10px;color:var(--muted)}
-.menu small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
-.foot{margin:18px 4px 0;font-size:14px;color:var(--muted)}
-.err{padding:22px 18px;text-align:center}
-.err button{margin-top:12px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600}
-dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--fg)}
-dialog::backdrop{background:rgba(5,6,10,.6)}
-dialog h2{margin:0 0 10px;font:700 21px/1.25 var(--f-display)}
+.foot{max-width:620px;margin:0 auto;padding:14px 20px calc(var(--sab) + 18px);font-size:14px;color:var(--muted)}
+.err{padding:26px 20px;text-align:center}
+
+/* ---------- what opens over a screen ---------- */
+.shade{position:fixed;inset:0;z-index:9;background:rgba(10,20,36,.55)}
+.menu,dialog,.note{background:var(--panel);color:var(--fg)}
+.menu{position:fixed;z-index:10;right:calc(max(6px,env(safe-area-inset-right,0px)) + 54px);bottom:calc(var(--deck-h) + 6px);width:min(300px,calc(100vw - 76px));max-height:calc(100dvh - var(--deck-h) - var(--sat) - 20px);overflow:auto;padding:6px 14px;border-radius:24px;transform-origin:100% 80%;animation:grow .2s cubic-bezier(.2,.9,.3,1)}
+@keyframes grow{from{opacity:0;transform:scale(.88)}}
+.menu>*{display:flex;align-items:center;gap:13px;width:100%;min-height:49px;padding:6px 4px;color:var(--fg);text-decoration:none;text-align:start;font-weight:500}
+.menu>*+*{border-top:1px solid rgba(255,236,210,.1)}
+.menu svg{width:25px;height:25px;flex:none}
+.menu small{display:block;font-size:14px;line-height:1.35;font-weight:400;color:var(--muted)}
+.menu .legals{gap:20px;font-weight:400;font-size:15px}
+.legals a{color:var(--muted);text-decoration:none;padding:10px 0}
+.note{position:fixed;z-index:12;top:calc(var(--sat) + 78px);left:16px;right:16px;max-width:420px;margin:0 auto;padding:10px 16px;border-radius:16px;font-size:15.5px}
+/* the first tour: one thing at a time stays lit, with a few words beside it */
+.tour{position:fixed;inset:0;z-index:20}
+.tour i.ring{position:absolute;border-radius:20px;outline:2px solid var(--amber);box-shadow:0 0 0 200vmax rgba(10,20,36,.72);transition:all .32s cubic-bezier(.3,.9,.3,1)}      /* the spread only darkens what is around */
+.tour .say{position:absolute;left:20px;right:20px;max-width:400px;margin:0 auto;padding:18px 20px 14px;border-radius:24px;background:#fff6ea;color:var(--night)}
+.tour h2{margin:0 0 4px;font:500 22px/1.25 var(--f)}
+.tour p{margin:0;font-size:16.5px;line-height:1.45}
+.tour .mine{margin-top:12px;min-height:42px;padding:0 16px;border-radius:999px;background:var(--night);color:#fff6ea;font-weight:500}
+.tour .row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.tour .skip{min-height:44px;padding:0 4px;color:#4a5570}
+.tour .next{min-height:44px;min-width:92px;padding:0 22px;border-radius:999px;background:var(--red);font-weight:700}
+.tour .dots{display:flex;gap:7px}.tour .dots b{width:8px;height:8px;border-radius:50%;background:#d8cdbc}.tour .dots b.on{background:var(--red)}
+dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;padding:22px;border-radius:28px}
+dialog::backdrop{background:rgba(6,12,24,.6)}
+dialog h2{margin:0 0 10px;font:500 22px/1.25 var(--f)}
 dialog p{margin:0 0 12px}
-dialog button{min-height:46px;padding:0 24px;border-radius:999px;background:var(--fg);color:#12141b;font-weight:600}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.ok{min-height:46px;padding:0 24px;border-radius:999px;background:var(--red);color:var(--night);font-weight:700}
+#search{width:min(460px,calc(100vw - 24px));margin:calc(var(--sat) + 10px) auto auto;padding:6px 10px}
+.q{display:flex;align-items:center;gap:4px}
+.q input{flex:1;min-width:0;height:46px;padding:0 8px;border:0;background:none;color:var(--fg);font:500 18px var(--f)}
+.q input:focus{outline:none}
+.q input::placeholder{color:var(--muted);font-weight:400}
+.q input::-webkit-search-cancel-button{-webkit-appearance:none}
+.q .x{padding:8px 6px;font-size:16px;color:var(--sand)}
+.hits{max-height:min(60vh,460px);overflow-y:auto}
+.hit{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:6px 8px;border-top:1px solid var(--line);text-align:start}
+.hit span{flex:1;min-width:0}
+.hit b{display:block;font:500 18px/1.3 var(--f)}
+.hit small{color:var(--muted);font-size:14px}
+.hit em{font:500 19px var(--f)}
+.hit svg{width:22px;height:22px;flex:none}
+.hits p{margin:0;padding:14px 8px;border-top:1px solid var(--line);color:var(--muted)}
+@media (min-width:760px){.deck .chance::before{left:-100vw;right:-100vw}.bar,.seg{max-width:628px;margin-left:auto;margin-right:auto}.chance{max-width:660px;margin:0 auto}.info .chance{max-width:none}}
+@media (max-height:520px){:root{--deck-h:168px}.south{display:none}.pct{font-size:50px}.chance{padding-bottom:6px}.scene{height:240px}.hdr h1{font-size:25px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  /* less motion: the globe hardly sways, the star only lights up in its place */
+  .god{--sw:4deg;--dr:.4px;--tw:1}.god :is(.gb,.c1,.c2){animation-duration:6s!important}.god .st{animation-duration:4s!important}
+  .seg[data-on]::before{transition-duration:.24s!important;transition-timing-function:ease-out!important}}      /* a plain short slide */
 </style>
 </head>
 <body>
-<div class="page">
-  <header>
-    <h1>שמיים אדומים</h1>
-    <div class="tools">
-    <a class="godBtn" href="map.html#god" title="God Mode" aria-label="God Mode, מפת העולם">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18M4.6 7.2c4.4 2 10.4 2 14.8 0M4.6 16.8c4.4-2 10.4-2 14.8 0"/></svg>
-    </a>
-    <button class="menuBtn" id="findBtn" aria-label="חיפוש והוספת מקום" title="חיפוש והוספת מקום">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-    </button>
-    <button class="menuBtn" id="menuBtn" aria-label="תפריט" aria-expanded="false" aria-controls="menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
-    </div>
-  </header>
-  <main class="cards" id="cards"></main>
-  <button class="add" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספת מקום</button>
-  <p class="foot" id="foot"></p>
-  <p class="foot" data-support hidden><a target="_blank" rel="noopener">תמיכה בפרויקט</a></p>
-</div>
+<script src="intro.js?redsky-v86"></script>
+<script src="skies.js?redsky-v86"></script>
+<!-- the only icon of several colours: the globe, from day to night -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
+</defs></svg>
+<main class="view" id="home">
+  <div class="land" id="land"><div class="world wait" id="world"><canvas id="heat"></canvas><svg id="lines" aria-hidden="true"></svg><div id="suns"></div></div></div>
+  <header class="hdr"><div><h1 id="moment">שמיים אדומים</h1><p id="sub">טוען את התחזית…</p></div>
+    <button class="bare" id="findBtn" aria-label="חיפוש מקום" title="חיפוש מקום"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="2" cx="10.2" cy="10.2" r="6.9"/><path class="is" stroke-width="2.3" d="m15.4 15.4 5.5 5.5"/></svg></button></header>
+  <button class="south off" id="south"></button>
+  <nav class="tools" aria-label="כלים">
+    <button id="mineBtn" aria-label="המקומות שלי" title="המקומות שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+    <button id="hereBtn" aria-label="התחזית איפה שאני" title="איפה שאני"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="6.9"/><circle class="ig" cx="12" cy="12" r="2.7"/><path class="is" stroke-width="1.8" d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg></button>
+    <a class="god" href="map.html#god" aria-label="God Mode, המפה המלאה" title="God Mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="c2"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11.4 1.4) scale(.54)" fill="#fff"/></g><g class="gb"><circle cx="12" cy="12.4" r="7.2" fill="url(#iB)"/></g><g class="c1"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-1 9.4) scale(.52)" fill="#fff"/></g><g transform="translate(4.200 4.400)"><path class="st" d="M0-3.200C.35-.9.9-.35 3.200 0 .9.35.35.9 0 3.200-.35.9-.9.35-3.200 0-.9-.35-.35-.9 0-3.200z" fill="#fff"/></g><g transform="translate(21.400 18.600) scale(.7)"><path class="st" style="animation-delay:1.5s" d="M0-3.200C.35-.9.9-.35 3.200 0 .9.35.35.9 0 3.200-.35.9-.9.35-3.200 0-.9-.35-.35-.9 0-3.200z" fill="#fff"/></g></svg></a>
+    <button id="menuBtn" aria-label="תפריט" title="תפריט" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </nav>
+  <div class="deck" id="deck"><button class="chance" id="best"></button><div class="days"><div class="seg" id="seg" hidden><button data-set="0">זריחה</button><button data-set="1">שקיעה</button></div><div class="bar" id="bar"></div></div></div>
+</main>
+<section class="view off" id="place" aria-label="מקום">
+  <div class="roll"><div class="scene" id="scene"></div><div class="info" id="info"></div></div>
+  <header class="hdr"><div><div class="hn"><h1 id="plName"></h1><button class="bare" id="star"></button></div><p id="plWhen"></p></div>
+    <button class="bare" data-back aria-label="חזרה" title="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m8.6 5 7 7-7 7"/></svg></button></header>
+</section>
+<section class="view off" id="mine" aria-label="המקומות שלי">
+  <div class="roll" id="mineRoll"><div class="cards" id="cards"></div>
+    <button class="link" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2" d="M12 3.6v16.8M3.6 12h16.8"/></svg>הוספת מקום</button><p class="foot" id="foot"></p></div>
+  <header class="hdr"><div><h1>המקומות שלי</h1><p>הרגע הכי יפה של כל מקום בימים הקרובים</p></div>
+    <button class="bare" data-back aria-label="חזרה" title="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m8.6 5 7 7-7 7"/></svg></button></header>
+</section>
 <div class="shade" id="shade" hidden></div>
 <nav class="menu" id="menu" hidden>
-  <button data-open="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>מה רואים כאן</button>
-  <button id="install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>התקנה בטלפון</button>
-  <a href="mailto:ohadsai3@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7.5 8 6 8-6"/></svg>יצירת קשר</a>
-  <button id="cardsFirst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4" width="15" height="7" rx="2"/><rect x="4.5" y="13" width="15" height="7" rx="2"/></svg><span>לפתוח עם הכרטיסים<small>עכשיו האפליקציה נפתחת ב־God Mode</small></span></button>
-  <a data-support target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z"/></svg><span>תמיכה בפרויקט<small>עוזרת לנו להחזיק את האפליקציה</small></span></a>
-  <hr>
-  <a class="legal" href="privacy.html">מדיניות פרטיות</a>
-  <a class="legal" href="terms.html">תנאי שימוש</a>
+  <button id="menuMine"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg>המקומות שלי</button>
+  <a href="map.html#god"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)" fill="#fff"/><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)" fill="#fff"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg>God Mode, המפה המלאה</a>
+  <button data-open="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 13.4a5.8 5.8 0 0 1 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 16.2h19.6"/></svg>מה רואים כאן</button>
+  <button id="menuTour"><svg viewBox="0 0 20 26" aria-hidden="true"><path class="ig" fill-rule="evenodd" d="M10 0a10 10 0 0 0-10 10c0 7 10 16 10 16s10-9 10-16A10 10 0 0 0 10 0zm0 6.2a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600z"/></svg>סיור באפליקציה</button>
+  <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.9" d="M12 14.6V3M8 6.6 12 2.6l4 4M8.4 9.8H6.4a1.8 1.8 0 0 0-1.8 1.8v7.6A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.8-1.8v-7.6a1.8 1.8 0 0 0-1.8-1.8h-2"/></svg>שיתוף האפליקציה</button>
+  <button id="install"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2" d="M12 3v13M6.8 11 12 16.2 17.2 11M4 20.6h16"/></svg>התקנה בטלפון</button>
+  <a href="mailto:ohadsai3@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M3.6 5.4h16.8L12 12.7z"/><path class="ig" d="M2.4 6.7 8.6 12.1 2.4 17.5z"/><path class="ig" d="M21.6 6.7 15.4 12.1l6.2 5.4z"/><path class="ig" d="M3.4 18.6 9.8 13.1 12 15l2.2-1.9 6.4 5.5z"/></svg>יצירת קשר</a>
+  <button id="cardsFirst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M11.2 3a1.2 1.2 0 0 1 1.6 0l9 8.1c.6.6.2 1.6-.6 1.6H19.2v7.1a1 1 0 0 1-1 1h-3.4v-5a1 1 0 0 0-1-1h-3.6a1 1 0 0 0-1 1v5H5.8a1 1 0 0 1-1-1v-7.1H2.8c-.8 0-1.2-1-.6-1.6z"/></svg><span>לפתוח במסך הזה<small>עכשיו האפליקציה נפתחת ב־God Mode</small></span></button>
+  <a data-support target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 21S2.8 15.4 2.8 8.9A5 5 0 0 1 12 6.2a5 5 0 0 1 9.2 2.7C21.2 15.4 12 21 12 21z"/></svg><span>תמיכה בפרויקט<small>עוזרת לנו להחזיק את האפליקציה</small></span></a>
+  <div class="legals"><a class="legal" href="privacy.html">פרטיות</a><a class="legal" href="terms.html">תנאי שימוש</a></div>
 </nav>
+<div class="note" id="note" role="status" hidden></div>
 <dialog id="about"><h2>מה רואים כאן</h2>
-  <p>הסיכוי שהעננים ייצבעו באדום בשקיעה או בזריחה הקרובה, בכל מקום. ככל שהשמיים בכרטיס אדומים יותר, הסיכוי גבוה יותר. הקשה על כרטיס פותחת את הימים הבאים.</p>
-  <p>כפתור החיפוש מוסיף מקומות למועדפים, וכל מקום שמור מקבל כרטיס. כדי לשנות את הסדר, לוחצים לחיצה ארוכה על כרטיס וגוררים אותו.</p>
+  <p>איפה ומתי השמיים צפויים להיצבע באדום. המספר הגדול הוא הסיכוי במקום שבו אתם נמצאים. בוחרים למטה זריחה או שקיעה ויום, והמפה מראה את הסיכוי בכל הארץ: ככל שהמפה אדומה יותר, הסיכוי גבוה יותר. מספר באדום הוא סיכוי של יותר מ־80%. נגיעה במקום פותחת את כל הימים הקרובים באותו מקום.</p>
+  <p>המספר הוא הסיכוי הגבוה ביותר עד 20 ק״מ מהמקום, ולא רק בדיוק מעליו.</p>
+  <p>הכוכב שומר מקום ב״מקומות שלי״. שם אפשר לשנות את הסדר: לוחצים לחיצה ארוכה על מקום וגוררים אותו.</p>
   <p>כדי שזה יקרה צריך גם עננים בשמיים וגם דרך פנויה לקרני השמש אל הצד התחתון שלהם. בשמיים נקיים לגמרי הסיכוי נמוך, גם אם השקיעה עצמה יפה.</p>
   <p>הצבע החזק נמשך לפעמים רק כמה דקות, ובדרך כלל הוא מופיע אחרי השקיעה או לפני הזריחה.</p>
-  <p>זו הערכה לפי תחזית עננים של ECMWF (CC BY 4.0), לא הבטחה.</p><button data-close>הבנתי</button></dialog>
-<dialog id="search" aria-label="חיפוש והוספת מקום">
-  <form class="q" id="qForm" autocomplete="off"><input id="q" type="search" enterkeyhint="search" placeholder="עיר, יישוב או מקום" aria-label="חיפוש מקום"><button type="button" class="x" data-close aria-label="סגירה">×</button></form>
+  <p>זו הערכה לפי תחזית עננים של ECMWF (CC BY 4.0), לא הבטחה. ככל שהיום רחוק יותר, היא עוד יכולה להשתנות. <span id="run"></span></p><button class="ok" data-close>הבנתי</button></dialog>
+<dialog id="search" aria-label="חיפוש מקום">
+  <form class="q" id="qForm" autocomplete="off"><input id="q" type="search" enterkeyhint="search" placeholder="עיר, יישוב או מקום" aria-label="חיפוש מקום"><button type="button" class="x" data-close>ביטול</button></form>
   <div class="hits" id="hits" aria-live="polite"></div></dialog>
-<dialog id="how"><h2>התקנה בטלפון</h2><p id="howText"></p><button data-close>סגירה</button></dialog>
+<dialog id="how"><h2>התקנה בטלפון</h2><p id="howText"></p><button class="ok" data-close>סגירה</button></dialog>
 
 <!-- native config -->
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
-<script src="places.js?redsky-v85"></script>
+<script src="places.js?redsky-v86"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('redsky.' + k, JSON.stringify(v)); }catch(e){} } };
@@ -194,8 +296,7 @@ const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); r
 const NATIVE = window.REDSKY_NATIVE || null, SITE = NATIVE ? NATIVE.site : '', IL = 'Asia/Jerusalem';
 if(NATIVE) document.documentElement.classList.add('app');
 let me = store.get('here', null), finding = false, meta = null, region = null, loadedAt = 0, failed = false, offline = false;
-let chose = false;                            // a card was opened or closed by hand
-const open = new Set(), far = new Map();       // the opened cards; numbers of places outside the region file
+const far = new Map();       // numbers of places outside the region file
 
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -203,11 +304,10 @@ const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let favs = store.get('favs', []);
 const same = (a, b) => Math.abs(a.lat - b.lat) < 1e-4 && Math.abs(a.lon - b.lon) < 1e-4;
 const places = () => cardPlaces(favs, store.get('order', ['here']), me);      // places.js
-const firstOpen = () => { const p = places().find(x => x.lat != null); if(p) open.add(p.id); };
 // the clock of places abroad needs tz-lookup: fetched only when there is one
 let tzWait = null;
-function clocks(){
-  if(typeof tzlookup === 'function' || tzWait || !favs.some(x => !inIsrael(x.lat, x.lng))) return;
+function clocks(must){
+  if(typeof tzlookup === 'function' || tzWait || !must && !favs.some(x => !inIsrael(x.lat, x.lng))) return;
   tzWait = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://unpkg.com/tz-lookup@6.1.25/tz.js'; s.onload = ok; s.onerror = no; document.head.append(s); })
     .then(() => { draw(); tellWidget(); }).catch(() => { tzWait = null; });
 }
@@ -229,18 +329,28 @@ async function load(){
     if(l && l.meta.to > Date.now()/1000){ meta = l.meta; region = Uint8Array.from(atob(l.region), c => c.charCodeAt(0)); }
     failed = !meta;
   }
-  draw(); await abroad();
+  draw(); if(meta.sky && !offline) loadClouds(); await abroad();
+}
+// the clouds at every sunrise and sunset (low, medium, high; percent), for the pictures: they work without them too
+let clouds = null;
+async function loadClouds(){
+  try{ const run = meta.run, b = new Uint8Array(await (await get('region-sky.bin?run=' + run)).arrayBuffer()); if(b.length !== region.length*3 || run !== meta.run) return; clouds = {run, b}; draw(); }catch(e){}
+}
+function cloudsAt(p, k){
+  const R = meta.region, ok = a => a && a.length === 3 && !a.includes(255) ? a.map(x => x/100) : null;
+  if(!inRegion(p)) return ok((far.get(key(p)) || {}).sky && far.get(key(p)).sky.slice(k*3, k*3 + 3));
+  if(!clouds || clouds.run !== meta.run) return null;
+  const o = (k*R.nLat*R.nLon + Math.round((p.lat - R.lat0)/R.res)*R.nLon + Math.round((p.lon - R.lon0)/R.res))*3; return ok([...clouds.b.subarray(o, o + 3)]);
 }
 // the numbers of places outside the region file, one place after the other
 async function abroad(){ if(meta) for(const p of places()) if(p.lat != null && !inRegion(p)){ if(offline && !far.has(key(p))) far.set(key(p), []); await farAway(p); } }      // without a connection they stay empty until it is back
 // sunrises and sunsets from half an hour ago on: {t, sunset, v (percent, or null), day number k}
 function eventsAt(p){
-  const now = Date.now()/1000, R = meta.region, i = Math.round((p.lat - R.lat0)/R.res), j = Math.round((p.lon - R.lon0)/R.res);
-  const near = i >= 0 && j >= 0 && i < R.nLat && j < R.nLon, out = [];
+  const now = Date.now()/1000, R = meta.region, near = inRegion(p), cells = near && cellsNear(R, p.lat, p.lon), out = [];
   for(let d = 0; d < meta.events/2; d++){
     const tm = SunCalc.getTimes(new Date((meta.day0 + d*86400 + 43200 - p.lon*240)*1000), p.lat, p.lon);
     ['sunrise', 'sunset'].forEach((mode, m) => { const t = tm[mode].getTime()/1000, k = d*2 + m; if(!(t > now - 1800 && t >= meta.from && t <= meta.to)) return;
-      const v = near ? region[k*R.nLat*R.nLon + i*R.nLon + j] : (far.get(key(p)) || [])[k]; out.push({t, k, sunset: m === 1, v: v == null || v === 255 ? null : v}); });
+      const b = near && bestNear(cells, o => region[k*R.nLat*R.nLon + o]), v = near ? b && b.v : (far.get(key(p)) || [])[k]; out.push({t, k, sunset: m === 1, v: v == null || v === 255 ? null : v}); });
   }
   return out;
 }
@@ -248,11 +358,16 @@ const key = p => p.lat.toFixed(2) + ',' + p.lon.toFixed(2);
 const inRegion = p => { const R = meta.region, i = Math.round((p.lat - R.lat0)/R.res), j = Math.round((p.lon - R.lon0)/R.res); return i >= 0 && j >= 0 && i < R.nLat && j < R.nLon; };
 async function farAway(p){
   const had = far.get(key(p)); if(inRegion(p) || had && !(had.lost && !offline)) return;
-  const i = Math.max(0, Math.min(meta.nLat - 1, Math.round((p.lat - meta.lat0)/meta.res))), j = ((Math.round((p.lon - meta.lon0)/meta.res) % meta.nLon) + meta.nLon) % meta.nLon, v = [];
+  const v = [], runs = [];      // the bytes of its cells, side by side ones in one request
+  for(const o of cellsNear(meta, p.lat, p.lon).map(c => c.o).sort((a, b) => a - b)){ const r = runs[runs.length - 1]; if(r && o === r[1] + 1) r[1] = o; else runs.push([o, o]); }
   try{
-    await Promise.all(eventsAt(p).map(async ({k}) => { const o = (k*meta.nLat + i)*meta.nLon + j, c = new AbortController(), r = await get('globe.bin?run=' + meta.run, {headers: {Range: `bytes=${o}-${o}`}, signal: c.signal});
+    await Promise.all(eventsAt(p).flatMap(({k}) => runs.map(async ([a, b]) => { const o = k*meta.nLat*meta.nLon, c = new AbortController(), r = await get('globe.bin?run=' + meta.run, {headers: {Range: `bytes=${o + a}-${o + b}`}, signal: c.signal});
       if(r.status !== 206){ c.abort(); throw new Error('no ranges'); }      // the whole 16 MB is never worth it here
-      v[k] = new Uint8Array(await r.arrayBuffer())[0]; }));
+      for(const x of new Uint8Array(await r.arrayBuffer())) if(x !== 255 && !(v[k] >= x)) v[k] = x; })));
+    if(meta.sky) try{      // its clouds: all its sunrises and sunsets lie side by side in the file
+      const S = meta.sky, n = meta.events*3, o = (Math.round((p.lat + 90)/S.res)*S.nLon + Math.round((p.lon + 180)/S.res) % S.nLon)*n, c = new AbortController(), r = await get('sky.bin?run=' + meta.run, {headers: {Range: `bytes=${o}-${o + n - 1}`}, signal: c.signal});
+      if(r.status === 206) v.sky = [...new Uint8Array(await r.arrayBuffer())]; else c.abort();
+    }catch(e){}
     far.set(key(p), v);
   }catch(e){ far.set(key(p), Object.assign([], {lost: true})); }      // asked for again in a while
   draw();
@@ -266,124 +381,211 @@ const day = (t, tz) => { const d = Math.round((Date.parse(date(t, tz)) - Date.pa
 const what = e => e.sunset ? 'שקיעה' : 'זריחה';
 const cls = v => v >= 55 ? 'hi' : v >= 30 ? 'md' : 'lo';
 
-/* ---------- the drawing: each place has its own, under a sky whose colour is the chance: grey-blue, peach, orange, red, crimson ---------- */
+/* ---------- what stands on the horizon: each place has its own ---------- */
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => { a = hex(a); b = hex(b); return '#' + a.map((x, i) => Math.round(x + (b[i] - x)*k).toString(16).padStart(2, '0')).join(''); };
-const TONES = [[0, '#33405c', '#5a6a88', '#93a1b8', '#76839d'], [25, '#36426a', '#82709a', '#e8b596', '#b98fa0'], [50, '#3b2d68', '#b9607a', '#ff9f5e', '#f58a66'], [75, '#3a1a56', '#c4304f', '#ff7040', '#ff5a3c'], [100, '#3a0c3a', '#bd0f36', '#ff4526', '#ff2f2b']];      // chance; sky top, middle, bottom; clouds
-function tone(v){ v = Math.max(0, Math.min(100, v || 0)); const j = Math.max(1, TONES.findIndex(t => t[0] >= v)), [a, b] = [TONES[j - 1], TONES[j]]; return a.slice(1).map((c, i) => mix(c, b[i + 1], (v - a[0])/(b[0] - a[0]))); }
-const CLOUDS = ['M60 40h90q10 0 10-6t-12-6q-6-10-20-8-10-9-26-4-14-4-20 6-22-2-24 10 0 8 -8 8z', 'M20 58q60-16 150-6-40 14-150 6zM150 34q70-12 120-2-50 12-120 2z', 'M30 44q50-12 130-4-60 12-130 4zM110 66q60-10 120-2-50 10-120 2z', 'M95 30q60-12 150 0-70 12-150 0zM10 66q40-10 90-2-40 10-90 2z', 'M100 46q8-16 28-12 12-12 30-4 20-4 22 10 14 0 14 8-40 6-94-2zM10 70q40-8 80-2-40 8-80 2z'];
-const palm = (x, y, h, t, c) => { const a = x + t, b = y - h; return `<g fill="none" stroke="${c}" stroke-linecap="round"><path d="M${x} ${y}Q${x + t*.2} ${y - h*.6} ${a} ${b}" stroke-width="3"/><path d="M${a} ${b}q-9-8-19 1M${a} ${b}q-12-2-17 11M${a} ${b}q-4-11-13-11M${a} ${b}q9-8 19 1M${a} ${b}q12-2 17 11M${a} ${b}q4-11 13-11M${a} ${b}q-5 5-5 13" stroke-width="2.6"/></g>`; };
-const lights = (c, ...p) => `<path d="${p.map(([x, y, w, n, m]) => Array.from({length: n*m}, (_, i) => (i*7 + x) % 5 < 2 ? '' : `M${x + (i % n)*w} ${y + Math.floor(i/n)*7}h2v3h-2z`).join('')).join('')}" fill="${c}" opacity=".75"/>`;
-// F far, M middle, N near, S sea, G a warm light
-const ART = {
-  // the Carmel coming down to the bay, the Bahá'í gardens with their golden dome, the port
-  haifa: (F, M, N, S, G) => `<path d="M60 130C104 122 120 96 158 80S240 52 290 48 360 44 1200 40V150H60z" fill="${F}"/><path d="M112 130q34-6 52-26t56-28 90-14 890-8V150H112z" fill="${M}"/>
-    <g transform="translate(-12 0)"><path d="${[0, 1, 2].map(i => `M${174 - i*5} ${109 + i*6}h${32 + i*10}`).join('')}" stroke="${G}" stroke-opacity=".6" stroke-width="2"/><path d="M190 105v21" stroke="${G}" stroke-opacity=".6" stroke-width="3"/><path d="M174 93h32v12h-32zM181 85h18v8h-18z" fill="#f4e6cf"/><path d="M178 96v9M183 96v9M188 96v9M193 96v9M198 96v9M203 96v9" stroke="${M}" stroke-width="1.6"/><path d="M182 85c-2-9 4-13 8-19 4 6 10 10 8 19z" fill="#f2b632"/></g>
-    ${lights(G, [222, 92, 8, 9, 4], [128, 120, 7, 5, 1])}<path d="M0 126h1200v24H0z" fill="${S}"/>
-    <g fill="none" stroke="${N}" stroke-width="3"><path d="M34 128V82M52 128V82M28 86h62M43 72l-15 14M43 72l44 14M43 72v12M34 106h18"/><path d="M80 87v12" stroke-width="1.5"/></g><path d="M66 121h74l-8 11H72z" fill="${N}"/><path d="M74 113h12v8H74zM88 109h12v12H88zM102 113h12v8h-12z" fill="${mix(N, F, .6)}"/><path d="M120 106h11v15h-11z" fill="${N}"/>
-    <path d="M0 138q40-6 80-1t90 0 100 1 130-2 800 0V150H0z" fill="${N}"/>`,
-  // the Azrieli towers (round, triangle, square) over the city, the beach with a lifeguard's hut
-  telaviv: (F, M, N, S, G) => `<path d="M0 104h18V92h16v10h20V84h14v14h16V78h15v20h20V88h60v-8h16v12h20V74h14v20h22V84h18v14h26V88h20v12h30V82h16v18h900v50H0z" fill="${F}"/>
-    <path d="M102 130V64q0-9 9-9t9 9v66zM128 130V40q0-5 10-5t10 5v90zM153 130V50l20-8v88zM178 130V58h20v72zM206 130V78h16v52zM84 130V88h14v42zM228 130V92h24v38zM258 130V84h14v46z" fill="${M}"/><path d="M138 35V24M190 58V48M111 55V45" stroke="${M}" stroke-width="1.6"/>
-    ${lights(G, [131, 46, 5, 3, 11], [157, 56, 5, 3, 10], [181, 64, 5, 3, 9], [105, 68, 5, 3, 8], [209, 84, 5, 3, 5], [232, 98, 6, 3, 4], [261, 90, 5, 2, 5])}
-    <path d="M0 122h1200v28H0z" fill="${S}"/><path d="M0 132q70-8 150-3t150 3 900-2V150H0z" fill="${N}"/>
-    <g fill="${N}"><path d="M44 104h34v15H44zM40 100l21-8 21 8v4H40z"/></g><path d="M48 118l-4 18M74 118l4 18M46 128h30M86 136l-9-17" stroke="${N}" stroke-width="2.4"/><path d="M49 107h10v8H49zM63 107h10v8H63z" fill="${G}" opacity=".85"/><path d="M61 92V80l11 3.500-11 3.500" fill="#ff5a4a" stroke="${N}" stroke-width="1.5"/>
-    <path d="M108 133v-19" stroke="${N}" stroke-width="2"/><path d="M93 117q15-15 30 0z" fill="#f4e6cf" opacity=".9"/><path d="M103 117q5-14 10 0z" fill="#ff5a4a"/>${palm(22, 136, 38, 5, N)}`.replace(/3\.500/g, '3.5'),
-  // the edge of the desert: Abraham's well with its wheel, a camel, an acacia, the city behind
-  beersheva: (F, M, N, S, G) => `<path d="M0 108q60-16 120-6t130-10 130 4 820-6V150H0z" fill="${F}"/><path d="M214 100V76h12v24zM229 100V64h13v36zM246 100V82h18v18zM268 100V72h11v28zM283 100V86h20v14z" fill="${mix(F, N, .35)}"/>${lights(G, [216, 79, 5, 2, 3], [232, 68, 5, 2, 4], [249, 85, 5, 3, 2], [270, 76, 5, 2, 3])}
-    <path d="M0 122q50-18 130-8t150-8 920 2V150H0z" fill="${M}"/><path d="M0 134q80-10 170-4t230-2 800 2V150H0z" fill="${N}"/>
-    <path d="M28 118h46v16H28z" fill="${mix(F, '#f4e6cf', .45)}"/><path d="M28 123.500h46M28 129h46M38 118v5M54 118v5M66 118v5M33 123.500v5.500M46 123.500v5.500M60 123.500v5.500M40 129v5M54 129v5" stroke="${N}" stroke-width="1"/><path d="M24 115h54v4H24z" fill="${N}"/>
-    <g fill="none" stroke="${N}"><path d="M33 116V80M69 116V80M28 81h46" stroke-width="3.500"/><circle cx="51" cy="93" r="10" stroke-width="2.600"/><path d="M41 93h20M51 83v20M44 86l14 14M58 86 44 100" stroke-width="1.500"/><path d="M61 93v24" stroke-width="1.200"/></g>
-    <path transform="translate(106 81) scale(1.15)" d="M12 22c4-2 7-4 10-9 3-7 9-7 12 0 4 4 11 5 14 9 2 4 1 8 1 11l1 13h-3l-2-13-2 13h-3l-2-14c-6 2-13 2-18 0l0 14h-3l-1-13-2 13h-3V29c-4-1-6-5-7-10S5 13 4 12l-4 1c-1-3 1-5 4-6 3-2 6 0 6 4 0 4 0 8 2 11z" fill="${N}"/>
-    <g fill="${N}"><path d="M186 132c3-14 0-18-7-26l3-1 7 9 3-13h3l-1 15 10-11 2 2c-9 9-13 14-12 25z"/><path d="M164 106q6-9 20-9 8-6 18-1 14-1 18 8-14 4-28 3-16 3-28-1z"/></g>`.replace(/(\.\d)00/g, '$1'),
-  // the gulf, the mountains of Edom across it, palms, a sail and a dolphin
-  eilat: (F, M, N, S, G) => `<path d="M0 98l24-16 18 8 30-24 22 13 26-25 30 22 24-14 30 19 34-25 32 20 34-12 40 20 56-14 800 10V124H0z" fill="${F}"/><path d="M0 112l36-12 34 7 40-13 46 12 44-10 50 11 60-9 890 6V124H0z" fill="${mix(F, M, .6)}"/>
-    <path d="M0 115h1200v35H0z" fill="${S}"/><path d="M20 124h46M96 121h34M150 129h50M58 137h40M214 122h36" stroke="${G}" stroke-opacity=".5" stroke-width="1.500" stroke-linecap="round"/>
-    <path d="M139 120V78l-21 36h21z" fill="#f4e6cf"/><path d="M143 118V70q17 22 18 44z" fill="#f4e6cf" opacity=".8"/><path d="M114 119h52l-8 9h-36z" fill="${N}"/>
-    <path d="M40 124c2-17 14-28 31-27 1-5 4-8 9-9-1 4-1 7 1 10 8 2 13 6 17 11 3 1 5 2 6 4-4 1-8 1-11 0-5-3-9-4-14-3-1 4-4 7-8 8 0-3 0-5 1-8-11 1-18 6-23 14 3 1 5 4 6 8-5 0-8-1-10-3-3 2-7 2-11 1 1-4 3-5 6-6z" fill="${N}"/><path d="M32 133q10-5 20 0M92 133q8-5 17 0" stroke="#f4e6cf" stroke-opacity=".7" stroke-width="1.600" fill="none"/>
-    <path d="M176 150q14-17 60-19t964-2V150z" fill="${N}"/>${palm(206, 136, 56, -9, N)}${palm(224, 134, 42, 9, N)}`.replace(/(\.\d)00/g, '$1'),
-  // the walls of the Old City, the Tower of David, the domes behind and the Chords Bridge
-  jerusalem: (F, M, N, S, G) => `<path d="M0 112q60-26 130-18t140-14 130 10 800 0V150H0z" fill="${F}"/><path d="M150 98V84q0-14 15-18 15 4 15 18v14zM190 100V90q0-9 10-12 10 3 10 12v10z" fill="${M}"/><path d="M165 66v-9M200 78v-7" stroke="${M}" stroke-width="2"/><path d="M96 102h170v30H96z" fill="${M}"/>${lights(G, [106, 108, 9, 16, 2])}
-    <path d="M6 128q44-24 92 0" fill="none" stroke="${N}" stroke-width="3"/><path d="M66 128L48 62" stroke="#f4e6cf" stroke-width="3.5" stroke-linecap="round"/><path d="${[10, 20, 30, 40, 78, 88, 98].map(x => `M${48 + Math.abs(x - 48)*.02} ${62 + Math.abs(x - 48)*.5}L${x} ${128 - 12*Math.sin((x - 6)/92*Math.PI)}`).join('')}" stroke="#f4e6cf" stroke-opacity=".75" stroke-width="1"/>
-    <path d="M100 150v-32h${8}v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h8v-5h8v5h1000v32z" fill="${N}"/><path d="M206 120V74h5v-5h5v5h5v-5h5v5h5v46zM214 69V52h8v17zM211 53l7-9 7 9z" fill="${N}"/><path d="M214 84h8v10h-8z" fill="${G}"/><path d="M0 136q60-6 130-2h1070v16H0z" fill="${N}"/>`,
-  // other saved places: one of four, by the name or the place
-  hills: (F, M, N, S, G) => `<path d="M0 112l46-34 34 22 58-58 52 50 34-26 60 48 900-10V150H0z" fill="${F}"/><path d="M0 124q60-26 130-12t150-10 920 8V150H0z" fill="${M}"/><path d="M0 136q90-12 190-4t210-2 800 2V150H0z" fill="${N}"/>
-    ${[[34, 40], [50, 56], [66, 44], [206, 38], [220, 50]].map(([x, h]) => `<path d="M${x} ${136 - h}q7 ${h*.5} 5 ${h}h-10q-2-${h*.5} 5-${h}z" fill="${N}"/>`).join('')}<path d="M110 134V104M104 108h26l6 5-6 5h-26z" stroke="${N}" stroke-width="3" fill="${N}"/>`,
-  lake: (F, M, N, S, G) => `<path d="M0 108l60-42 40 26 46-40 60 44 50-24 70 36 874-6V112H0z" fill="${F}"/><path d="M0 112h1200v38H0z" fill="${S}"/><path d="M0 112l60 24 40-14 46 22 60-24 50 12 70-18z" fill="${F}" opacity=".35"/><path d="M30 126h50M110 133h60M196 124h44" stroke="${G}" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
-    <path d="M0 150v-12q50-10 110 0t50 12z" fill="${N}"/><path d="M34 138l24-32 24 32z" fill="${N}"/><path d="M58 112l9 26H49z" fill="${G}"/>${[[12, 50], [104, 44], [120, 32]].map(([x, h]) => `<path d="M${x} ${140 - h}l${h*.28} ${h}h-${h*.56}z" fill="${N}"/>`).join('')}<path d="M184 128h44l-7 9h-30z" fill="${N}"/><path d="M206 128v-12M206 112a4 4 0 1 0 .1 0z" stroke="${N}" stroke-width="3" fill="${N}"/>`,
-  town: (F, M, N, S, G) => `<path d="M0 108h22V88h18v12h20V78h24v22h18V84h20v20h60V82h16v18h22V90h26v16h30V86h20v20h904v44H0z" fill="${F}"/><path d="M96 126V88l17-16 17 16v38zM134 126V70h9V52l7-18 7 18v18h9v56zM172 126V94h30v32zM206 126V82l14-10 14 10v44zM60 126V98h30v28z" fill="${M}"/>${lights(G, [102, 94, 8, 3, 4], [140, 78, 8, 3, 6], [178, 100, 8, 3, 3], [211, 90, 8, 3, 5], [66, 104, 8, 3, 3])}<circle cx="150" cy="62" r="4" fill="${G}"/>
-    <path d="M0 124h1200v26H0z" fill="${S}"/><path d="M0 127h250M0 127" stroke="${N}" stroke-width="5"/><path d="M14 150v-20q20-16 40 0v20M70 150v-20q20-16 40 0v20M126 150v-20q20-16 40 0v20M182 150v-20q20-16 40 0v20" fill="none" stroke="${N}" stroke-width="5"/><path d="M0 142q200-8 400-2t800-2V150H0z" fill="${N}"/>`,
-  coast: (F, M, N, S, G) => `<path d="M0 116q60-18 120-6t80 4 1000-6V124H0z" fill="${F}"/><path d="M0 114h1200v36H0z" fill="${S}"/><path d="M120 122h60M30 130h40M150 134h70M196 120h40" stroke="${G}" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/><path d="M70 58L230 40v30z" fill="${G}" opacity=".28"/>
-    <path d="M0 150v-30q24-12 50-8t40 16 40 22z" fill="${N}"/><path d="M52 116l5-52h16l5 52z" fill="#f4e6cf"/><path d="M56 78h18l1 12H55zM53 102h24l1 12H52z" fill="#e2503c"/><path d="M54 64h22M57 64V52h16v12M55 52l10-9 10 9z" stroke="${N}" stroke-width="3" fill="${N}"/><path d="M60 54h10v9H60z" fill="${G}"/><path d="M176 128h40l-7 9h-26zM196 126V98l-16 26zM200 126v-22l11 20z" fill="${N}"/>`,
-  // anywhere: hills, a house with the light on, trees, and you are here
-  here: (F, M, N, S, G) => `<path d="M0 104q60-30 130-14t140-12 130 8 800 0V150H0z" fill="${F}"/><path d="M0 122q70-22 150-10t140-6 910 2V150H0z" fill="${M}"/><path d="M0 134q90-12 190-5t210-1 800 2V150H0z" fill="${N}"/>
-    <path d="M60 133v-27l24-18 24 18v27z" fill="${N}"/><path d="M54 109l30-23 30 23" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 92V80h7v18z" fill="${N}"/><path d="M69 110h11v10H69zM88 110h11v10H88z" fill="${G}"/>
-    <path d="M150 133v-14M172 133v-10" stroke="${N}" stroke-width="3.500"/><path d="M150 72l15 49h-30zM172 92l11 34h-22z" fill="${N}"/><circle cx="208" cy="112" r="13" fill="${N}"/><path d="M208 133v-12" stroke="${N}" stroke-width="3.500"/>`.replace(/(\.\d)00/g, '$1')
-};
-const SUN = {haifa: [112, 112], telaviv: [70, 116], beersheva: [186, 100], eilat: [86, 100], here: [122, 98], jerusalem: [128, 92], hills: [176, 98], lake: [150, 104], town: [34, 102], coast: [150, 108]};
 function scene(p){
-  const city = p.id === 'here' && HOME_CITIES.find(c => c.name === p.name); if(city) return city.id;      // where I am, in a city that has its own drawing
-  if(ART[p.id] && !(p.id === 'here' && p.name === 'ירושלים')) return p.id;
+  const city = HOME_CITIES.find(c => c.name === p.name); if(city) return city.id;      // a city that has its own drawing
+  if(Skies.names.includes(p.id) && !(p.id === 'here' && p.name === 'ירושלים')) return p.id;
   if(/^(מערב )?ירושלים/.test(p.name)) return 'jerusalem';
+  if(/טבריה|כנרת|ים המלח/.test(p.name)) return 'lake';
   if(/חוף|נמל|מרינה|אגם|מפרץ|beach|bay/i.test(p.name)) return /אגם/.test(p.name) ? 'lake' : 'coast';
   if(/הר |מצפה|מצפור|תצפית|גבעת|פסגת|רמת|נחל|מצוק|מכתש/.test(p.name + ' ')) return 'hills';
   if(Object.values(USUAL).includes(p.name)) return 'town';      // the world's big cities
   // within about 4 km of Israel's Mediterranean shore
   const SHORE = [[31.25, 34.25], [31.8, 34.63], [32.1, 34.77], [32.5, 34.89], [32.83, 34.97], [33.1, 35.1]], i = SHORE.findIndex(q => q[0] > p.lat);
   if(i > 0){ const [a, b] = [SHORE[i - 1], SHORE[i]], lon = a[1] + (b[1] - a[1])*(p.lat - a[0])/(b[0] - a[0]); if(Math.abs(p.lon - lon) < .045) return 'coast'; }
+  if(p.lat < 31.35 && inIsrael(p.lat, p.lon)) return 'beersheva';      // the desert
   let h = 7; for(const c of p.name) h = (h*31 + c.charCodeAt(0)) % 9973; return h % 2 ? 'town' : 'hills';
 }
-function sky(p, v, n){
-  const look = scene(p);
-  const [a, b, c, cl] = tone(v), k = Math.min(1, (v || 0)/75), [x, y] = SUN[look], art = ART[look];
-  return `<svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="s${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset=".86" stop-color="${c}"/></linearGradient></defs><rect width="400" height="150" fill="url(#s${n})"/></svg>
-    <svg class="art" viewBox="0 0 400 150" aria-hidden="true"><path d="${CLOUDS[n % CLOUDS.length]}" fill="${cl}" opacity="${(.5 + .5*k).toFixed(2)}" transform="translate(70 0)"/><circle cx="${x}" cy="${y}" r="21" fill="${mix(c, '#ffe2a0', .35 + .4*k)}"/>${art(mix('#56637f', '#7a2348', k), mix('#374057', '#471733', k), '#12141c', mix('#4b5a78', '#8a2a48', k), '#ffd98a')}</svg>`;
+/* ---------- the picture of a place, with the clouds of the forecast in its sky (skies.js) ---------- */
+const PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="6.9"/><circle class="ig" cx="12" cy="12" r="2.7"/><path class="is" stroke-width="1.8" d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg>`, RISE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 13.4a5.8 5.8 0 0 1 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 16.2h19.6"/></svg>`, SET = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 10.6a5.8 5.8 0 0 0 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 7.8h19.6"/></svg>`, GOD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)" fill="#fff"/><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)" fill="#fff"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg>`;
+const between = (T, v) => { v = Math.max(0, Math.min(100, v || 0)); const j = Math.max(1, T.findIndex(t => t[0] >= v)), a = T[j - 1], b = T[j]; return a[1].map((c, i) => mix(c, b[1][i], (v - a[0])/(b[0] - a[0]))); };
+const FIRST = [[0, ['#a5a3ac']], [55, ['#ea9a58']], [100, ['#f08c42']]];      // until the picture is there
+const picture = (p, e, strip) => `<canvas class="pic" data-pic="${scene(p)}" data-v="${e && e.v || 0}" data-clouds="${e && cloudsAt(p, e.k) || ''}" data-seed="${e ? (e.k*3 + p.name.length*5) % 23 : 0}"${strip ? ' data-strip="1"' : ''} style="background:${between(FIRST, e ? e.v : 0)[0]}" aria-hidden="true"></canvas>`;
+// new pictures in el; one that was already drawn the same way is put back as it is
+function paintSkies(el, had){
+  for(const c of el.querySelectorAll('canvas.pic')){
+    const d = c.dataset, id = [d.pic, d.v, d.clouds, d.seed, d.strip, c.clientWidth, c.clientHeight].join('|'), old = had.find(x => x.id === id); if(!c.clientWidth) continue;
+    if(old){ had.splice(had.indexOf(old), 1); c.replaceWith(old.c); continue; }
+    Skies.paint(c, {pic: d.pic, v: +d.v, clouds: d.clouds ? d.clouds.split(',').map(Number) : null, seed: +d.seed, strip: !!d.strip}).then(ok => { if(ok) c._id = id; }).catch(() => {});
+  }
 }
+const drawn = el => [...el.querySelectorAll('canvas.pic')].filter(c => c._id).map(c => ({c, id: c._id}));
+const meter = v => `--v:${v || 0}%;--c:${v >= 55 ? '#f0642e' : v >= 30 ? '#ffb066' : '#93a0cc'}`;
+const pct = v => `<span class="pct${v > 80 ? ' top80' : v >= 55 ? '' : v >= 30 ? ' mid' : ' cold'}">${v == null ? '–' : v + '<i>%</i>'}</span>`;
+const moment = (e, tz) => `${day(e.t, tz)} ב${what(e)}`;
+const bestOf = ev => ev.filter(e => e.v != null).sort((a, b) => b.v - a.v || a.t - b.t)[0] || ev[0];
 
-/* ---------- cards ---------- */
-const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
-function card(p, n){
+/* ---------- the first screen: the country, a pin for each place ---------- */
+const TOWNS = [['תל אביב', 32.08, 34.78], ['ירושלים', 31.778, 35.22], ['חיפה', 32.813, 34.999], ['אילת', 29.558, 34.948], ['באר שבע', 31.252, 34.791], ['טבריה', 32.79, 35.53], ['ים המלח', 31.2, 35.36],
+  ['מצפה רמון', 30.61, 34.8], ['מטולה', 33.279, 35.578], ['נתניה', 32.33, 34.853], ['אשקלון', 31.669, 34.571]].map(([name, lat, lon], i) => ({id: 't' + i, name, lat, lon, tz: IL}));
+// the shore: Israel's from places.js, and roughly on to both sides; lat, lon
+const SHORE = [[31, 30], [31.05, 31.5], [31.05, 32.6], [31.08, 33.2], [31.13, 33.7], [31.21, 34.05], [31.33, 34.22], [31.42, 34.33], [31.53, 34.43], ...IL_LINE.slice(10, 32).reduce((a, x, i, l) => i % 2 ? a : [...a, [l[i + 1], x]], []), [33.09, 35.1], [33.27, 35.19], [33.4, 35.25], [33.56, 35.36], [33.75, 35.44], [33.9, 35.47], [34.1, 35.64], [34.45, 35.8], [35.6, 35.75]];
+const LAKES = [[[31.76, 35.5], [31.6, 35.56], [31.35, 35.56], [31.2, 35.52], [31.05, 35.42], [31.06, 35.38], [31.25, 35.4], [31.45, 35.4], [31.7, 35.46]], [[32.89, 35.6], [32.85, 35.64], [32.75, 35.63], [32.71, 35.58], [32.8, 35.53], [32.87, 35.54]],
+  [[29.55, 34.96], [29.54, 35], [29.35, 34.95], [29, 34.83], [27.5, 34.6], [27.5, 34.3], [29, 34.66], [29.3, 34.73], [29.49, 34.9]]];
+const HEAT = [[0, ['#8492c4']], [25, ['#b592a4']], [45, ['#f2a066']], [60, ['#f5823f']], [80, ['#ec5a26']], [100, ['#e24a1c']]], RAMP = Array.from({length: 101}, (_, v) => { const h = between(HEAT, v)[0]; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); });
+const DROP = `<svg viewBox="0 0 20 26" aria-hidden="true"><path fill-rule="evenodd" d="M10 0a10 10 0 0 0-10 10c0 7 10 16 10 16s10-9 10-16A10 10 0 0 0 10 0zm0 6.2a3.8 3.8 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600z"/></svg>`;      // the pin of the map, also beside the name of my place
+const PX = 5; let G = null, sel = null, chosen = false, dots = [], fields = {}, shown = null, tween = 0;
+const valueAt = (p, k) => { const R = meta.region, b = bestNear(p.cells || (p.cells = cellsNear(R, p.lat, p.lon)), o => region[k*R.nLat*R.nLon + o]); return b ? b.v : null; };
+// whose numbers the first screen shows: the place I am in; until it is known, Tel Aviv
+const ref = () => { const p = me && meta && places().find(x => x.id === 'here'); return p && p.lat != null && eventsAt(p).length ? {...p, tz: p.tz || IL} : TOWNS[0]; };
+function measure(){
+  const w = innerWidth, h = innerHeight; if(!w || !h) return false;
+  const deck = $('deck').offsetHeight || 240, top = $('home').querySelector('.hdr').getBoundingClientRect().bottom + 40, K = Math.max(86, Math.min(170, (h - top - deck + 20)/2.85)), KX = K*.87, x0 = Math.min(w*.47, w/2 - 10);
+  document.documentElement.style.setProperty('--deck-h', deck + 'px');
+  const Y = la => top + (33.28 - la)*K, X = lo => x0 + (lo - 34.95)*KX, H = Math.round(Math.max(h, Y(29.5) + deck + 84));
+  const id = [w, h, H, Math.round(top), deck].join(); if(G && G.id === id) return false;
+  G = {id, w, h, H, K, KX, X, Y, deck, cols: Math.ceil(w/PX) + 1, rows: Math.ceil(H/PX) + 1}; fields = {}; shown = null;
+  $('world').style.height = H + 'px'; $('heat').width = G.cols; $('heat').height = G.rows; $('heat').style.cssText = `width:${G.cols*PX}px;height:${G.rows*PX}px;margin:${-PX/2}px`;
+  const line = a => a.map(([la, lo]) => X(lo).toFixed(1) + ' ' + Y(la).toFixed(1)).join('L'), sea = line(SHORE), far = w + 900;
+  $('lines').setAttribute('viewBox', `0 0 ${w} ${H}`);
+  $('lines').innerHTML = `<path d="M${sea}L${far} -900L${far} ${H + 900}L-3000 ${H + 900}z" fill="#fff0d8" opacity=".2"/><path d="M${sea}" fill="none" stroke="#0a1424" stroke-width="1.8" stroke-linejoin="round"/>${LAKES.map(a => `<path d="M${line(a)}z" fill="#5f74ab"/>`).join('')}${X(33.1) > 0 ? `<path d="M0 0H${X(33.1)}V${H}H0zM${w} 0H${X(36.8)}V${H}H${w}z" fill="#0a1424"/>` : ''}`;      // on a wide screen: night beyond the fine grid
+  return true;
+}
+// the chance over the whole picture for event k: the region's grid, drawn smooth (cubic B-spline, first along each row and then down)
+function field(k){
+  if(fields[k]) return fields[k];
+  const R = meta.region, {cols, rows} = G, tmp = new Float32Array(R.nLat*cols), out = new Float32Array(cols*rows), base = k*R.nLat*R.nLon;
+  const taps = (g, n) => { const i = Math.floor(g), t = g - i, u = 1 - t, c = j => Math.max(0, Math.min(n - 1, i + j)); return [[c(-1), u*u*u/6], [c(0), (3*t*t*t - 6*t*t + 4)/6], [c(1), (3*u*u*u - 6*u*u + 4)/6], [c(2), t*t*t/6]]; };
+  for(let x = 0; x < cols; x++){ const T = taps((34.95 + (x*PX - G.X(34.95))/G.KX - R.lon0)/R.res, R.nLon); for(let i = 0; i < R.nLat; i++){ let s = 0; for(const [j, w] of T){ const v = region[base + i*R.nLon + j]; if(v !== 255) s += v*w; } tmp[i*cols + x] = s; } }
+  for(let y = 0; y < rows; y++){ const T = taps((33.28 - (y*PX - G.Y(33.28))/G.K - R.lat0)/R.res, R.nLat); for(let x = 0; x < cols; x++){ let s = 0; for(const [i, w] of T) s += tmp[i*cols + x]*w; out[y*cols + x] = s; } }
+  return fields[k] = out;
+}
+function paint(f){
+  const c = $('heat').getContext('2d'), im = c.createImageData(G.cols, G.rows), d = im.data;
+  for(let i = 0, j = 0; i < f.length; i++, j += 4){ const p = Math.max(0, Math.min(99.99, f[i])), n = p | 0, t = p - n, a = RAMP[n], b = RAMP[n + 1]; d[j] = a[0] + (b[0] - a[0])*t; d[j + 1] = a[1] + (b[1] - a[1])*t; d[j + 2] = a[2] + (b[2] - a[2])*t; d[j + 3] = 255; }
+  c.putImageData(im, 0, 0);
+}
+// which places get a pin: mine, the saved ones, then the known towns, as long as there is room around them
+function placeSuns(){
+  const taken = [], out = [], box = (x, y, side, n) => { const w = n.length*9 + 34; return side === 'l' ? [x - w, y - 31, x + 14, y + 7] : [x - 14, y - 31, x + w, y + 7]; }, hit = b => taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
+  const mine = places().filter(p => p.lat != null && inRegion(p)), all = [...mine.filter(p => p.id === 'here'), ...TOWNS.slice(0, 5), ...mine.filter(p => p.fav), ...TOWNS.slice(5)];
+  for(const p of all){
+    if(out.some(q => kmBetween(q, p) < 6 || q.name === p.name)) continue;
+    const x = G.X(p.lon), y = G.Y(p.lat); if(x < 12 || x > G.w - 12) continue;
+    const west = p.lon < 34.9 + Math.max(0, p.lat - 32)*.13, sides = (west ? ['l', 'r'] : ['r', 'l']).filter(s => { const b = box(x, y, s, p.name); return b[0] > 0 && b[2] < G.w && !hit(b); });
+    if(!sides.length && !(p.fav || p.id === 'here')) continue;
+    const side = sides[0] || ''; taken.push(side ? box(x, y, side, p.name) : [x - 13, y - 26, x + 13, y + 3]); out.push({...p, x, y, side});
+  }
+  $('suns').innerHTML = out.map((p, i) => `<button class="sun${p.id === 'here' ? ' me' : ''}" data-sun="${i}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px">${DROP}${p.side ? `<span class="${p.side}">${esc(p.name)}<b></b></span>` : ''}</button>`).join('');
+  dots = out.map((p, i) => ({p, el: $('suns').children[i]}));
+}
+let sunsFor = '';
+function drawHome(){
+  if(!meta){ $('sub').textContent = failed ? 'אין חיבור לתחזית' : 'טוען את התחזית…'; $('best').innerHTML = failed ? '<span>לא הצלחנו לטעון את התחזית<small>בדקו את החיבור לאינטרנט, ונגעו כאן לניסיון נוסף</small></span>' : ''; $('bar').innerHTML = ''; return; }
+  const at = ref(), ev = eventsAt(at); if(!ev.length){ $('sub').textContent = 'התחזית ישנה מדי'; return; }
+  // it opens on the coming sunset
+  if(!chosen || !ev.some(e => e.k === sel)){ chosen = false; sel = (ev.find(e => e.sunset) || ev[0]).k; }
+  const e = ev.find(x => x.k === sel), tz = at.tz, mine = at.id === 'here'; focus = at;
+  $('seg').hidden = false; $('seg').dataset.on = +e.sunset; for(const b of $('seg').children) b.setAttribute('aria-pressed', !!+b.dataset.set === e.sunset);
+  const html = ev.filter(x => x.sunset === e.sunset).map(x => `<button class="ev" data-k="${x.k}" aria-pressed="${x.k === sel}" aria-label="${moment(x, tz)}, ${hm(x.t, tz)}, ${x.v == null ? 'אין נתון' : x.v + '%'}">${day(x.t, tz).replace('יום ', '')}<b class="${cls(x.v)}${x.v > 80 ? ' red' : ''}">${x.v == null ? '–' : x.v + '%'}</b></button>`).join('');
+  const fresh = !$('bar').firstChild; if($('bar').dataset.html !== html){ $('bar').innerHTML = html; $('bar').dataset.html = html; }
+  if(fresh) requestAnimationFrame(() => reveal(false));
+  $('moment').textContent = moment(e, tz);
+  $('sub').innerHTML = offline ? 'אין חיבור, זו התחזית האחרונה שנשמרה' : 'בשעה ' + hm(e.t, tz) + (store.get('sunSeen', false) ? '' : '<br>נגיעה במקום פותחת את הימים שלו');
+  $('best').innerHTML = `<span><span class="nm${mine ? ' me' : ''}">${DROP}${esc(at.name)}</span><small>${e.v == null ? 'אין תחזית' : chanceWord(e.v) + ' לשמיים אדומים'}</small>${mine ? '' : `<small class="find">${finding ? 'מאתר את המיקום…' : 'להציג את המיקום שלי'}</small>`}</span>${pct(e.v)}`;
+  const redo = measure(), who = JSON.stringify(places().map(p => [p.id, p.name, p.lat])); if(redo || who !== sunsFor){ sunsFor = who; placeSuns(); }
+  $('world').classList.remove('wait');
+  for(const o of dots) o.to = valueAt(o.p, sel) || 0;
+  for(const o of dots){ const v = o.to; o.el.classList.toggle('low', v < 30); o.el.setAttribute('aria-label', `${o.p.name}, ${v}%`); const n = o.el.querySelector('b'); if(n){ n.textContent = v + '%'; n.className = v > 80 ? 'top80' : ''; } }
+  const goal = field(sel), from = shown, t0 = performance.now(), my = ++tween;
+  const step = now => { if(my !== tween) return; const t = from ? Math.min(1, Math.max(0, (now - t0)/420)) : 1, q = t*t*(3 - 2*t);
+    if(t < 1){ const m = new Float32Array(goal.length); for(let i = 0; i < m.length; i++) m[i] = from[i] + (goal[i] - from[i])*q; paint(shown = m); } else paint(shown = goal);
+    if(t < 1) requestAnimationFrame(step); };
+  if(from !== goal || redo) step(t0);
+  if(redo && inRegion(at) && G.Y(at.lat) > G.h - G.deck - 10) $('land').scrollTop = G.Y(at.lat) - (G.h - G.deck)*.6;      // my place is in sight
+  south(); if(step === 1) tour(1);      // my place has just been found
+}
+let focus = null;
+// God Mode opens at the moment that is chosen here
+for(const a of document.querySelectorAll('a[href="map.html#god"]')) a.addEventListener('click', () => { try{ const e = meta && eventsAt(ref()).find(x => x.k === sel); if(e) sessionStorage.setItem('redskyOpen', JSON.stringify({t: e.t})); }catch(err){} });
+function reveal(smooth){ const b = $('bar'), on = b.querySelector('[aria-pressed="true"]'); if(!on) return; const r = on.getBoundingClientRect(), w = b.getBoundingClientRect(); b.scrollBy({left: r.left + r.width/2 - w.left - w.width/2, behavior: smooth ? 'smooth' : 'auto'}); }
+// Eilat lies under the numbers until the map is moved: its name waits there
+function south(){
+  for(const o of dots) o.el.classList.toggle('under', !!G && o.p.y - $('land').scrollTop > G.h - G.deck + 4);
+  const o = dots.find(o => o.p.name === 'אילת'); if(!o || !G) return $('south').classList.add('off');
+  const hidden = o.p.y - $('land').scrollTop > G.h - G.deck - 10; $('south').classList.toggle('off', !hidden);
+  if(hidden) $('south').innerHTML = `אילת <b>${o.to}%</b><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.4" d="m5 8.6 7 7 7-7"/></svg>`;
+}
+$('land').addEventListener('scroll', south, {passive: true});
+$('south').onclick = () => $('land').scrollTo({top: G.H, behavior: 'smooth'});
+const pick = k => { sel = k; chosen = true; haptic(.3); drawHome(); reveal(true); };
+$('bar').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b) pick(+b.dataset.k); });
+// the same day at its other end; when that has passed (or is not in the forecast yet), the nearest one
+$('seg').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if(!b || !meta) return; const set = !!+b.dataset.set, l = eventsAt(ref()).filter(x => x.sunset === set); if(!l.length || sel % 2 === +set) return;
+  const k = sel - sel % 2 + set; pick((l.find(x => x.k === k) || l.sort((a, b) => Math.abs(a.k - k) - Math.abs(b.k - k))[0]).k); });
+$('suns').addEventListener('click', e => { const b = e.target.closest('[data-sun]'); if(!b) return; store.set('sunSeen', true); openPlace(dots[+b.dataset.sun].p, sel); });
+$('best').onclick = () => { if(!meta){ if(failed){ failed = false; drawHome(); load(); } return; } if(focus && focus.id === 'here') openPlace(focus, sel); else find(true); };
+if(window.ResizeObserver) new ResizeObserver(() => { if(meta && G && $('deck').offsetHeight && $('deck').offsetHeight !== G.deck) drawHome(); }).observe($('deck'));      // the font may arrive after the first drawing
+let sizeT; addEventListener('resize', () => { clearTimeout(sizeT); sizeT = setTimeout(() => { if(meta) drawHome(); for(const v of ['scene', 'cards']) if(!held) paintSkies($(v), []); }, 120); });
+
+/* ---------- a place and its days ---------- */
+let at = null;      // {p, k}: the place that is open and the event shown for it
+const slim = p => ({id: p.id, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz || tzAt(p.lat, p.lon)});
+function openPlace(p, k){ haptic(.3); const s = {v: 'place', p: slim(p), k: k == null ? null : k}; history.pushState(s, ''); view(s); $('place').querySelector('.roll').scrollTop = 0; if(!inIsrael(p.lat, p.lon)) clocks(true); if(meta) farAway(at.p); }
+const saved = p => favs.find(x => kmBetween({lat: x.lat, lon: x.lng}, p) < .3), builtIn = p => HOME_CITIES.some(c => sameTown(c, p));
+function drawPlace(){
+  if(!at) return; const p = at.p = {...at.p, tz: tzAt(at.p.lat, at.p.lon)}, ev = meta ? eventsAt(p) : [], e = ev.find(x => x.k === at.k) || bestOf(ev), fav = saved(p);
+  $('plName').textContent = p.name; $('star').hidden = p.id === 'here' && p.name === 'המיקום שלי' || builtIn(p); $('star').innerHTML = STAR(!!fav); $('star').setAttribute('aria-pressed', !!fav); $('star').setAttribute('aria-label', fav ? 'הסרה מהמקומות שלי' : 'שמירה במקומות שלי');
+  const v = e ? e.v : 0, lost = (far.get(key(p)) || {}).lost, had = drawn($('scene')); $('scene').innerHTML = picture(p, e); paintSkies($('scene'), had);
+  $('plWhen').textContent = e ? `${moment(e, p.tz)}, ${hm(e.t, p.tz)}` : '';
+  if(!e){ $('info').innerHTML = `<div class="err">${meta ? 'אין כרגע תחזית למקום הזה' : 'טוען…'}</div>`; return; }
+  const rows = [], wait = !inRegion(p) && !far.has(key(p)); for(const x of ev){ const n = date(x.t, p.tz); let r = rows[rows.length - 1]; if(!r || r.n !== n) rows.push(r = {n, t: x.t}); r[x.sunset ? 'set' : 'rise'] = x; }
+  const cell = x => !x ? '<td></td>' : `<td><button data-k="${x.k}" aria-pressed="${x === e}"><span><b class="${cls(x.v)}${x.v > 80 ? ' red' : ''}">${x.v == null ? '–' : x.v + '%'}</b>${hm(x.t, p.tz)}</span><i class="m" style="${meter(x.v)}"></i></button></td>`;
+  $('info').innerHTML = `<div class="chance"><span>${wait ? 'טוען…' : lost ? 'אין חיבור לתחזית' : chanceWord(v)}<small>לשמיים אדומים</small></span>${pct(v)}</div>
+    <table><thead><tr><th></th><th scope="col">זריחה${RISE}</th><th scope="col">שקיעה${SET}</th></tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${day(r.t, p.tz).replace('יום ', '')}</th>${cell(r.rise)}${cell(r.set)}</tr>`).join('')}</tbody></table>
+    <a class="link" href="map.html?at=${p.lat.toFixed(4)},${p.lon.toFixed(4)}">${GOD}המקום הזה ב־God Mode</a>`;
+  // God Mode opens on the same place, by the same name, at the same sunrise or sunset
+  $('info').querySelector('a.link').onclick = () => { try{ sessionStorage.setItem('redskyOpen', JSON.stringify({name: p.name, t: e.t})); }catch(err){} };
+}
+$('info').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(!b) return; at.k = +b.dataset.k; haptic(.2); drawPlace(); history.replaceState({...history.state, k: at.k}, ''); });
+$('star').onclick = () => { const p = at.p, x = saved(p); haptic(.6); if(x) setFavs(l => l.filter(y => y.id !== x.id)); else setFavs(l => [...l, {id: Date.now(), name: p.name, lat: +p.lat.toFixed(5), lng: +p.lon.toFixed(5)}]); draw(); note(x ? 'הוסר מהמקומות שלי' : 'נשמר במקומות שלי'); };
+
+/* ---------- my places ---------- */
+function card(p){
   const here = p.id === 'here', name = esc(p.name);
-  if(p.lat == null) return `<section class="card" data-card="here"><button class="ask" id="ask"><span class="ic">${PIN}</span><span><b>${finding ? 'מאתר את המיקום…' : 'התחזית איפה שאני'}</b><small>${finding ? '' : 'המיקום נשאר בטלפון שלכם'}</small></span></button></section>`;
-  const ev = eventsAt(p), e = ev[0], wait = !inRegion(p) && !far.has(key(p)), rm = p.fav ? `<button class="rm" data-rm="${p.fav}">הסרה מהמועדפים</button>` : '';
-  if(!e) return `<section class="card" data-card="${p.id}"><div class="err">${wait ? 'טוען…' : 'אין כרגע תחזית ל' + name}</div>${rm}</section>`;
-  const best = ev.slice(1).filter(x => x.v != null).sort((a, b) => b.v - a.v)[0], on = open.has(p.id), rows = [];
-  for(const x of ev){ const d = date(x.t, p.tz); let r = rows[rows.length - 1]; if(!r || r.d !== d) rows.push(r = {d, t: x.t}); r[x.sunset ? 'set' : 'rise'] = x; }
-  const cell = x => !x ? '<td></td>' : `<td><div><b class="${cls(x.v)}">${x.v == null ? '–' : x.v + '%'}</b><span>${hm(x.t, p.tz)}</span></div></td>`;
-  const tip = best && best.v >= 30 && best.v > (e.v || 0) + 10 ? `<div class="more">${day(best.t, p.tz)} ב${what(best)}: <b>${best.v}%</b></div>` : '';
-  return `<section class="card" data-card="${p.id}"><button class="top" data-id="${p.id}" aria-expanded="${on}" aria-controls="d-${p.id}">${sky(p, e.v, n)}
-    <span class="in"><span class="pl">${here ? PIN + (p.name === 'המיקום שלי' ? '' : '<i class="vh">המיקום שלי: </i>') : ''}${name}</span><span class="pct">${e.v == null ? '–' : e.v + '%'}</span><span class="when">${what(e)} ${day(e.t, p.tz)}, ${hm(e.t, p.tz)}</span><span class="say">${wait ? 'טוען…' : chanceWord(e.v)}</span>${tip.replace(/div/g, 'span')}</span>
-    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="days${on ? ' open' : ''}" id="d-${p.id}"><div><table><thead><tr><th>יום</th><th>זריחה</th><th>שקיעה</th></tr></thead><tbody>${rows.map(r => `<tr><td>${day(r.t, p.tz)}</td>${cell(r.rise)}${cell(r.set)}</tr>`).join('')}</tbody></table>${rm}</div></div></section>`;
+  if(p.lat == null) return `<section class="card" data-card="here"><button class="ask" id="ask">${PIN}<span><b>${finding ? 'מאתר את המיקום…' : 'התחזית איפה שאני'}</b><small>${finding ? '' : 'המיקום נשאר בטלפון שלכם'}</small></span></button></section>`;
+  const ev = eventsAt(p), e = bestOf(ev), wait = !inRegion(p) && !far.has(key(p));
+  return `<section class="card" data-card="${p.id}"><button class="top ${cls(e ? e.v : 0)}" data-id="${p.id}">${picture(p, e, true)}<span class="in"><span><span class="pl">${here ? PIN + (p.name === 'המיקום שלי' ? '' : '<i class="vh">המיקום שלי: </i>') : ''}${name}</span><span class="when">${wait ? 'טוען…' : e ? `${moment(e, p.tz)}, ${hm(e.t, p.tz)}` : 'אין כרגע תחזית'}</span></span>${pct(e ? e.v : null)}</span></button></section>`;
 }
 let redraw = false;
-function draw(){
-  if(held){ redraw = true; return; }              // not under the finger: when the card is put down
-  if(!chose && !open.size) firstOpen();
+function drawMine(){
+  if(held){ redraw = true; return; }              // not under the finger: when it is put down
   const el = $('cards');
-  if(failed){ el.innerHTML = '<section class="card"><div class="err">לא הצלחנו לטעון את התחזית. בדקו את החיבור לאינטרנט.<br><button id="again">ניסיון נוסף</button></div></section>'; $('again').onclick = () => { failed = false; draw(); load(); }; $('foot').textContent = ''; return; }
-  if(!meta){ el.innerHTML = '<div class="card wait"></div>'.repeat(5); return; }
-  const on = el.contains(document.activeElement) && document.activeElement.dataset, at = on && (on.id ? `[data-id="${on.id}"]` : on.rm ? `[data-rm="${on.rm}"]` : '');
-  el.innerHTML = places().map(card).join('');
-  if(at && el.querySelector(at)) el.querySelector(at).focus({preventScroll: true});      // the keyboard stays where it was
+  if(!meta){ el.innerHTML = failed ? '<div class="err">לא הצלחנו לטעון את התחזית. בדקו את החיבור לאינטרנט.</div>' : '<section class="card wait"><div class="top"></div></section>'.repeat(4); return; }
+  const on = el.contains(document.activeElement) && document.activeElement.dataset.id;
+  const had = drawn(el); el.innerHTML = places().map(card).join(''); paintSkies(el, had);
+  if(on && el.querySelector(`[data-id="${on}"]`)) el.querySelector(`[data-id="${on}"]`).focus({preventScroll: true});
   if($('ask')) $('ask').onclick = () => find(true);
-  const old = Date.now()/1000 - meta.from > 2*86400;
-  $('foot').textContent = (offline ? 'אין חיבור, זו התחזית האחרונה שנשמרה. ' : '') + (old ? 'שימו לב, התחזית ישנה. ' : '') + 'תחזית מ־' + f(IL, {weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(Date.parse(meta.run)) + '. מתעדכנת פעמיים ביום.';
+  const old = Date.now()/1000 - meta.from > 2*86400, run = 'התחזית מ' + f(IL, {weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(Date.parse(meta.run)) + ', ומתעדכנת פעמיים ביום.';
+  $('foot').textContent = (offline ? 'אין חיבור, זו התחזית האחרונה שנשמרה. ' : '') + (old ? 'שימו לב, התחזית ישנה. ' : '') + run; $('run').textContent = run;
 }
-// the end of a long press is not a tap: its click comes while the card is still on its way down
-$('cards').addEventListener('click', e => { if(held || Date.now() - putDown < 350){ e.preventDefault(); e.stopPropagation(); } }, true);
-$('cards').addEventListener('click', e => {
-  const x = e.target.closest('[data-rm]');
-  if(x){ if(!x.classList.contains('sure')){ x.classList.add('sure'); x.textContent = 'להסיר? הקשה נוספת מאשרת'; setTimeout(() => { if(x.isConnected){ x.classList.remove('sure'); x.textContent = 'הסרה מהמועדפים'; } }, 3500); return; }
-    haptic(.6); setFavs(l => l.filter(f => f.id !== +x.dataset.rm)); draw(); return; }
-  const b = e.target.closest('.top'); if(!b) return; const id = b.dataset.id, on = !open.has(id); chose = true; on ? open.add(id) : open.delete(id); b.setAttribute('aria-expanded', on); $('d-' + id).classList.toggle('open', on); });
+function draw(){ drawHome(); drawMine(); if(at) drawPlace(); }
+// the end of a long press is not a tap: its click comes while the strip is still on its way down
+$('cards').addEventListener('click', e => { if(held || Date.now() - putDown < 350){ e.preventDefault(); e.stopPropagation(); return; }
+  const b = e.target.closest('.top'), p = b && places().find(x => x.id === b.dataset.id); if(p) openPlace(p, (bestOf(eventsAt(p)) || {}).k); });
+
+/* ---------- from one screen to another; the phone's own back works too ---------- */
+let now = 'home';
+function view(s){
+  now = s && s.v || 'home'; if(now === 'place'){ at = {p: s.p, k: s.k}; drawPlace(); }
+  for(const v of ['home', 'place', 'mine']){ $(v).classList.toggle('off', v !== now); $(v).inert = v !== now; }
+  if(now === 'mine' && meta) drawMine();
+}
+const goMine = () => { history.pushState({v: 'mine'}, ''); view({v: 'mine'}); };
+history.replaceState(null, ''); $('place').inert = $('mine').inert = true;
+addEventListener('popstate', e => view(e.state));
+document.addEventListener('click', e => { if(e.target.closest('[data-back]')) history.back(); });
+$('mineBtn').onclick = $('menuMine').onclick = goMine;
+$('hereBtn').onclick = () => { const p = places().find(x => x.id === 'here'); if(p && p.lat != null) return openPlace(p, me && inRegion(me) ? sel : null); $('hereBtn').classList.add('busy'); find(true, true); };
 
 /* ---------- the order of the cards: a long press lifts one, and it follows the finger ---------- */
 const haptic = strength => {
   if(NATIVE && window.Capacitor){ Capacitor.nativePromise('Haptics', 'tap', {pulses: 1, strength}).catch(() => {}); return; }
   try{ if(navigator.vibrate) navigator.vibrate(Math.round(6 + 22*strength)); }catch(e){}
 };
-const HOLD = 420, GAP = 12; let press = null, held = null, putDown = 0;
-const scroller = () => NATIVE ? document.querySelector('.page') : document.scrollingElement;
+const HOLD = 420, GAP = 0; let press = null, held = null, putDown = 0;
+const scroller = () => $('mineRoll');
 const letGo = () => { if(press) clearTimeout(press.timer); press = null; };
 $('cards').addEventListener('pointerdown', e => {
   const on = e.target.closest('.top,.ask'); if(!on || held || !e.isPrimary || e.button > 0) return;
@@ -398,7 +600,7 @@ $('cards').addEventListener('touchmove', e => { if(held && e.cancelable) e.preve
 $('cards').addEventListener('contextmenu', e => { if(press || held) e.preventDefault(); });
 function lift(){
   const p = press, box = $('cards'), sc = scroller(); press = null; if(!p || !p.el.isConnected) return;
-  const dy = p.y - p.el.getBoundingClientRect().top;
+  const dy = Math.min(150, p.y - p.el.getBoundingClientRect().top);      // an open card folds to its low form
   box.classList.add('sorting');                                   // the opened days fold away, and the card stays under the finger
   // where the page can't scroll that far (near its top or its end), room is added around the cards instead: without it the card was
   // lifted far from the finger and changed places although nobody had moved it
@@ -427,7 +629,7 @@ function settle(){
   el.classList.add('down'); el.style.transform = `translate3d(0,${end}px,0)`;
   setTimeout(() => {
     const box = $('cards'), sc = scroller(); el.style.transition = 'none'; moveTo(el, at); const y = el.getBoundingClientRect().top;      // where it lies, not where a slow frame still shows it
-    box.classList.remove('sorting'); box.style.padding = ''; el.classList.remove('lifted', 'down'); for(const o of items) o.el.style.transform = ''; el.style.transition = '';
+    box.classList.add('still'); box.classList.remove('sorting'); setTimeout(() => box.classList.remove('still'), 60); box.style.padding = ''; el.classList.remove('lifted', 'down'); for(const o of items) o.el.style.transform = ''; el.style.transition = '';
     sc.scrollTop += el.getBoundingClientRect().top - y;             // the days open again around it, without a jump
     putDown = Date.now(); held = null; if(redraw){ redraw = false; draw(); }
   }, 230);
@@ -442,10 +644,12 @@ $('cards').addEventListener('keydown', e => { const d = e.altKey && {ArrowUp: -1
   e.preventDefault(); const at = [...$('cards').children].indexOf(c) + d; if(at >= 0 && at < $('cards').children.length){ const f = e.target; moveTo(c, at); f.focus(); c.scrollIntoView({block: 'nearest'}); } });
 
 /* ---------- searching for a place and saving it ---------- */
-const STAR = on => `<svg viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`;
+const STAR = on => on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.7" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
 let hits = [], asked = 0, qT = null;
-function openSearch(){ $('q').value = ''; $('hits').innerHTML = ''; $('search').showModal(); $('q').focus(); loadSearch().catch(() => {}); }
-$('findBtn').onclick = $('add').onclick = openSearch;
+let adding = false;      // from my places the choice is also saved
+function openSearch(add){ adding = add === true; $('q').value = ''; $('hits').innerHTML = ''; $('search').showModal(); $('q').focus(); loadSearch().catch(() => {}); }
+$('findBtn').onclick = () => openSearch(); $('add').onclick = () => openSearch(true);
 $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(search, 180); });
 $('qForm').addEventListener('submit', e => { e.preventDefault(); clearTimeout(qT); search(); $('q').blur(); });
 const cardOf = p => places().find(x => x.lat != null && (x.id !== 'here' ? [x] : x.covers).some(y => same(y, p) || sameTown(y, p)));      // my own card also stands for the ones of the same place
@@ -457,20 +661,20 @@ async function search(){
   const found = []; for(const p of rows){ const sc = placeScore(q, p); if(sc) found.push([sc, worth(p), p]); }
   found.sort((a, b) => b[0] - a[0] || b[1] - a[1]); hits = [];
   for(const [, , p] of found){ if(!hits.some(h => h.name === p.n && Math.hypot(h.lat - p.lat, h.lon - p.lon) < .05)) hits.push({name: p.n, lat: p.lat, lon: p.lon, cc: p.cc}); if(hits.length === 8) break; }
-  $('hits').innerHTML = hits.length ? hits.map((p, i) => { const on = !!cardOf(p), e = meta && inRegion(p) ? eventsAt({...p, tz: IL})[0] : null;
-    return `<button class="hit" data-hit="${i}" aria-label="${esc(p.name)}, ${on ? 'כבר בכרטיסיות' : 'הוספה למועדפים'}"><span><b>${esc(p.name)}</b><small>${on ? 'כבר בכרטיסיות' : esc(country(p.cc))}</small></span>${e && e.v != null ? `<em class="${cls(e.v)}">${e.v}%</em>` : ''}${STAR(on)}</button>`; }).join('') : '<p>לא מצאנו מקום כזה. אפשר לנסות כתיב אחר, או לבחור נקודה על המפה ב־God Mode.</p>';
+  $('hits').innerHTML = hits.length ? hits.map((p, i) => { const on = !!cardOf(p), e = meta && inRegion(p) ? bestOf(eventsAt({...p, tz: IL})) : null;
+    return `<button class="hit" data-hit="${i}" aria-label="${esc(p.name)}, ${on ? 'שמור' : esc(country(p.cc))}"><span><b>${esc(p.name)}</b><small>${esc(country(p.cc))}${e && e.v >= 30 ? ', ' + moment(e, IL) : ''}</small></span>${e && e.v != null ? `<em class="${cls(e.v)}">${e.v}%</em>` : ''}${adding || on ? STAR(on) : ''}</button>`; }).join('') : '<p>לא מצאנו מקום כזה. אפשר לנסות כתיב אחר, או לבחור נקודה על המפה ב־God Mode.</p>';
 }
 $('hits').addEventListener('click', e => { const b = e.target.closest('[data-hit]'); if(!b) return;
-  const h = hits[+b.dataset.hit]; let c = cardOf(h); const fresh = !c;
-  if(fresh){ const id = Date.now(); setFavs(l => [...l, {id, name: h.name, lat: +h.lat.toFixed(5), lng: +h.lon.toFixed(5)}]); c = {id: 'f' + id}; haptic(.7); }
-  chose = true; open.add(c.id); $('search').close(); draw(); abroad();
-  const el = document.querySelector(`[data-card="${c.id}"]`); if(!el) return; el.scrollIntoView({block: 'center'}); if(fresh) el.classList.add('new');
+  const h = hits[+b.dataset.hit]; let c = cardOf(h); $('search').close();
+  if(!adding) return openPlace(c || {id: 'x', ...h}, inRegion(h) ? sel : null);
+  const fresh = !c; if(fresh){ const id = Date.now(); setFavs(l => [...l, {id, name: h.name, lat: +h.lat.toFixed(5), lng: +h.lon.toFixed(5)}]); c = {id: 'f' + id}; haptic(.7); }
+  draw(); abroad(); const el = document.querySelector(`[data-card="${c.id}"]`); if(!el) return; el.scrollIntoView({block: 'center'}); if(fresh) el.classList.add('new');
 });
 
 /* ---------- where I am: asked for only by a tap; after that looked up quietly at each opening ---------- */
-function find(tapped){
-  const ok = (lat, lon) => { finding = false; const first = !me; me = {id: 'here', name: 'המיקום שלי', town: me && kmBetween(me, {lat, lon}) < 1 ? me.town : null, lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); if(first && !chose) open.clear(); if(first && chose) open.add('here'); draw(); tellWidget(); abroad(); nameMe(); };
-  const no = () => { finding = false; draw(); nameMe(); if(tapped) note('לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון.'); };
+function find(tapped, go){
+  const ok = (lat, lon) => { finding = false; $('hereBtn').classList.remove('busy'); me = {id: 'here', name: 'המיקום שלי', town: me && kmBetween(me, {lat, lon}) < 1 ? me.town : null, lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); draw(); if(go && now === 'home') openPlace(places().find(p => p.id === 'here'), inRegion(me) ? sel : null); tellWidget(); abroad(); nameMe(); };
+  const no = () => { finding = false; $('hereBtn').classList.remove('busy'); draw(); nameMe(); if(tapped) note('לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון.'); };
   finding = !me; if(tapped) draw();
   if(NATIVE && window.Capacitor){ let done = false; setTimeout(() => { if(!done && finding) no(); }, 20000);      // no answer yet: say so; one that comes later still counts
     Capacitor.nativeCallback('Location', 'watch', {}, (p, err) => { if(done) return; done = true; Capacitor.nativePromise('Location', 'stop').catch(() => {}); err || !p ? no() : ok(p.lat, p.lon); }); return; }
@@ -482,16 +686,16 @@ async function nameMe(){
   const at = me; if(!at) return; let town = null; try{ town = await townAt(at.lat, at.lon); }catch(e){ return; }
   if(me !== at || town === at.town) return; at.town = town; store.set('here', at); draw(); tellWidget();
 }
-let noteT; function note(text){ const el = $('foot'); el.textContent = text; el.scrollIntoView({block: 'nearest'}); clearTimeout(noteT); noteT = setTimeout(draw, 6000); }
+let noteT; function note(text){ $('note').textContent = text; $('note').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 3000); }
 const native = (m, d) => NATIVE && window.Capacitor && Capacitor.nativePromise ? Capacitor.nativePromise('WidgetData', m, d || {}) : Promise.reject(new Error('web'));
 function tellWidget(){
   if(!NATIVE) return;
   native('save', widgetData(favs, store.get('order', ['here']), me, store.get('globePoint', null))).catch(() => {});
 }
-// a tap on a widget: its card, or the map for a place that has none
+// a tap on a widget: its page, or the map for a place that isn't among mine
 window.openTapped = () => native('opened').then(p => { if(p.lat == null) return;
   const c = places().find(x => x.lat != null && [x, ...(x.covers || [])].some(y => Math.abs(y.lat - p.lat) < .02 && Math.abs(y.lon - p.lon) < .02)); if(!c){ location.href = `map.html?at=${p.lat},${p.lon}`; return; }
-  chose = true; open.add(c.id); if(meta) draw(); const b = document.querySelector(`[data-id="${c.id}"]`); if(b) b.scrollIntoView({block: 'center'}); }).catch(() => {});
+  openPlace(c, (meta && bestOf(eventsAt(c)) || {}).k); }).catch(() => {});
 
 /* ---------- menu, install ---------- */
 const menu = on => { if(on) $('cardsFirst').hidden = !store.get('godFirst', false); $('menu').hidden = !on; $('shade').hidden = !on; $('menuBtn').setAttribute('aria-expanded', on); };
@@ -500,6 +704,8 @@ $('menuBtn').onclick = () => menu($('menu').hidden); $('shade').onclick = () => 
 addEventListener('keydown', e => { if(e.key === 'Escape' && !$('menu').hidden){ menu(false); $('menuBtn').focus(); } });
 $('menu').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if(b) $(b.dataset.open).showModal(); if(e.target.closest('a,button')) menu(false); });
 for(const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if(e.target === d || e.target.closest('[data-close]')) d.close(); });
+$('share').onclick = async () => { const url = SITE || location.href.split(/[?#]/)[0], text = 'שמיים אדומים: איפה ומתי תהיה שקיעה אדומה';
+  try{ if(navigator.share) await navigator.share({text, url}); else { await navigator.clipboard.writeText(url); note('הקישור הועתק'); } }catch(e){} };
 if(NATIVE) for(const a of document.querySelectorAll('.legal')){ a.href = SITE + a.getAttribute('href'); a.target = '_blank'; }
 // Supporting the project: the address of our payment page (Grow). Empty: nothing about it shows. Never in the iOS app, where Apple
 // wants a tip to the developer to be an in-app purchase.
@@ -515,8 +721,38 @@ $('install').onclick = async () => {
   $('how').showModal();
 };
 
+/* ---------- the tour: at the very first opening, and from the menu ---------- */
+const TOUR = [
+  {on: () => { const t = $('home').querySelector('.hdr').getBoundingClientRect().bottom, d = $('deck').getBoundingClientRect().top; return {left: 6, top: t + 6, width: innerWidth - 12, height: d - t - 6}; }, h: 'המפה', t: 'ככל שאזור כתום ואדום יותר, הסיכוי שם לשמיים אדומים גבוה יותר. נגיעה ביישוב פותחת את התחזית שלו.'},
+  {on: '#best', h: 'הסיכוי איפה שאתם', t: 'זה הסיכוי לשמיים אדומים במקום שבו אתם נמצאים. נגיעה בו פותחת את כל הימים.', here: 'עד שתאשרו גישה למיקום, מופיע כאן הסיכוי בתל אביב. המיקום נשמר רק בטלפון.'},
+  {on: '.days', h: 'מתי', t: 'בוחרים זריחה או שקיעה, ואז יום. המפה והמספר משתנים לפי הבחירה.'},
+  {on: '#mineBtn', h: 'המקומות שלי', t: 'כאן נשמרים המקומות שאתם אוהבים, כל אחד עם הרגע הכי יפה שלו בימים הקרובים.'},
+  {on: '.tools .god', h: 'God Mode', t: 'המפה המלאה: עננים, שעות וכל נקודה בעולם, למי שרוצה להתעמק.'}];
+let step = -1;
+if(!store.get('tour', null) && !store.get('last', null) && !me && !favs.length){ store.set('tour', 'due'); store.set('sunSeen', true); }      // someone new
+function tour(i){
+  let el = document.querySelector('.tour'); step = i;
+  if(i < 0 || i >= TOUR.length){ step = -1; store.set('tour', 'done'); if(el) el.remove(); return; }
+  if(!el){ el = document.createElement('div'); el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'סיור באפליקציה'); el.innerHTML = '<i class="ring"></i><div class="say"></div>'; document.body.append(el); $('land').scrollTo({top: 0});
+    el.onclick = e => { const b = e.target.closest('button'); if(!b) return; if(b.matches('.skip')) return tour(-1); if(b.matches('.mine')){ b.disabled = true; b.textContent = 'מאתר…'; return find(true); } haptic(.3); tour(step + 1); }; }
+  const s = TOUR[i], last = i === TOUR.length - 1, ask = s.here && !(focus && focus.id === 'here');
+  el.lastChild.innerHTML = `<h2>${s.h}</h2><p aria-live="polite">${ask ? s.here : s.t}</p>${ask ? `<button class="mine"${finding ? ' disabled' : ''}>${finding ? 'מאתר…' : 'להציג את המיקום שלי'}</button>` : ''}<div class="row"><button class="skip"${last ? ' style="visibility:hidden"' : ''}>דלג</button><span class="dots" aria-hidden="true">${TOUR.map((x, j) => `<b${j === i ? ' class="on"' : ''}></b>`).join('')}</span><button class="next">${last ? 'יאללה' : 'הבא'}</button></div>`;
+  place2(el, s); el.querySelector('.next').focus({preventScroll: true});
+}
+function place2(el, s){
+  const small = typeof s.on === 'string', r = small ? document.querySelector(s.on).getBoundingClientRect() : s.on(), pad = small && r.width < 80 ? 4 : 0, box = el.lastChild, h = box.offsetHeight;
+  Object.assign(el.firstChild.style, {left: Math.max(6, r.left - pad) + 'px', top: r.top - pad + 'px', width: Math.min(innerWidth - 6, r.left + r.width + pad) - Math.max(6, r.left - pad) + 'px', height: r.height + pad*2 + 'px'});
+  const above = r.top - pad - h - 16, top = small ? (above > 20 ? above : Math.min(innerHeight - h - 16, r.top + r.height + pad + 16)) : r.top + r.height - h - 14;      // over it; the map itself has the words inside
+  box.style.top = Math.max(16, top) + 'px';
+}
+$('menuTour').onclick = () => tour(0);
+addEventListener('resize', () => { if(step >= 0) setTimeout(() => { if(step >= 0) place2(document.querySelector('.tour'), TOUR[step]); }, 200); });
+addEventListener('keydown', e => { if(e.key === 'Escape' && step >= 0) tour(-1); });
+// once the forecast is there, the opening is over and nothing else is open
+const due = setInterval(() => { if(store.get('tour', null) !== 'due') return clearInterval(due); if(step < 0 && meta && G && now === 'home' && !document.getElementById('intro') && !document.querySelector('dialog[open]') && $('menu').hidden){ clearInterval(due); tour(0); } }, 400);
+
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v85';
+const APP_VERSION = 'redsky-v86';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});

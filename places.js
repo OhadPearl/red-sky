@@ -57,6 +57,22 @@ const widgetData = (favs, order, me, spot) => ({places: allPlaces(favs, order, n
 
 /* ---------- place names: our own list, built from GeoNames (server/build_places.py), no outside service ---------- */
 const kmBetween = (a, b) => { const x = (b.lon - a.lon)*Math.cos((a.lat + b.lat)/2*Math.PI/180), y = b.lat - a.lat; return Math.hypot(x, y)*111.2; };
+/* ---------- the chance of a place: the highest within 20 km of it (not only right above it), the same on the cards, on the map's panels and in the
+   widget (Forecast.swift). The colours on the map stay those of each spot. ---------- */
+const NEAR_KM = 20;
+// The cells of a grid ({lat0, lon0, res, nLat, nLon}) for a place: its own first, then the others whose middle is within 20 km.
+function cellsNear(G, lat, lon){
+  const world = G.nLon*G.res > 359, i0 = Math.max(0, Math.min(G.nLat - 1, Math.round((lat - G.lat0)/G.res))), j0 = Math.round((lon - G.lon0)/G.res), deg = NEAR_KM/111.2/G.res;
+  const di = Math.ceil(deg + .5), dj = Math.min(40, Math.ceil(deg/Math.max(.02, Math.cos(lat*Math.PI/180)) + .5)), out = [];
+  const add = (i, j) => { const c = {lat: G.lat0 + i*G.res, lon: G.lon0 + j*G.res}, own = i === i0 && j === j0, x = world ? ((j % G.nLon) + G.nLon) % G.nLon : j;
+    if(i >= 0 && i < G.nLat && x >= 0 && x < G.nLon && (own || kmBetween({lat, lon}, c) <= NEAR_KM)) out.push({...c, o: i*G.nLon + x}); };
+  add(i0, j0); for(let i = i0 - di; i <= i0 + di; i++) for(let j = j0 - dj; j <= j0 + dj; j++) if(i !== i0 || j !== j0) add(i, j);
+  return out;
+}
+// the best of them: {v, lat, lon}; value: the number of a cell (255: no data). Null without any data.
+function bestNear(cells, value){
+  let b = null; for(const c of cells){ const v = value(c.o); if(v != null && v !== 255 && (!b || v > b.v)) b = {v, lat: c.lat, lon: c.lon}; } return b;
+}
 const PCELL = 2;
 let placeIdx = null; const placeCells = new Map();
 const cellKey = (la, lo) => `${Math.floor(la/PCELL)*PCELL}_${Math.floor(lo/PCELL)*PCELL}`;
