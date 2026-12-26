@@ -411,7 +411,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v88"></script>
+<script src="intro.js?redsky-v89"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -631,7 +631,7 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v88"></script>
+<script src="places.js?redsky-v89"></script>
 <script>
 const $ = id => document.getElementById(id);
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
@@ -2665,7 +2665,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v88';
+const APP_VERSION = 'redsky-v89';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;

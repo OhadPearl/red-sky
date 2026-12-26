@@ -123,7 +123,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .ev b{display:block;margin-top:2px;font:500 22px/1.15 var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ev[aria-pressed="true"]{background:#fff6ea;color:var(--night)}
 .ev[aria-pressed="true"] b{color:var(--night)}.ev:has(b.red){background:#c43a1c;color:#fff6ea}.ev b.red{color:inherit}
-.ev[aria-pressed="true"]:has(b.red){background:#fff6ea;color:var(--night)}.ev[aria-pressed="true"] b.red{width:max-content;margin:2px auto 0;padding:0 5px;border-radius:7px;background:#c43a1c;color:#fff6ea}
+.ev[aria-pressed="true"]:has(b.red){background:#fff6ea;color:var(--night)}.ev[aria-pressed="true"] b.red{color:#c43a1c;background:none}
 /* the chance as a filled line, from the right */
 .m{background:linear-gradient(to left,var(--c) var(--v),var(--track) 0);height:4px;border-radius:4px}
 
@@ -231,8 +231,8 @@ dialog p{margin:0 0 12px}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v88"></script>
-<script src="skies.js?redsky-v88"></script>
+<script src="intro.js?redsky-v89"></script>
+<script src="skies.js?redsky-v89"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -289,7 +289,7 @@ dialog p{margin:0 0 12px}
 
 <!-- native config -->
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
-<script src="places.js?redsky-v88"></script>
+<script src="places.js?redsky-v89"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('redsky.' + k, JSON.stringify(v)); }catch(e){} } };
@@ -753,7 +753,7 @@ addEventListener('keydown', e => { if(e.key === 'Escape' && step >= 0) tour(-1);
 const due = setInterval(() => { if(store.get('tour', null) !== 'due') return clearInterval(due); if(step < 0 && meta && G && now === 'home' && !document.getElementById('intro') && !document.querySelector('dialog[open]') && $('menu').hidden){ clearInterval(due); tour(0); } }, 400);
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v88';
+const APP_VERSION = 'redsky-v89';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
