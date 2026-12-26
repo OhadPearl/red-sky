@@ -287,19 +287,25 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 .evs{position:relative;height:60px;margin-bottom:11px}
 .evs .sep{display:none}      /* the tiles and the names of the days are enough */
-.ev{position:absolute;bottom:0;transform:translateX(50%);width:52px;height:60px;padding:0;border-radius:14px;background:var(--panel);
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding-bottom:12px;box-sizing:border-box;color:#d3d5e0;--c:#53617f;--v:0%}
-.ev svg{width:26px;height:26px}
-.ev .t{font-size:13px;font-variant-numeric:tabular-nums;line-height:1}
-.ev::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:4px;border-radius:4px;background:linear-gradient(to left,var(--c) var(--v),rgba(255,236,210,.14) 0)}      /* the chance, as a filled line */
-.ev{transition:color .2s}
-.ev.sel{background:none;color:var(--night);--g:var(--red);font-weight:700}
-.ev.top80{background:#c43a1c;color:#fff6ea;--g:#fff6ea}.ev.top80::after{background:linear-gradient(to left,#fff6ea var(--v),rgba(255,246,234,.3) 0)}
-.ev.top80.sel{background:none;color:var(--night);--g:#c43a1c}.ev.top80.sel::after{background:linear-gradient(to left,#c43a1c var(--v),rgba(10,20,36,.16) 0)!important}
+.ev{position:absolute;bottom:0;transform:translateX(50%);width:52px;height:60px;padding:0 0 10px;border-radius:14px;background:var(--panel);overflow:hidden;isolation:isolate;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;box-sizing:border-box;color:#fff6ea;--g:#fff6ea}
+.ev svg{position:relative;z-index:1;width:26px;height:26px}
+.ev .t{position:relative;z-index:1;font-size:13px;font-variant-numeric:tabular-nums;line-height:1}
+.ev.sel{font-weight:700}
+/* the chance: water that stands in the tile, as high as the chance (--v); it goes on 12px below the tile, for the swell of the filling */
+.ev .w{position:absolute;left:0;right:0;bottom:-12px;height:calc(var(--v) + 12px);background:var(--c)}
+.ev .w::before{content:"";position:absolute;left:0;bottom:calc(100% - .5px);width:260px;height:6px;background:inherit;transform:scaleY(0);transform-origin:0 100%;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V6C9 6 9 0 26 0S43 6 52 6V12z'/%3E%3C/svg%3E") 0 0/26px 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V6C9 6 9 0 26 0S43 6 52 6V12z'/%3E%3C/svg%3E") 0 0/26px 100% repeat-x}
+/* on the way in the tiles fill up, one after the other from the right (fillTiles) */
+.evs.dry .w{transform:translateY(calc(100% + 8px))}
+.evs.fill .w{animation:fill 1.7s calc(var(--i)*.12s - var(--late,0s)) both}
+.evs.fill .w::before{animation:wave2 2.5s linear calc(var(--i)*.12s - var(--late,0s)) both}
+@keyframes fill{0%{transform:translateY(calc(100% + 8px));animation-timing-function:cubic-bezier(.35,.1,.3,1)}58%{transform:translateY(-6px);animation-timing-function:ease-in-out}80%{transform:translateY(2.5px);animation-timing-function:ease-in-out}100%{transform:none}}
+@keyframes wave2{0%{transform:none}55%{transform:translateX(-104px)}100%{transform:translateX(-182px) scaleY(0)}}
+@keyframes fillCalm{0%{transform:translateY(calc(100% + 8px))}100%{transform:none}}
 .tag80{padding:1px 6px;border-radius:7px;background:#c43a1c;color:#fff6ea!important}
-.ev.sel::after{background:linear-gradient(to left,var(--red) var(--v),rgba(10,20,36,.16) 0)}
-/* the tile behind the chosen sunrise or sunset: glides to the next one, front edge first (movePill) */
-.pill{position:absolute;bottom:0;height:60px;border-radius:14px;background:var(--fg);opacity:0;transition:opacity .15s}
+/* the thin line around the chosen sunrise or sunset: glides to the next one, front edge first (movePill) */
+.pill{position:absolute;bottom:0;height:60px;border-radius:14px;box-sizing:border-box;border:1.5px solid #fff6ea;z-index:2;pointer-events:none;opacity:0;transition:opacity .15s}
 .pill.on{opacity:1}
 .pill.toL{transition:opacity .15s,left .2s ease-out,right .38s ease-out}
 .pill.toR{transition:opacity .15s,right .2s ease-out,left .38s ease-out}
@@ -398,6 +404,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
   #pointPanel{transition-duration:.38s!important}
   .fav .del.holding::before{transition-duration:.7s!important}
   .tools.hello svg{animation:helloCalm .7s ease-in-out calc(var(--i)*.15s) both!important}      /* a small slow swell instead of the jump */
+  .evs.fill .w{animation:fillCalm 1.9s ease-in-out calc(var(--i)*.12s - var(--late,0s)) both!important}      /* it still fills, without the swell, and with a low wave */
+  .evs.fill .w::before{height:4px;animation:wave2 2.6s linear calc(var(--i)*.12s - var(--late,0s)) both!important}
 }
 /* the maps' credits: a small sign just above the deck */
 .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:calc(var(--deck-h) - 4px)!important;transition:opacity .2s}
@@ -411,7 +419,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v90"></script>
+<script src="intro.js?redsky-v91"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -631,7 +639,7 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v90"></script>
+<script src="places.js?redsky-v91"></script>
 <script>
 const $ = id => document.getElementById(id);
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
@@ -1787,6 +1795,9 @@ function popTools(){
   const all = [...document.querySelectorAll('.tools>*')].filter(x => x.offsetHeight).sort((a, b) => a.offsetTop - b.offsetTop);
   all.forEach((x, i) => x.style.setProperty('--i', i)); const t = document.querySelector('.tools'); t.classList.add('hello'); setTimeout(() => t.classList.remove('hello'), 700 + all.length*150 + 400);
 }
+// and the tiles of the bar fill with water up to their chance
+let fillT0 = 0; $('evs').classList.add('dry');
+function fillTiles(){ const el = $('evs'); fillT0 = performance.now(); el.style.setProperty('--late', '0s'); el.classList.replace('dry', 'fill'); setTimeout(() => { el.classList.remove('fill'); fillT0 = 0; }, 4600); }
 // while the map is being moved by hand, the text draws together and leaves the map in view
 let moveT = null;
 const byHand = e => { if(!e.originalEvent) return; clearTimeout(moveT); moveT = setTimeout(() => document.documentElement.classList.add('moving'), 90); };
@@ -1903,7 +1914,8 @@ function openFav(f){ setPoint(f.lat, f.lng, f.name); update(); if($('pointPanel'
 // the days, sunrises and sunsets of the chosen point along the bar
 function buildBar(){
   if(!point) return;
-  const lon = point.lon, evs = $('evs'), days = $('days'); evs.innerHTML = ''; days.innerHTML = ''; pointEvents = []; evs.appendChild(pill); pillAt = null;
+  const lon = point.lon, evs = $('evs'), days = $('days'); evs.innerHTML = ''; days.innerHTML = ''; if(fillT0) evs.style.setProperty('--late', (performance.now() - fillT0)/1000 + 's');      // built again in the middle of the filling, it goes on from there
+  pointEvents = []; evs.appendChild(pill); pillAt = null;
   const list = pointAll.filter(e => e.t >= +slider.min && e.t <= +slider.max);
   for(let d = 0; d < meta.events/2; d++){
     const noon = meta.day0 + d*86400 + 43200 - lon*240, mid = noon - 43200;
@@ -1920,9 +1932,9 @@ function buildBar(){
     if(mid > +slider.min && mid < +slider.max){ const sep = document.createElement('i'); sep.className = 'sep'; place(sep, mid); evs.appendChild(sep); }
   }
   for(const e of list){
-    const up = e.mode === 'sunrise', b = document.createElement('button'); b.className = e.v > 80 ? 'ev top80' : 'ev';
-    b.innerHTML = sunIcon(up) + `<span class="t">${fmtTime(e.t)}</span>`;
-    if(e.v != null){ b.style.setProperty('--c', e.v >= 55 ? '#f0642e' : e.v >= 30 ? '#ffb066' : '#93a0cc'); b.style.setProperty('--v', Math.max(12, e.v) + '%'); b.title = `${up ? 'זריחה' : 'שקיעה'}: סיכוי ${e.v}%`; }
+    const up = e.mode === 'sunrise', b = document.createElement('button'); b.className = 'ev'; b.style.setProperty('--i', pointEvents.length);
+    b.innerHTML = (e.v ? '<i class="w"></i>' : '') + sunIcon(up) + `<span class="t">${fmtTime(e.t)}</span>`;
+    if(e.v != null){ b.style.setProperty('--c', e.v > 80 ? '#c43a1c' : e.v >= 30 ? '#dd5c29' : '#4b5a86'); b.style.setProperty('--v', Math.max(4, e.v) + '%'); b.title = `${up ? 'זריחה' : 'שקיעה'}: סיכוי ${e.v}%`; }
     else b.title = 'אין תחזית לזמן הזה';
     b.setAttribute('aria-label', `${b.title}, ${dayWord(e.t)} ${fmtTime(e.t)}`);
     b.onclick = () => jumpTo(e); b.dataset.t = Math.round(e.t);
@@ -1955,7 +1967,7 @@ function jumpTo(e){
   if(point.kind !== 'none') map.flyTo({center: [point.lon, point.lat], zoom: Math.max(map.getZoom(), 3), duration: 900});
   update();
 }
-// The light tile behind the chosen event. It glides only from one event straight to another (a tap); when the time
+// The thin line around the chosen event. It glides only from one event straight to another (a tap); when the time
 // runs or is dragged there is a gap between events, and it just appears at the next one.
 const pill = document.createElement('i'); pill.className = 'pill';
 let pillAt = null;
@@ -2665,7 +2677,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v90';
+const APP_VERSION = 'redsky-v91';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2735,7 +2747,7 @@ const TOUR = [
   ['#pointBtn', 'המקום שהתחזית מתייחסת אליו. הקשה עליו פותחת את הסיכוי באחוזים, שיא הצבע, האופק המקומי ושיתוף.'],
   ['#favStar', 'שמירת הנקודה שנבחרה במקומות שלכם.'],
   ['#clock', 'הרגע שמוצג על המפה.'],
-  ['#evs', 'הזריחות והשקיעות. הקו שמתחת לכל אחת מתמלא לפי הסיכוי; הקשה קופצת לרגע הזה.'],
+  ['#evs', 'הזריחות והשקיעות. הריבוע מתמלא לפי הסיכוי; הקשה קופצת לרגע הזה.'],
   ['#knob', 'ראש הזמן: הקשה מפעילה ועוצרת, גרירה מזיזה בזמן, והחזקה בלי לזוז מתקרבת לגרירה מדויקת.'],
   ['#compass', 'מצפן: הקשה מחזירה את הצפון למעלה.'],
   ['#homeBtn', 'חזרה לתצוגה הפשוטה, עם התחזית לכמה ערים.'],
@@ -2848,6 +2860,7 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
   if(savedRun) gateOpen.then(() => toast('אין חיבור, זו התחזית האחרונה שנשמרה', 5000));
   else if(favs.length) gateOpen.then(() => setTimeout(favAlert, 800));
   if(!back) gateOpen.then(() => setTimeout(popTools, 700));
+  if(back) setTimeout(fillTiles, 300); else gateOpen.then(() => setTimeout(fillTiles, 900));
   if(NATIVE){ openTapped(); setTimeout(tellWidget, 3000); document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') tellWidget(); }); }
   loadClouds(); loadAurora();
   // the globe screen opens onto a map that is already there: its tiles, and the clouds of the shown moment (or after 8 seconds without them)
