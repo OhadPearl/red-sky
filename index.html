@@ -52,7 +52,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .hdr p{margin:2px 0 0;font-size:16px;line-height:1.35;color:var(--sand)}      /* no tabular-nums on words: iOS then draws the line away from its edge */
 .bare{flex:none;width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;margin:-4px 0}
 .bare svg{width:27px;height:27px;}
-.hdr>.bare{margin:0 0 0 -11px}.hdr>[data-back]{margin-left:-14px;width:auto;display:flex;align-items:center;padding:0 0 0 4px;font-size:15px;color:var(--sand)}
+.hdr>.bare{margin:0 0 0 -11px}.hdr:has(>[data-back]){justify-content:flex-start;gap:0}.hdr>[data-back]{margin:-4px -14px -4px 0}
 #star svg{width:24px;height:24px}
 
 /* ---------- the first screen: the chance over the country, and a pin for every place ---------- */
@@ -77,6 +77,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .tools button,.tools a{width:48px;height:46px;display:grid;place-items:center}
 .tools svg{width:27px;height:27px;}
 .tools .god svg{width:38px;height:38px;overflow:visible}
+/* support: a heart with its word, so that it isn't taken for the saved places (site only, see SUPPORT) */
+.tools .give{height:54px;align-content:center;font-size:13px;line-height:1.1;color:var(--g)}.tools .give svg{--g:#c43a1c}
 /* the way into God Mode calls quietly: the globe sways, the clouds drift, and a star twinkles beside it */
 .god .gb{transform-origin:12px 12.4px;animation:sway 3.6s ease-in-out infinite alternate}
 .god .c1{animation:drift 3.6s ease-in-out infinite alternate}.god .c2{animation:drift 4.4s ease-in-out infinite alternate-reverse}
@@ -153,14 +155,15 @@ td button[aria-pressed="true"] span{color:var(--fg)}
 .card{position:relative;background:var(--night)}
 .top{position:relative;display:block;width:100%;height:238px;text-align:start;overflow:hidden;background:var(--blue);color:var(--night)}
 .top.hi{background:var(--red)}.top.md{background:var(--amber)}.top .pic{top:76px;height:162px}
-.in{position:absolute;z-index:2;top:12px;right:20px;left:18px;display:flex;justify-content:space-between;align-items:last baseline}
+.in{position:absolute;z-index:2;top:0;height:76px;right:20px;left:18px;color:var(--night);pointer-events:none;display:flex;justify-content:space-between;align-items:center}
 .pl{display:flex;align-items:center;gap:7px;font:400 27px/1.15 var(--h)}
-.pl svg{width:20px;height:20px;flex:none;--g:var(--night)}
+.pl svg{width:16px;height:21px;flex:none;fill:currentColor}
+.pl button{flex:none;width:44px;height:44px;margin:-7px -8px -7px 0;display:grid;place-items:center;pointer-events:auto;--g:var(--night)}.pl button svg{width:23px;height:23px;fill:none}
 .when{display:block;margin-top:2px;font-size:15.5px}
-.top .pct{font-size:38px;line-height:1;padding:3px 0 0;color:var(--night);letter-spacing:-.03em;}
-.top .pct.top80{color:#fff6ea;padding:6px 8px 3px;border-radius:12px}
+.in .pct{font-size:38px;line-height:1;padding:3px 0 0;color:var(--night);letter-spacing:-.03em;}
+.in .pct.top80{color:#fff6ea;padding:6px 8px 3px;border-radius:12px}
 .ask{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:14px 20px;text-align:start;background:var(--panel)}
-.ask svg{width:28px;height:28px;flex:none}
+.ask svg{width:21px;height:27px;margin:0 3px;flex:none;fill:var(--good)}
 .ask b{display:block;font:500 19px/1.3 var(--f)}
 .ask small{font-size:15px;color:#ffe3c4}
 .wait .top{background:var(--panel);animation:pulse 1s ease-in-out infinite alternate}
@@ -173,7 +176,8 @@ td button[aria-pressed="true"] span{color:var(--fg)}
 .card.lifted.down{transition:transform .22s cubic-bezier(.3,.9,.4,1),outline-width .22s;outline-width:0;border-radius:0}
 .card.new{animation:arrive .5s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes arrive{from{transform:scale(.92);opacity:.2}}
-.foot{max-width:620px;margin:0 auto;padding:14px 20px calc(var(--sab) + 18px);font-size:14px;color:var(--muted)}
+#add{position:absolute;z-index:3;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(var(--sab) + 14px);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--fg);--g:var(--night);transition:transform .12s}#add svg{width:30px;height:30px}#add:active{transform:scale(.93)}
+.foot{max-width:620px;margin:0 auto;padding:14px 84px calc(var(--sab) + 22px) 20px;font-size:14px;color:var(--muted)}
 .err{padding:26px 20px;text-align:center}
 
 /* ---------- what opens over a screen ---------- */
@@ -203,6 +207,19 @@ dialog::backdrop{background:rgba(6,12,24,.6)}
 dialog h2{margin:0 0 10px;font:500 22px/1.25 var(--f)}
 dialog p{margin:0 0 12px}
 .ok{min-height:46px;padding:0 24px;border-radius:999px;background:var(--red);color:var(--night);font-weight:700}
+/* the alerts (iOS app only) */
+#alerts label,#alerts .row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;border-top:1px solid rgba(255,236,210,.1);font-weight:500}
+#alerts label:first-of-type{border-top:0}#alerts h2{margin-bottom:4px;outline:none}#alerts .ok{margin-top:6px}
+#alerts h3{margin:12px 0 7px;font:400 15px/1.35 var(--f);color:var(--sand)}
+#alerts input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:#3a4767;transition:background .2s;cursor:pointer}
+#alerts input::after{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:var(--fg);transition:transform .2s cubic-bezier(.3,0,.15,1)}
+#alerts input:checked{background:var(--red)}#alerts input:checked::after{transform:translateX(-20px)}
+#alerts input:focus-visible,#alerts select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.opts{display:flex;gap:4px;padding:3px;margin-bottom:12px;border-radius:12px;background:var(--night)}
+.opts button{flex:1;min-height:38px;padding:0 2px;border-radius:9px;color:var(--muted);font-size:15.5px;white-space:nowrap}
+.opts [aria-pressed="true"]{background:var(--red);color:var(--night);font-weight:700}
+#alerts select{appearance:none;-webkit-appearance:none;max-width:62%;min-height:40px;padding:0 14px 0 36px;border:0;border-radius:12px;background:var(--night) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.5 1.5 4.5 4.500 4.500-4.500' fill='none' stroke='%23ff8a4c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 14px 50%/12px 8px;color:var(--fg);font:500 16px var(--f)}
+#alerts .next{margin:4px 0 16px;padding-top:14px;border-top:1px solid rgba(255,236,210,.1);font-size:15.5px;color:var(--sand)}#alerts .next small{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
 #search{width:min(460px,calc(100vw - 24px));margin:calc(var(--sat) + 10px) auto auto;padding:6px 10px}
 .q{display:flex;align-items:center;gap:4px}
 .q input{flex:1;min-width:0;height:46px;padding:0 8px;border:0;background:none;color:var(--fg);font:500 18px var(--f)}
@@ -211,7 +228,8 @@ dialog p{margin:0 0 12px}
 .q input::-webkit-search-cancel-button{-webkit-appearance:none}
 .q .x{padding:8px 6px;font-size:16px;color:var(--sand)}
 .hits{max-height:min(60vh,460px);overflow-y:auto}
-.hit{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:6px 8px;border-top:1px solid var(--line);text-align:start}
+.hr{display:flex;align-items:center;border-top:1px solid var(--line)}.hr>[data-hs]{flex:none;width:48px;height:58px;display:grid;place-items:center}.hr>[data-hs] svg{width:25px;height:25px}
+.hit{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:58px;padding:6px 8px;text-align:start}
 .hit span{flex:1;min-width:0}
 .hit b{display:block;font:500 18px/1.3 var(--f)}
 .hit small{color:var(--muted);font-size:14px}
@@ -229,8 +247,8 @@ dialog p{margin:0 0 12px}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v96"></script>
-<script src="skies.js?redsky-v96"></script>
+<script src="intro.js?redsky-v97"></script>
+<script src="skies.js?redsky-v97"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -243,25 +261,26 @@ dialog p{margin:0 0 12px}
     <button id="mineBtn" aria-label="המקומות שלי" title="המקומות שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
     <button id="hereBtn" aria-label="התחזית איפה שאני" title="איפה שאני"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="6.9"/><circle class="ig" cx="12" cy="12" r="2.7"/><path class="is" stroke-width="1.8" d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg></button>
     <a class="god" href="map.html#god" aria-label="God Mode, המפה המלאה" title="God Mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="c2"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11.4 1.4) scale(.54)" fill="#fff"/></g><g class="gb"><circle cx="12" cy="12.4" r="7.2" fill="url(#iB)"/></g><g class="c1"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-1 9.4) scale(.52)" fill="#fff"/></g><g transform="translate(4.200 4.400)"><path class="st" d="M0-3.200C.35-.9.9-.35 3.200 0 .9.35.35.9 0 3.200-.35.9-.9.35-3.200 0-.9-.35-.35-.9 0-3.200z" fill="#fff"/></g><g transform="translate(21.400 18.600) scale(.7)"><path class="st" style="animation-delay:1.5s" d="M0-3.200C.35-.9.9-.35 3.200 0 .9.35.35.9 0 3.200-.35.9-.9.35-3.200 0-.9-.35-.35-.9 0-3.200z" fill="#fff"/></g></svg></a>
+    <a class="give" data-support target="_blank" rel="noopener" title="תמיכה בפרויקט" aria-label="תמיכה בפרויקט" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 21S2.8 15.4 2.8 8.9A5 5 0 0 1 12 6.2a5 5 0 0 1 9.2 2.7C21.2 15.4 12 21 12 21z"/></svg><span>תמיכה</span></a>
     <button id="menuBtn" aria-label="תפריט" title="תפריט" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </nav>
   <div class="deck" id="deck"><button class="chance" id="best"></button><div class="days"><div class="seg" id="seg" hidden><button data-set="0">זריחה</button><button data-set="1">שקיעה</button></div><div class="bar" id="bar"></div></div></div>
 </main>
 <section class="view off" id="place" aria-label="מקום">
   <div class="roll"><div class="scene" id="scene"></div><div class="info" id="info"></div></div>
-  <header class="hdr"><div><div class="hn"><h1 id="plName"></h1><button class="bare" id="star"></button></div><p id="plWhen"></p></div>
-    <button class="bare" data-back>חזרה<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m15.4 5-7 7 7 7"/></svg></button></header>
+  <header class="hdr"><button class="bare" data-back aria-label="חזרה" title="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.4" d="m8.6 5 7 7-7 7"/></svg></button><div><div class="hn"><h1 id="plName"></h1><button class="bare" id="star"></button></div><p id="plWhen"></p></div></header>
 </section>
 <section class="view off" id="mine" aria-label="המקומות שלי">
   <div class="roll" id="mineRoll"><div class="cards" id="cards"></div>
-    <button class="link" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2" d="M12 3.6v16.8M3.6 12h16.8"/></svg>הוספת מקום</button><p class="foot" id="foot"></p></div>
-  <header class="hdr"><div><h1>המקומות שלי</h1></div>
-    <button class="bare" data-back>חזרה<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m15.4 5-7 7 7 7"/></svg></button></header>
+    <p class="foot" id="foot"></p></div>
+  <header class="hdr"><button class="bare" data-back aria-label="חזרה" title="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.4" d="m8.6 5 7 7-7 7"/></svg></button><div><h1>המקומות שלי</h1></div></header>
+  <button id="add" aria-label="הוספת מקום" title="הוספת מקום"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.7" d="M12 3.6v16.8M3.6 12h16.8"/></svg></button>
 </section>
 <div class="shade" id="shade" hidden></div>
 <nav class="menu" id="menu" hidden>
   <button id="menuMine"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg>המקומות שלי</button>
   <a href="map.html#god"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)" fill="#fff"/><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)" fill="#fff"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg>God Mode, המפה המלאה</a>
+  <button id="menuAlerts" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 2.6a1.5 1.5 0 0 1 1.5 1.5v.5a6 6 0 0 1 4.500 5.800v3.700l1.700 2.500a.9.9 0 0 1-.75 1.400H5.050a.9.9 0 0 1-.75-1.400L6 14.100v-3.700a6 6 0 0 1 4.500-5.800v-.5A1.500 1.500 0 0 1 12 2.600zM9.500 19.300h5a2.500 2.500 0 0 1-5 0z"/></svg>התראות</button>
   <button data-open="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 13.4a5.8 5.8 0 0 1 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 16.2h19.6"/></svg>מה רואים כאן</button>
   <button id="menuTour"><svg viewBox="0 0 20 26" aria-hidden="true"><path class="ig" fill-rule="evenodd" d="M10 0a10 10 0 0 0-10 10c0 7 10 16 10 16s10-9 10-16A10 10 0 0 0 10 0zm0 6.2a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600z"/></svg>סיור באפליקציה</button>
   <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.9" d="M12 14.6V3M8 6.6 12 2.6l4 4M8.4 9.8H6.4a1.8 1.8 0 0 0-1.8 1.8v7.6A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.8-1.8v-7.6a1.8 1.8 0 0 0-1.8-1.8h-2"/></svg>שיתוף האפליקציה</button>
@@ -275,10 +294,11 @@ dialog p{margin:0 0 12px}
 <dialog id="about"><h2>מה רואים כאן</h2>
   <p>איפה ומתי השמיים צפויים להיצבע באדום. המספר הגדול הוא הסיכוי במקום שבו אתם נמצאים. בוחרים למטה זריחה או שקיעה ויום, והמפה מראה את הסיכוי בכל הארץ: ככל שהמפה אדומה יותר, הסיכוי גבוה יותר. מספר באדום הוא סיכוי של יותר מ־80%. נגיעה במקום פותחת את כל הימים הקרובים באותו מקום.</p>
   <p>המספר הוא הסיכוי הגבוה ביותר עד 20 ק״מ מהמקום, ולא רק בדיוק מעליו.</p>
-  <p>הכוכב שומר מקום ב״מקומות שלי״. שם אפשר לשנות את הסדר: לוחצים לחיצה ארוכה על מקום וגוררים אותו.</p>
+  <p>הכוכב שומר מקום ב״מקומות שלי״, ונגיעה בכוכב מלא מסירה אותו. שם אפשר לשנות את הסדר: לוחצים לחיצה ארוכה על מקום וגוררים אותו.</p>
   <p>כדי שזה יקרה צריך גם עננים בשמיים וגם דרך פנויה לקרני השמש אל הצד התחתון שלהם. בשמיים נקיים לגמרי הסיכוי נמוך, גם אם השקיעה עצמה יפה.</p>
   <p>הצבע החזק נמשך לפעמים רק כמה דקות, ובדרך כלל הוא מופיע אחרי השקיעה או לפני הזריחה.</p>
   <p>זו הערכה לפי תחזית עננים של ECMWF (CC BY 4.0), לא הבטחה. ככל שהיום רחוק יותר, היא עוד יכולה להשתנות. <span id="run"></span></p><button class="ok" data-close>הבנתי</button></dialog>
+<dialog id="alerts" aria-labelledby="alT"><h2 id="alT" tabindex="-1" autofocus>התראות</h2><div id="alBody"></div><button class="ok" data-close>סיום</button></dialog>
 <dialog id="search" aria-label="חיפוש מקום">
   <form class="q" id="qForm" autocomplete="off"><input id="q" type="search" enterkeyhint="search" placeholder="עיר, יישוב או מקום" aria-label="חיפוש מקום"><button type="button" class="x" data-close>ביטול</button></form>
   <div class="hits" id="hits" aria-live="polite"></div></dialog>
@@ -286,7 +306,7 @@ dialog p{margin:0 0 12px}
 
 <!-- native config -->
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
-<script src="places.js?redsky-v96"></script>
+<script src="places.js?redsky-v97"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('redsky.' + k, JSON.stringify(v)); }catch(e){} } };
@@ -396,7 +416,7 @@ function scene(p){
   let h = 7; for(const c of p.name) h = (h*31 + c.charCodeAt(0)) % 9973; return h % 2 ? 'town' : 'hills';
 }
 /* ---------- the picture of a place, with the clouds of the forecast in its sky (skies.js) ---------- */
-const PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="6.9"/><circle class="ig" cx="12" cy="12" r="2.7"/><path class="is" stroke-width="1.8" d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg>`, RISE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 13.4a5.8 5.8 0 0 1 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 16.2h19.6"/></svg>`, SET = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 10.6a5.8 5.8 0 0 0 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 7.8h19.6"/></svg>`, GOD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)" fill="#fff"/><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)" fill="#fff"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg>`;
+const RISE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 13.4a5.8 5.8 0 0 1 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 16.2h19.6"/></svg>`, SET = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 10.6a5.8 5.8 0 0 0 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 7.8h19.6"/></svg>`, GOD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)" fill="#fff"/><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)" fill="#fff"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg>`;
 const between = (T, v) => { v = Math.max(0, Math.min(100, v || 0)); const j = Math.max(1, T.findIndex(t => t[0] >= v)), a = T[j - 1], b = T[j]; return a[1].map((c, i) => mix(c, b[1][i], (v - a[0])/(b[0] - a[0]))); };
 const FIRST = [[0, ['#8799b0']], [29, ['#8799b0']], [30, ['#dcc3a8']], [54, ['#dcc3a8']], [55, ['#d0705a']], [100, ['#d0705a']]];      // until the picture is there
 const picture = (p, e, strip) => `<canvas class="pic" data-pic="${scene(p)}" data-v="${e && e.v || 0}" data-clouds="${e && cloudsAt(p, e.k) || ''}" data-seed="${e ? (e.k*3 + p.name.length*5) % 23 : 0}"${strip ? ' data-strip="1"' : ''} style="background:${between(FIRST, e ? e.v : 0)[0]}" aria-hidden="true"></canvas>`;
@@ -517,10 +537,15 @@ let at = null;      // {p, k}: the place that is open and the event shown for it
 const slim = p => ({id: p.id, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz || tzAt(p.lat, p.lon)});
 // over a place that is already open (a tap on a widget) it takes its turn, so that one step back still leaves it
 function openPlace(p, k){ haptic(.3); const over = now === 'place', s = {v: 'place', p: slim(p), k: k == null ? null : k, from: over ? (history.state || {}).from : now}; history[over ? 'replaceState' : 'pushState'](s, ''); view(s); $('place').querySelector('.roll').scrollTop = 0; if(!inIsrael(p.lat, p.lon)) clocks(true); if(meta) farAway(at.p); }
-const saved = p => favs.find(x => kmBetween({lat: x.lat, lon: x.lng}, p) < .3), builtIn = p => HOME_CITIES.some(c => sameTown(c, p));
+const keep = p => { const id = Date.now(); setFavs(l => [...l, {id, name: p.name, lat: +p.lat.toFixed(5), lng: +p.lon.toFixed(5)}]); return id; };
+// out of my places: the star empties at once, and fills again if the answer is no
+async function takeOut(list, name, star){
+  haptic(.4); star.innerHTML = STAR(false); const yes = await sureToRemove(name); if(!yes){ if(star.isConnected){ star.innerHTML = STAR(true); star.focus({preventScroll: true}); } return false; }
+  haptic(.6); setFavs(l => without(l, list)); draw(); note('הוסר מהמקומות שלי'); return true;
+}
 function drawPlace(){
-  if(!at) return; const p = at.p = {...at.p, tz: tzAt(at.p.lat, at.p.lon)}, ev = meta ? eventsAt(p) : [], e = ev.find(x => x.k === at.k) || ev[0], fav = saved(p);
-  $('plName').textContent = p.name; $('star').hidden = p.id === 'here' && p.name === 'המיקום שלי' || builtIn(p); $('star').innerHTML = STAR(!!fav); $('star').setAttribute('aria-pressed', !!fav); $('star').setAttribute('aria-label', fav ? 'הסרה מהמקומות שלי' : 'שמירה במקומות שלי');
+  if(!at) return; const p = at.p = {...at.p, tz: tzAt(at.p.lat, at.p.lon)}, ev = meta ? eventsAt(p) : [], e = ev.find(x => x.k === at.k) || ev[0], fav = mineOf(favs, p).length > 0;
+  $('plName').textContent = p.name; $('star').hidden = p.id === 'here' && p.name === 'המיקום שלי'; $('star').innerHTML = STAR(fav); $('star').setAttribute('aria-pressed', fav); $('star').setAttribute('aria-label', fav ? 'הסרה מהמקומות שלי' : 'שמירה במקומות שלי');
   const v = e ? e.v : 0, lost = (far.get(key(p)) || {}).lost, had = drawn($('scene')); $('scene').innerHTML = picture(p, e); paintSkies($('scene'), had);
   $('plWhen').textContent = e ? `${moment(e, p.tz)}, ${hm(e.t, p.tz)}` : '';
   if(!e){ $('info').innerHTML = `<div class="err">${meta ? 'אין כרגע תחזית למקום הזה' : 'טוען…'}</div>`; return; }
@@ -533,14 +558,16 @@ function drawPlace(){
   $('info').querySelector('a.link').onclick = () => { try{ sessionStorage.setItem('redskyOpen', JSON.stringify({name: p.name, t: e.t})); }catch(err){} };
 }
 $('info').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(!b) return; at.k = +b.dataset.k; haptic(.2); drawPlace(); history.replaceState({...history.state, k: at.k}, ''); });
-$('star').onclick = () => { const p = at.p, x = saved(p); haptic(.6); if(x) setFavs(l => l.filter(y => y.id !== x.id)); else setFavs(l => [...l, {id: Date.now(), name: p.name, lat: +p.lat.toFixed(5), lng: +p.lon.toFixed(5)}]); draw(); note(x ? 'הוסר מהמקומות שלי' : 'נשמר במקומות שלי'); };
+$('star').onclick = () => { const p = at.p, l = mineOf(favs, p); if(l.length) return takeOut(l, p.name, $('star')); haptic(.6); keep(p); draw(); note('נשמר במקומות שלי'); };
 
 /* ---------- my places ---------- */
 function card(p){
   const here = p.id === 'here', name = esc(p.name);
-  if(p.lat == null) return `<section class="card" data-card="here"><button class="ask" id="ask">${PIN}<span><b>${finding ? 'מאתר את המיקום…' : 'התחזית איפה שאני'}</b><small>${finding ? '' : 'המיקום נשאר בטלפון שלכם'}</small></span></button></section>`;
-  const ev = eventsAt(p), e = ev[0], wait = !inRegion(p) && !far.has(key(p));
-  return `<section class="card" data-card="${p.id}"><button class="top ${cls(e ? e.v : 0)}" data-id="${p.id}">${picture(p, e, true)}<span class="in"><span><span class="pl">${here ? PIN + (p.name === 'המיקום שלי' ? '' : '<i class="vh">המיקום שלי: </i>') : ''}${name}</span><span class="when">${wait ? 'טוען…' : e ? `${moment(e, p.tz)}, ${hm(e.t, p.tz)}` : 'אין כרגע תחזית'}</span></span>${pct(e ? e.v : null)}</span></button></section>`;
+  if(p.lat == null) return `<section class="card" data-card="here"><button class="ask" id="ask">${DROP}<span><b>${finding ? 'מאתר את המיקום…' : 'התחזית איפה שאני'}</b><small>${finding ? '' : 'המיקום נשאר בטלפון שלכם'}</small></span></button></section>`;
+  const ev = eventsAt(p), e = ev[0], wait = !inRegion(p) && !far.has(key(p)), when = wait ? 'טוען…' : e ? `${moment(e, p.tz)}, ${hm(e.t, p.tz)}` : 'אין כרגע תחזית';
+  // the words lie over the strip and let the finger through to it; only the star is a button of its own. My own card has one when it also stands for a saved place
+  const star = !here || p.covers && p.covers.length ? `<button data-star="${p.id}" aria-label="הסרת ${name} מהמקומות שלי">${STAR(true)}</button>` : '';
+  return `<section class="card" data-card="${p.id}"><button class="top ${cls(e ? e.v : 0)}" data-id="${p.id}" aria-label="${here && p.name !== 'המיקום שלי' ? 'המיקום שלי: ' : ''}${name}, ${when}${e && e.v != null ? `, ${e.v}%` : ''}">${picture(p, e, true)}</button><span class="in"><span><span class="pl">${here ? DROP : ''}<span>${name}</span>${star}</span><span class="when">${when}</span></span>${pct(e ? e.v : null)}</span></section>`;
 }
 let redraw = false;
 function drawMine(){
@@ -557,6 +584,7 @@ function drawMine(){
 function draw(){ drawHome(); drawMine(); if(at) drawPlace(); }
 // the end of a long press is not a tap: its click comes while the strip is still on its way down
 $('cards').addEventListener('click', e => { if(held || Date.now() - putDown < 350){ e.preventDefault(); e.stopPropagation(); return; }
+  const s = e.target.closest('[data-star]'); if(s){ const p = places().find(x => x.id === s.dataset.star); if(p) takeOut(p.id === 'here' ? p.covers : [p], p.name, s); return; }
   const b = e.target.closest('.top'), p = b && places().find(x => x.id === b.dataset.id); if(p) openPlace(p, (eventsAt(p)[0] || {}).k); });
 
 /* ---------- from one screen to another; the phone's own back works too ---------- */
@@ -692,13 +720,17 @@ async function search(){
   const found = []; for(const p of rows){ const sc = placeScore(q, p); if(sc) found.push([sc, worth(p), p]); }
   found.sort((a, b) => b[0] - a[0] || b[1] - a[1]); hits = [];
   for(const [, , p] of found){ if(!hits.some(h => h.name === p.n && Math.hypot(h.lat - p.lat, h.lon - p.lon) < .05)) hits.push({name: p.n, lat: p.lat, lon: p.lon, cc: p.cc}); if(hits.length === 8) break; }
-  $('hits').innerHTML = hits.length ? hits.map((p, i) => { const on = !!cardOf(p), e = meta && inRegion(p) ? bestOf(eventsAt({...p, tz: IL})) : null;
-    return `<button class="hit" data-hit="${i}" aria-label="${esc(p.name)}, ${on ? 'שמור' : esc(country(p.cc))}"><span><b>${esc(p.name)}</b><small>${esc(country(p.cc))}${e && e.v >= 30 ? ', ' + moment(e, IL) : ''}</small></span>${e && e.v != null ? `<em class="${cls(e.v)}">${e.v}%</em>` : ''}${adding || on ? STAR(on) : ''}</button>`; }).join('') : '<p>לא מצאנו מקום כזה. אפשר לנסות כתיב אחר, או לבחור נקודה על המפה ב־God Mode.</p>';
+  $('hits').innerHTML = hits.length ? hits.map((p, i) => { const on = mineOf(favs, p).length > 0, e = meta && inRegion(p) ? bestOf(eventsAt({...p, tz: IL})) : null;
+    return `<div class="hr"><button class="hit" data-hit="${i}" aria-label="${esc(p.name)}, ${on ? 'שמור' : esc(country(p.cc))}"><span><b>${esc(p.name)}</b><small>${esc(country(p.cc))}${e && e.v >= 30 ? ', ' + moment(e, IL) : ''}</small></span>${e && e.v != null ? `<em class="${cls(e.v)}">${e.v}%</em>` : ''}</button><button data-hs="${i}" aria-pressed="${on}" aria-label="${on ? 'הסרת' : 'שמירת'} ${esc(p.name)} ${on ? 'מהמקומות שלי' : 'במקומות שלי'}">${STAR(on)}</button></div>`; }).join('') : '<p>לא מצאנו מקום כזה. אפשר לנסות כתיב אחר, או לבחור נקודה על המפה ב־God Mode.</p>';
 }
-$('hits').addEventListener('click', e => { const b = e.target.closest('[data-hit]'); if(!b) return;
+$('hits').addEventListener('click', async e => {
+  // the star beside a result saves it, or takes it out, and the list stays open
+  const s = e.target.closest('[data-hs]'); if(s){ const p = hits[+s.dataset.hs], l = mineOf(favs, p), was = l.length > 0; if(was){ if(!await takeOut(l, p.name, s)) return; } else { haptic(.7); keep(p); draw(); abroad(); note('נשמר במקומות שלי'); }
+    s.innerHTML = STAR(!was); s.setAttribute('aria-pressed', !was); s.setAttribute('aria-label', was ? `שמירת ${p.name} במקומות שלי` : `הסרת ${p.name} מהמקומות שלי`); return; }
+  const b = e.target.closest('[data-hit]'); if(!b) return;
   const h = hits[+b.dataset.hit]; let c = cardOf(h); $('search').close();
   if(!adding) return openPlace(c || {id: 'x', ...h}, inRegion(h) ? sel : null);
-  const fresh = !c; if(fresh){ const id = Date.now(); setFavs(l => [...l, {id, name: h.name, lat: +h.lat.toFixed(5), lng: +h.lon.toFixed(5)}]); c = {id: 'f' + id}; haptic(.7); }
+  const fresh = !c; if(fresh){ c = {id: 'f' + keep(h)}; haptic(.7); }
   draw(); abroad(); const el = document.querySelector(`[data-card="${c.id}"]`); if(!el) return; el.scrollIntoView({block: 'center'}); if(fresh) el.classList.add('new');
 });
 
@@ -722,13 +754,44 @@ let noteT; function note(text){ $('note').textContent = text; $('note').hidden =
 const native = (m, d) => NATIVE && window.Capacitor && Capacitor.nativePromise ? Capacitor.nativePromise('WidgetData', m, d || {}) : Promise.reject(new Error('web'));
 function tellWidget(){
   if(!NATIVE) return;
-  native('save', widgetData(favs, store.get('order', ['here']), me, store.get('globePoint', null))).catch(() => {});
+  native('save', widgetData(favs, store.get('order', ['here']), me, store.get('globePoint', null))).then(() => { if($('alerts').open) setAlerts(); }).catch(() => {});
 }
 // a tap on a widget: its page, or the map for a place that isn't among mine
 window.openTapped = () => native('opened').then(p => { if(p.lat == null) return;
   menu(false); for(const d of document.querySelectorAll('dialog[open]')) d.close(); if(step >= 0) tour(-1);
   const c = places().find(x => x.lat != null && [x, ...(x.covers || [])].some(y => Math.abs(y.lat - p.lat) < .02 && Math.abs(y.lon - p.lon) < .02)); if(!c){ location.href = `map.html?at=${p.lat},${p.lon}`; return; }
-  openPlace(c, (meta && bestOf(eventsAt(c)) || {}).k); }).catch(() => {});
+  openPlace(c, (meta && (p.t && eventsAt(c).find(x => Math.abs(x.t - p.t) < 3*3600) || bestOf(eventsAt(c))) || {}).k); }).catch(() => {});
+
+/* ---------- alerts before a sunset or a sunrise: only in the iOS app, which sets them in the phone by itself (AlertsPlugin.swift) ---------- */
+let al = null;      // the choice, and what the phone answered
+const phone = (m, d) => NATIVE && window.Capacitor && Capacitor.nativePromise ? Capacitor.nativePromise('Alerts', m, d || {}) : Promise.reject(new Error('web'));
+const OPTS = {before: [[0, 'בבוקר, 8:00'], [60, 'שעה לפני'], [1, 'גם וגם']], rise: [[0, 'ערב לפני, 20:00'], [60, 'שעה לפני']], min: [[30, '30%'], [55, '55%'], [80, '80%']]};
+const alPlaces = () => { const all = allPlaces(favs, store.get('order', ['here']), null).filter(p => p.lat != null).map(p => [p.fav ? String(p.fav) : p.id, p.name]);      // by the ids the widget knows them
+  return [['here', 'המיקום שלי'], ...all]; };
+function drawAlerts(){
+  const a = al, sw = (k, t) => `<label>${t}<input type="checkbox" role="switch" data-sw="${k}"${a[k] ? ' checked' : ''}></label>`;
+  const opts = (k, t) => `<h3>${t}</h3><div class="opts">${OPTS[k].map(([v, w]) => `<button data-opt="${k}" data-v="${v}" aria-pressed="${a[k] === v}">${w}</button>`).join('')}</div>`;
+  let h = sw('on', 'לקבל התראות');
+  if(a.on && a.asked && !a.allowed) h += `<p class="next">ההתראות חסומות בהגדרות הטלפון.</p><button class="link" data-al="settings">פתיחת ההגדרות</button>`;
+  else if(a.on){
+    h += sw('sunset', 'לפני שקיעה') + (a.sunset ? opts('before', 'מתי להודיע על השקיעה') : '') + sw('sunrise', 'לפני זריחה') + (a.sunrise ? opts('rise', 'מתי להודיע על הזריחה') : '')
+      + `<div class="row"><span>איפה</span><select data-al="place" aria-label="איפה">${alPlaces().map(([id, n]) => `<option value="${esc(id)}"${id === a.place ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`
+      + opts('min', 'רק כשהסיכוי לשמיים אדומים הוא לפחות');
+    const n = a.next, say = !a.asked ? 'הטלפון ישאל עכשיו אם לאשר התראות.' : !a.sunset && !a.sunrise ? 'בחרו שקיעה, זריחה או את שתיהן.' : !a.located ? '' : n ? `ההתראה הבאה: ${day(n.fire, IL_OR(a))} ב־${hm(n.fire, IL_OR(a))}, על ${n.sunset ? 'שקיעה' : 'זריחה'} עם סיכוי של ${n.chance}%.` : a.known ? 'בימים הקרובים אין סיכוי כזה. נודיע כשהתחזית תשתנה.' : 'אין כרגע חיבור לתחזית.';
+    h += a.located || !a.asked ? `<p class="next">${say}<small>${a.place === 'here' ? 'לפי המקום שבו הייתם בפעם האחרונה שפתחתם את האפליקציה. ' : ''}התחזית משתנה, וכדאי לפתוח את האפליקציה מדי פעם כדי שההתראות יתעדכנו.</small></p>`
+      : '<p class="next">צריך לדעת איפה אתם, או לבחור מקום אחר.</p><button class="link" data-al="find">להשתמש במיקום שלי</button>';
+  }
+  $('alBody').innerHTML = h;
+}
+const IL_OR = a => { const p = a.place === 'here' ? me : allPlaces(favs, [], null).find(x => (x.fav ? String(x.fav) : x.id) === a.place); return p && p.lat != null ? tzAt(p.lat, p.lon) : DEVICE_TZ; };
+let alTurn = 0;
+async function setAlerts(d){ const my = ++alTurn; if(al){ Object.assign(al, d); drawAlerts(); }      // at once under the finger; then what the phone says
+  try{ const a = await phone(d ? 'set' : 'get', d); if(my === alTurn){ al = a; drawAlerts(); } }catch(e){} }
+$('menuAlerts').hidden = !NATIVE;
+$('menuAlerts').onclick = async () => { readFavs(); await setAlerts(); if(al) $('alerts').showModal(); };
+$('alBody').addEventListener('change', e => { const t = e.target; if(t.dataset.sw){ haptic(.3); const on = t.dataset.sw === 'on' && t.checked; setAlerts({[t.dataset.sw]: t.checked}).then(() => { if(on && al.allowed && !al.located) find(true); }); } else if(t.dataset.al === 'place') setAlerts({place: t.value}); });
+$('alBody').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.opt){ haptic(.2); setAlerts({[b.dataset.opt]: +b.dataset.v}); } else if(b.dataset.al === 'settings') phone('settings').catch(() => {}); else if(b.dataset.al === 'find') find(true); });
 
 /* ---------- menu, install ---------- */
 const menu = on => { if(on) $('cardsFirst').hidden = !store.get('godFirst', false); $('menu').hidden = !on; $('shade').hidden = !on; $('menuBtn').setAttribute('aria-expanded', on); };
@@ -785,7 +848,7 @@ addEventListener('keydown', e => { if(e.key === 'Escape' && step >= 0) tour(-1);
 const due = setInterval(() => { if(store.get('tour', null) !== 'due') return clearInterval(due); if(step < 0 && meta && G && now === 'home' && !document.getElementById('intro') && !document.querySelector('dialog[open]') && $('menu').hidden){ clearInterval(due); tour(0); } }, 400);
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v96';
+const APP_VERSION = 'redsky-v97';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
@@ -793,6 +856,7 @@ if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
 }
 addEventListener('pageshow', e => { if(e.persisted){ readFavs(); draw(); abroad(); } });      // back from the map, where places may have been saved
 document.addEventListener('visibilitychange', () => { if(document.visibilityState !== 'visible') return;
+  if($('alerts').open) setAlerts();      // back from the phone's settings
   readFavs();
   if(offline || Date.now() - loadedAt > 30*60000) load(); else draw();
   if(!NATIVE && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });

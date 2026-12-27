@@ -77,8 +77,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .search .clr{width:32px;height:36px;color:var(--muted);font-size:23px;line-height:1;flex:none}
 .search .end{padding:8px 4px;font-size:16px;color:#ffc79c;flex:none}
 .results{pointer-events:auto;width:100%;max-width:460px;margin:6px auto 0;border-radius:24px;overflow:hidden;box-sizing:border-box}
-.results button{display:block;width:100%;text-align:right;padding:10px 16px;border-top:1px solid var(--line);font-size:16px}
-.results button:first-child{border-top:0}
+.results .hr{display:flex;align-items:center;border-top:1px solid var(--line)}.results .hr:first-child{border-top:0}
+.results button{display:block;flex:1;min-width:0;text-align:right;padding:10px 16px;font-size:16px}
+.results .st,.fav .del{flex:none;width:52px;height:52px;padding:0;display:grid;place-items:center}.results .st svg,.fav .del svg{width:25px;height:25px}.st path,.del path{fill:none;stroke:#ff8a4c;stroke-width:1.7;stroke-linejoin:round}.st[aria-pressed="true"] path,.del[aria-pressed="true"] path{fill:#ff8a4c}
 .results button small{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .results .none{padding:12px 16px;color:var(--muted)}
 
@@ -131,9 +132,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   font:600 15px var(--f-display);white-space:nowrap;pointer-events:none;animation:hintBob 1.6s ease-in-out infinite}
 .hint::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--accent)}
 @keyframes hintBob{0%,100%{margin-top:0}50%{margin-top:-5px}}
-/* the tools float over the map in one flat colour: night on a light map, cream on a dark one (.dim, set by toneTools); one that is on has a dot beside it */
+/* the tools float over the map in one flat colour: night on a light map, cream on a dark one (.dim, set by readTone for each of them); one that is on has a dot beside it */
 .tools{--g:var(--night);--g2:#3d4c70}
-.dim .tools{--g:#fff6ea;--g2:#c3c6d6}
+.tools>.dim{--g:#fff6ea;--g2:#c3c6d6}
 .tools{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 8px);z-index:16;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - var(--sat) - 110px - var(--info-h,0px));transition:opacity .2s}
 .tools button,.tools a{width:48px;height:46px;display:grid;place-items:center;position:relative;color:inherit}
 .tools svg{width:27px;height:27px;transition:opacity .2s}
@@ -144,7 +145,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .tools button::after{content:"";position:absolute;right:2px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#ff7a3c;transform:scale(0);transition:transform .2s}
 .tools button[aria-expanded="true"]::after,.tools button[aria-pressed="true"]::after{transform:none}
 .tools:has([aria-expanded="true"]) button:not([aria-expanded="true"]) svg,.tools:has([aria-expanded="true"]) a svg{opacity:.45}
-#locate.on{--g:#c43a1c}.dim #locate.on{--g:#ff8a4c}
+#locate.on{--g:#c43a1c}#locate.on.dim{--g:#ff8a4c}
 .tools .dot{top:6px;left:6px;width:9px;height:9px}
 .badge{position:absolute;top:-6px;left:-8px;min-width:20px;padding:1px 5px;border-radius:999px;font:700 11px/16px var(--f-display);color:#fff;background:var(--accent);}
 .panel{position:fixed;right:calc(max(6px,env(safe-area-inset-right,0px)) + 54px);bottom:calc(var(--deck-h) + 14px);z-index:15;
@@ -159,6 +160,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .tog{display:flex;align-items:center;gap:8px;width:100%;padding:6px 2px;font-size:15px;text-align:start}
 .tog .ic{width:32px;height:32px;display:grid;place-items:center;flex:none}
 .tog .ic svg{width:26px;height:26px}
+a.tog{color:inherit;text-decoration:none}
 .tog .nm{flex:1}
 .sw{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;flex:none;transition:background .15s}
 /* the switch's knob is set by its two edges: the front one moves first, so it stretches on the way and lands round */
@@ -210,11 +212,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .strip{display:flex;gap:2px}
 .strip i{width:14px;height:9px;border-radius:2px;background:var(--line)}
 .strip i:nth-child(2n){margin-inline-end:4px}
-/* hold to remove: it fills while held (HOLD_DEL in the script is the same time) and drains back if let go early */
-.fav .del{position:relative;z-index:0;width:34px;height:34px;border-radius:50%;color:var(--muted);font-size:20px;line-height:1;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:color .2s}
-.fav .del::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .25s ease-out}
-.fav .del.holding{color:#fff}
-.fav .del.holding::before{transform:scale(1);transition:transform .7s linear}
 
 /* help sheet */
 .sheet{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(5,8,16,.45);padding:16px}
@@ -423,13 +420,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 
 /* small controls take taps from a little around them: about 44 px, without looking bigger */
 .search .clr{position:relative}
-.search .clr::after,.fav .del::after,.pt-share::after,.sheet .x::after,.knob::after{content:"";position:absolute;inset:-4px;border-radius:inherit}
-.fav .del::after,.pt-share::after,.sheet .x::after{inset:-6px}
+.search .clr::after,.pt-share::after,.sheet .x::after,.knob::after{content:"";position:absolute;inset:-4px;border-radius:inherit}
+.pt-share::after,.sheet .x::after{inset:-6px}
 .knob::after{inset:-4px -9px -9px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important}      /* 0s and not a hair more: with any length at all every size on the page changes a frame late, and what is measured meanwhile is the old one */
   #pointPanel{transition-duration:.38s!important}
-  .fav .del.holding::before{transition-duration:.7s!important}
   .tools.hello svg{animation:helloCalm .7s ease-in-out calc(var(--i)*.15s) both!important}      /* a small slow swell instead of the jump */
   .evs.fill .w{animation:fillCalm 1.9s ease-in-out calc(var(--i)*.12s - var(--late,0s)) both!important}      /* it still fills, without the swell, and with a low wave */
   .evs.fill .w::before{height:4px;animation:wave2 2.6s linear calc(var(--i)*.12s - var(--late,0s)) both!important}
@@ -441,14 +437,16 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 .maplibregl-ctrl-bottom-right{right:auto!important;left:0}      /* the right side is the tools' */
 .maplibregl-ctrl-bottom-left{bottom:calc(var(--deck-h) + 30px)!important}
 .full .maplibregl-ctrl-bottom-left{bottom:calc(var(--safe-b) + 68px)!important}
-.maplibregl-ctrl-attrib{font-size:10px;max-width:calc(100vw - 102px)}      /* open, it ends before the tools */
+.maplibregl-ctrl-attrib{font-size:10px;max-width:calc(100vw - 92px)}      /* open, it ends before the tools */
+.maplibregl-ctrl-attrib.maplibregl-compact-show{direction:ltr;min-height:0;padding:3px 9px!important;border-radius:9px!important;background:var(--night,#0a1424)!important;color:#c9d1ec;line-height:1.5}
+.maplibregl-ctrl-attrib.maplibregl-compact-show a{color:#c9d1ec}.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button{display:none}
 .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show){background:none;opacity:.6;filter:invert(1)}
 @media (max-height:520px){.hn h1{font-size:24px}}
 .mb-logo{display:block;line-height:0}.mb-logo[hidden]{display:none}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v96"></script>
+<script src="intro.js?redsky-v97"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -586,6 +584,7 @@ const godGate = (() => {
   <button class="tog" id="helpBtn"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="M7.6 7.8a4.4 4.4 0 1 1 6.7 3.8c-1.5.9-2.3 1.8-2.3 3.5"/><circle class="ig" cx="12" cy="19.8" r="1.5"/></svg></span><span class="nm">איך משתמשים</span></button>
   <button class="tog" id="menuTour"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 1.8a7.3 7.3 0 0 0-7.3 7.3C4.7 14.7 12 22.4 12 22.4s7.3-7.7 7.3-13.3A7.3 7.3 0 0 0 12 1.8zM12 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/></svg></span><span class="nm">סיור מודרך</span></button>
   <button class="tog" id="menuShare"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.9" d="M12 14.6V3M8 6.6 12 2.6l4 4M8.4 9.8H6.4a1.8 1.8 0 0 0-1.8 1.8v7.6A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.8-1.8v-7.6a1.8 1.8 0 0 0-1.8-1.8h-2"/></svg></span><span class="nm">שיתוף התחזית</span></button>
+  <a class="tog" id="menuGive" href="https://pay.grow.link/OTQ5ODc~66db581766da1b5d9f17e2fd050e1c4c-NDQ3OTM3OA" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 21S2.8 15.4 2.8 8.9A5 5 0 0 1 12 6.2a5 5 0 0 1 9.2 2.7C21.2 15.4 12 21 12 21z"/></svg></span><span class="nm">תמיכה בפרויקט</span></a>
   <button class="tog" id="menuFirst" role="switch" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)"/><path fill="#fff" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg></span><span class="nm">לפתוח תמיד ב־<span dir="ltr">God Mode</span></span><span class="sw"></span></button>
 </div>
 
@@ -598,7 +597,7 @@ const godGate = (() => {
       <p>הקשה כפולה מתקרבת. כדי להתרחק באגודל אחד, הקישו פעמיים, השאירו את האצבע על המסך וגררו.</p>
       <p>כשהמפה מסובבת מופיע מצפן. הקשה עליו מחזירה את הצפון למעלה.</p></div></details>
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg><span>המקומות שלי ושיתוף</span></summary><div><p>הכוכב שליד שם המקום שומר את הנקודה, והיא מסומנת בכוכב על המפה. הקשה על הכוכב מראה את התחזית שם. בכל פתיחה נבדקים המקומות ששמרתם, ומופיעה הודעה כשיש סיכוי גבוה באחד מהם.</p>
-      <p>להסרת מקום, החזיקו את ה־× שלו עד שהוא מתמלא.</p><p>כפתור השיתוף בנתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p></div></details>
+      <p>להסרת מקום, נוגעים בכוכב המלא שלו.</p><p>כפתור השיתוף בנתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p></div></details>
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.8" d="M1.9 12S5.6 5.6 12 5.6 22.1 12 22.1 12 18.4 18.4 12 18.4 1.9 12 1.9 12z"/><path class="ig" d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM13.5 9.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill-rule="evenodd"/></svg><span>שדה ראייה, הרים ונקודות תצפית</span></summary><div><p>כפתור העין מחשיך את כל מה שלא רואים מהנקודה שבחרתם. בזמן החישוב רואים סריקה סביב הנקודה.</p>
       <p>בזום קרוב רואים את צל ההרים, והקו המקווקו מראה את כיוון השמש בזריחה או בשקיעה. בנתוני הנקודה כתוב מתי השמש באמת נעלמת מאחורי הרכס.</p>
       <p>הנקודות הירוקות הן נקודות תצפית. כתומה או אדומה: רואים ממנה שמיים אדומים. סגולה: רואים ממנה עננים אדומים בצד שמול השמש.</p></div></details>
@@ -670,7 +669,7 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v96"></script>
+<script src="places.js?redsky-v97"></script>
 <script>
 const $ = id => document.getElementById(id);
 const gateOpen = godGate ? godGate.opened : Promise.resolve();       // messages, hints and the location question wait for it
@@ -1654,7 +1653,7 @@ function addShade(){
   map.addLayer(shadeLayer, 'overlay');
   // credit for the elevation data (the shadows are a custom layer, which carries no attribution of its own)
   map.addSource('elev-credit', {type: 'geojson', data: {type: 'FeatureCollection', features: []},
-    attribution: "<a href='https://mapterhorn.com/attribution' target='_blank'>Elevation © Mapterhorn</a>"});
+    attribution: "<a href='https://mapterhorn.com/attribution' target='_blank'>© Mapterhorn</a>"});
   map.addLayer({id: 'elev-credit', type: 'circle', source: 'elev-credit', paint: {'circle-opacity': 0}});
 }
 // the sun's direction (degrees clockwise from north) and its apparent altitude, upper limb, at a place and time
@@ -1806,8 +1805,13 @@ function drawSpace(){
 }
 map.on('move', drawSpace); addEventListener('resize', drawSpace);
 map.on('moveend', updateSky); map.on('load', updateSky);
-// the map credits open in full, then fold into their (i) button, which opens them again
-map.on('load', () => setTimeout(() => { const a = document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show'); if(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }, 6000));
+// The map credits: OpenStreetMap asks that they be in sight at first, and lets them fold at the first touch of the map or after five
+// seconds. They then wait in their (i) button, which opens them again.
+map.on('load', async () => {
+  const fold = () => { const a = document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show'); if(a){ a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } };
+  await gateOpen;      // the entry globe covers them: the time counts from when it is gone
+  setTimeout(fold, 5000); map.getCanvas().addEventListener('pointerdown', fold);
+});
 function update(){
   const t = +slider.value; map.triggerRepaint(); renderHead(markSelected()); updateSky(); wantClouds(); cloudsWait();
   slider.setAttribute('aria-valuetext', `${dayWord(t)}, ${fmtTime(t)}`);
@@ -1832,11 +1836,40 @@ function renderHead(sel){
   const name = esc(ptLabel());
   $('top').classList.toggle('mine', point.kind === 'me'); setHTML('ptName', name || '<span class="wait"></span>'); setHTML('clock', when);
 }
-// the tools: cream where the picture behind them is dark (night, satellite, or the space around the globe)
+// each tool is cream where the picture behind it is dark, and night where it is light; so is the line of the full screen (.dim of the page).
+// The picture itself is read, not guessed from the hour: on a wide screen it can be day behind the tools and night in the middle.
+// The pixels are copied aside by the GPU and fetched a moment later, so that the drawing never waits for them
+let toneT = 0, toneTimer = 0, toneOwn = false;
 function toneTools(){
-  const c = map.getCenter(); document.documentElement.classList.toggle('dim', basemap === 'satellite' || map.getZoom() < 2.6 || show.night && sunAltAt(c.lat, c.lng, +slider.value) < -5);
+  if(!toneTimer) toneTimer = setTimeout(() => { map.once('render', readTone); map.triggerRepaint(); }, Math.max(0, toneT + 350 - performance.now()));
+}
+function readTone(){
+  toneT = performance.now();
+  const cv = map.getCanvas(), gl = cv.getContext('webgl2'), box = cv.getBoundingClientRect(), k = cv.width/box.width, sl = $('slider').getBoundingClientRect();
+  const spots = full ? [[document.documentElement, sl.left, sl.top + sl.height/2 - 4, sl.width, 8]]
+    : [...document.querySelectorAll('.tools>*')].filter(x => x.offsetHeight).map(x => { const q = x.getBoundingClientRect(); return [x, q.left + q.width/2 - 15, q.top + q.height/2 - 15, 30, 30]; });
+  if(!gl || !spots.length){ toneTimer = 0; return; }
+  // one rectangle around all of them, read once (rows from the bottom up, as the GPU keeps them)
+  const parts = spots.map(([el, x, y, w, h]) => ({el, x: Math.round((x - box.left)*k), y: Math.round((box.bottom - y - h)*k), w: Math.round(w*k), h: Math.round(h*k)}));
+  const X = Math.min(...parts.map(p => p.x)), Y = Math.min(...parts.map(p => p.y)), W = Math.max(...parts.map(p => p.x + p.w)) - X, n = W*(Math.max(...parts.map(p => p.y + p.h)) - Y)*4;
+  const fb = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), buf = gl.createBuffer();
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, n, gl.STREAM_READ);
+  gl.readPixels(X, Y, W, n/W/4, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
+  setTimeout(() => {
+    const px = new Uint8Array(n);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(buf);
+    for(const p of parts){
+      let sum = 0, m = 0;
+      for(let y = p.y - Y; y < p.y - Y + p.h; y += 2) for(let x = p.x - X; x < p.x - X + p.w; x += 2){ const i = (y*W + x)*4; sum += px[i]*.299 + px[i + 1]*.587 + px[i + 2]*.114; m++; }      // where nothing is drawn (space) it is 0
+      const light = sum/m/255;
+      if(light < .42 || light > .5) p.el.classList.toggle('dim', light < .46);                       // in between, as it was: no flicker
+    }
+    toneTimer = 0;
+  }, 90);
 }
 map.on('moveend', toneTools);
+map.on('idle', () => { toneOwn = !toneOwn; if(toneOwn) toneTools(); });      // once more when the tiles are in; the idle that follows our own redraw is skipped
 // on the way in, the tools step forward one after the other, from the top down: they are there to be used
 function popTools(){
   const all = [...document.querySelectorAll('.tools>*')].filter(x => x.offsetHeight).sort((a, b) => a.offsetTop - b.offsetTop);
@@ -1850,7 +1883,7 @@ let full = false;
 function setFull(on){
   if(on === full) return; full = on;
   if(on){ closeCards(); tapInfo && tapInfo.remove(); }
-  document.documentElement.classList.toggle('full', on);
+  document.documentElement.classList.toggle('full', on); toneTools();
   for(const id of ['sunline', 'sunline-sun', 'vp-named', 'vp-rest']) if(map.getLayer(id)) map.setLayoutProperty(id, 'visibility', !on && (show.vp || !id.startsWith('vp')) ? 'visible' : 'none');
   if(NATIVE && window.Capacitor) Capacitor.nativePromise('SystemBars', on ? 'hide' : 'show', {}).catch(() => {});
   else if(on){ const d = document.documentElement; d.requestFullscreen && d.requestFullscreen().catch(() => {}); }
@@ -2070,17 +2103,16 @@ function showPlace(){
   const n = picked() && point.name ? point.name : '', short = n.split(',')[0].trim();
   if(document.activeElement !== $('searchIn')){ $('searchIn').value = short; $('searchClr').hidden = !picked(); }
   drawStars(); if(meta) renderHead(markSelected());
-  $('favStar').setAttribute('aria-pressed', String(!!(point && favAt(point))));
+  $('favStar').setAttribute('aria-pressed', String(!!point && pointMine().length > 0));
 }
-// the star next to the name saves the chosen spot, or removes it
+// The saved place the chosen point is: the very spot; and a town chosen from the search is mine also as one of the first cities
+const pointMine = () => { const f = favAt(point); return f ? [{fav: f.id, name: f.name}] : point.listed ? mineOf(favs, {name: point.name, lat: point.lat, lon: point.lon}) : []; };
+// the star next to the name saves the chosen spot, or removes it (after a question)
 $('favStar').onclick = () => {
   if(!point) return; if(point.kind === 'none') return toast('כדי לשמור מקום, בחרו אותו קודם במפה או בחיפוש', 2600);
-  readFavs(); const f = favAt(point);
-  if(f) favs = favs.filter(x => x !== f);
-  else favs.push({id: Date.now(), name: point.name ? point.name.split(',')[0] : 'מקום ' + (favs.length + 1), lat: +point.lat.toFixed(5), lng: +point.lon.toFixed(5)});
-  saveFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); if(!$('pointPanel').hidden) renderPoint();
-  toast(f ? 'הוסר מהמקומות שלי' : 'נשמר במקומות שלי', 1800);
-  if(!f){ pop($('favStar')); haptic(1); }
+  readFavs(); const l = pointMine(); if(l.length) return takeOut(l, l[0].name || ptLabel(), $('favStar'));
+  keepPlace(point.name ? point.name.split(',')[0] : 'מקום ' + (favs.length + 1), point.lat, point.lon);
+  toast('נשמר במקומות שלי', 1800); pop($('favStar')); haptic(1);
 };
 // a short "done" on the control itself
 function pop(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 550); }
@@ -2282,7 +2314,7 @@ window.openTapped = () => { if(!meta) return;
     for(const id of ['shareSheet', 'sheet', 'installSheet']) $(id).hidden = true;
     endTour(); closeCards();
     const h = [me.ll && {lat: me.ll[0], lon: me.ll[1]}, store.get('here', null)].find(x => x && kmBetween(x, p) < 2);      // the widget of my own place: no pin
-    if(!f && h) setPoint(p.lat, p.lon, null, 'me'); else setPoint(p.lat, p.lon, f && f.name); map.jumpTo({center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 6)}); if($('pointPanel').hidden) openPanel('point'); }).catch(() => {}); };
+    if(!f && h) setPoint(p.lat, p.lon, null, 'me'); else setPoint(p.lat, p.lon, f && f.name); if(p.t) jumpTo({t: p.t}); map.jumpTo({center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 6)}); if($('pointPanel').hidden) openPanel('point'); }).catch(() => {}); };
 const favAt = p => favs.find(f => p.kind === 'me' ? kmBetween(p, {lat: f.lat, lon: f.lng}) < .1 : Math.abs(f.lat - p.lat) < 1e-4 && Math.abs(f.lng - p.lon) < 1e-4);      // my own place is never measured the same twice
 // northern lights at the chosen point: the chance at the bar's moment, clouds there, and the best dark hour ahead
 // Northern (or southern) lights: only where they can be seen at all (geomagnetic latitude 50° or more, e.g.
@@ -2360,34 +2392,26 @@ function renderFavs(){
     return `<div class="fav"><button class="go" data-id="${f.id}"><span class="nm"></span><span class="strip">${strip}</span>
       <span class="best">${bb ? `הכי טוב: ${dayWord(bb.t, tz)} ב${bb.mode==='sunset'?'שקיעה':'זריחה'} ב-${fmtTime(bb.t, tz)} <b${bb.v > 80 ? ' class="tag80"' : ''}>${bb.v}%</b>` : 'אין תחזית'}</span>
       <span class="ftz">עכשיו שם ${fmtTime(now, tz)} · ${tzLabel(now, tz)}</span></button>
-      <button class="del" data-del="${f.id}" aria-label="מחיקה" title="מחיקה">×</button></div>`;
+      <button class="del" data-del="${f.id}" aria-pressed="true" aria-label="הסרה מהמקומות שלי" title="הסרה">${STAR}</button></div>`;
   }).join('');
   [...el.querySelectorAll('.go .nm')].forEach((n,i) => n.textContent = favs[i].name);   // user text: set safely
 }
 $('favPanel').onclick = e => {
   const del = e.target.closest('.del'), go = e.target.closest('.go');
-  if(del){ if(e.detail === 0) removeFav(+del.dataset.del); return; }      // keyboard; by touch or mouse it is held (below)
+  if(del){ removeFav(+del.dataset.del, del); return; }
   if(go){ const f = favs.find(x => x.id === +go.dataset.id); if(!f) return;
     setPoint(f.lat, f.lng, f.name); map.flyTo({center: [f.lng, f.lat], zoom: Math.max(map.getZoom(), 4), duration: 900}); openPanel('point'); }
 };
-function removeFav(id){
-  readFavs(); favs = favs.filter(f => f.id !== id); saveFavs(); showPlace(); renderFavs();
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
+async function removeFav(id, star){ const f = favs.find(x => x.id === id); if(f) await takeOut([{fav: f.id}], f.name, star); }
+// out of my places: the star empties at once, and fills again if the answer is no
+async function takeOut(list, name, star){
+  haptic(.4); star.setAttribute('aria-pressed', 'false');
+  if(!await sureToRemove(name)){ star.setAttribute('aria-pressed', 'true'); return false; }
+  haptic(.6); readFavs(); favs = without(favs, list); afterFavs(); toast('הוסר מהמקומות שלי', 1800); return true;
 }
-// removing a place: hold its × until it fills; letting go earlier only says how
-const HOLD_DEL = 700;
-let delHold = null;
-$('favPanel').addEventListener('pointerdown', e => {
-  const el = e.target.closest('.del'); if(!el || e.button) return;
-  endHold(); el.classList.add('holding');
-  delHold = {el, t: setTimeout(() => { delHold = null; haptic(1); removeFav(+el.dataset.del); }, HOLD_DEL)};
-});
-function endHold(e){
-  if(!delHold) return;
-  clearTimeout(delHold.t); delHold.el.classList.remove('holding'); delHold = null;
-  if(e && e.type === 'pointerup') toast('להסרה: להחזיק את ה-× עד שהוא מתמלא', 2200);
-}
-addEventListener('pointerup', endHold); addEventListener('pointercancel', endHold);
-$('favPanel').addEventListener('contextmenu', e => { if(e.target.closest('.del')) e.preventDefault(); });
+function keepPlace(name, lat, lon){ readFavs(); favs.push({id: Date.now(), name, lat: +lat.toFixed(5), lng: +lon.toFixed(5)}); afterFavs(); }
+function afterFavs(){ saveFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); if(!$('pointPanel').hidden) renderPoint(); }
 
 /* ---------- search (our own place list) and my location ---------- */
 let sugN = 0, sugT = null;       // the list itself and the matching: places.js
@@ -2408,15 +2432,19 @@ async function suggest(q, all){
     const box = $('results'); box.innerHTML = '';
     if(!found.length && all){ const n = document.createElement('div'); n.className = 'none'; n.textContent = 'לא נמצאו תוצאות'; box.append(n); }
     for(const {p, d} of found.slice(0, 6)){
-      const btn = document.createElement('button'); btn.type = 'button';
+      const row = document.createElement('div'), btn = document.createElement('button'), st = document.createElement('button'); row.className = 'hr'; btn.type = st.type = 'button';
+      const at = {name: p.n, lat: p.lat, lon: p.lon}, mark = () => { const on = mineOf(favs, at).length > 0; st.setAttribute('aria-pressed', on); st.setAttribute('aria-label', on ? `הסרת ${p.n} מהמקומות שלי` : `שמירת ${p.n} במקומות שלי`); };
+      st.className = 'st'; st.innerHTML = STAR; mark();
+      // the star saves the place, or takes it out, and the list stays open
+      st.onclick = async () => { readFavs(); const l = mineOf(favs, at); if(l.length) await takeOut(l, p.n, st); else { keepPlace(p.n, p.lat, p.lon); haptic(1); } mark(); };
       const t = document.createElement('span'); t.textContent = p.n;
       const sm = document.createElement('small'); sm.textContent = country(p.cc) || (d < 60 ? `${Math.round(d)} ק״מ ממרכז המפה` : ''); btn.append(t, sm);
       btn.onclick = () => {
         $('searchIn').value = p.n; endSearch();
-        setPoint(p.lat, p.lon, p.n);
+        setPoint(p.lat, p.lon, p.n); point.listed = true; showPlace();
         map.flyTo({center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), p.pop > 100000 ? 6 : 9), duration: 1200});
       };
-      box.append(btn);
+      row.append(btn, st); box.append(row);
     }
     box.hidden = !box.children.length;
   }catch(err){ if(all) toast('החיפוש לא הצליח'); }
@@ -2732,6 +2760,7 @@ let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 if(standalone || NATIVE) $('installBtn').hidden = true;
 if(NATIVE) for(const a of document.querySelectorAll('#sheet a[href$=".html"]')) a.href = SITE + a.getAttribute('href');      // opens in Safari, from the site
+if(NATIVE) $('menuGive').remove();      // support is on the site only: Apple wants a tip to be an in-app purchase
 if(NATIVE) $('shareSave').hidden = true;      // no downloads inside the app: its share sheet saves the picture
 $('installBtn').onclick = async () => {
   if(installEvt){ installEvt.prompt(); await installEvt.userChoice; installEvt = null; return; }
@@ -2745,7 +2774,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v96';
+const APP_VERSION = 'redsky-v97';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;

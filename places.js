@@ -30,11 +30,13 @@ function tzAt(lat, lon){
    for it is kept by its id, and an id that only one page knew sent the widget back to "my location" ---------- */
 const HOME_CITIES = [{id: 'haifa', name: 'חיפה', lat: 32.813, lon: 34.999}, {id: 'telaviv', name: 'תל אביב', lat: 32.08, lon: 34.78},
   {id: 'beersheva', name: 'באר שבע', lat: 31.252, lon: 34.791}, {id: 'eilat', name: 'אילת', lat: 29.558, lon: 34.948}].map(c => ({...c, tz: 'Asia/Jerusalem'}));
+// the cities that are there from the start, without the ones the user took out ('gone')
+const cities = () => { const gone = store.get('gone', []); return HOME_CITIES.filter(c => !gone.includes(c.id)); };
 const sameTown = (a, b) => a.name === b.name && Math.abs(a.lat - b.lat) < .1 && Math.abs(a.lon - b.lon) < .1;
 // favs: the saved places ({id, name, lat, lng}); order: ids of cards; me: my own place, or null
 function allPlaces(favs, order, me){
-  const saved = favs.map(x => ({id: 'f' + x.id, fav: x.id, name: x.name, lat: x.lat, lon: x.lng, tz: tzAt(x.lat, x.lng)})).filter(p => !HOME_CITIES.some(c => sameTown(c, p)));      // a city saved on the map already has its card
-  const all = new Map([['here', me || {id: 'here'}], ...saved.map(p => [p.id, p]), ...HOME_CITIES.map(c => [c.id, c])]);
+  const saved = favs.map(x => ({id: 'f' + x.id, fav: x.id, name: x.name, lat: x.lat, lon: x.lng, tz: tzAt(x.lat, x.lng)})).filter(p => !cities().some(c => sameTown(c, p)));      // a city saved on the map already has its card
+  const all = new Map([['here', me || {id: 'here'}], ...saved.map(p => [p.id, p]), ...cities().map(c => [c.id, c])]);
   const out = order.filter(id => all.has(id)), rest = [...all.keys()].filter(id => !out.includes(id));
   if(!out.includes('here')) out.unshift('here');
   out.splice(out.indexOf('here') + 1, 0, ...rest.filter(id => all.get(id).fav).reverse());      // newly saved: the latest right after my own place
@@ -50,6 +52,24 @@ function cardPlaces(favs, order, me){
 // The order to keep after the shown cards were put in a new one: a card that isn't shown keeps its place after the one it followed.
 function fullOrder(shown, all){
   const out = [...shown]; all.forEach((id, i) => { if(!out.includes(id)) out.splice(i ? out.indexOf(all[i-1]) + 1 : 0, 0, id); }); return out;
+}
+// Which of my places this one is: the same spot, or the same town
+const mineOf = (favs, p) => allPlaces(favs, [], null).filter(c => c.lat != null && (kmBetween(c, p) < .3 || sameTown(c, p)));
+// The saved places without these: a saved one leaves the list, and one of the first cities is remembered as taken out
+function without(favs, out){
+  const towns = out.filter(p => !p.fav), ids = out.map(p => p.fav); if(towns.length) store.set('gone', [...new Set([...store.get('gone', []), ...towns.map(p => p.id)])]);
+  return favs.filter(x => !ids.includes(x.id) && !towns.some(c => sameTown(c, {name: x.name, lat: x.lat, lon: x.lng})));
+}
+// Asks before a place is taken out; the answer is a promise. The same on the cards and on the map.
+function sureToRemove(name){
+  const d = document.createElement('dialog'); d.className = 'sure'; d.setAttribute('aria-labelledby', 'sureT');
+  d.innerHTML = `<style>.sure{width:min(360px,calc(100vw - 40px));padding:22px;border:0;border-radius:28px;background:#182540;color:#fff6ea;direction:rtl;text-align:start;box-sizing:border-box}.sure::backdrop{background:rgba(6,12,24,.6)}
+    .sure h2{margin:0 0 6px;font:500 22px/1.3 "Ohad Square",sans-serif;outline:none;overflow-wrap:anywhere}.sure p{margin:0 0 18px;font:400 16px/1.45 "Ohad Square",sans-serif;color:#b9bfd2}.sure div{display:flex;gap:10px}
+    .sure button{flex:1;min-height:48px;border:0;border-radius:999px;font:700 17px "Ohad Square",sans-serif;cursor:pointer;background:#f0642e;color:#0a1424}.sure button+button{background:#2c3750;color:#fff6ea;font-weight:500}</style>
+    <h2 id="sureT" tabindex="-1" autofocus></h2><p>המקום ירד מהמקומות שלי. אפשר להחזיר אותו בכל זמן דרך החיפוש.</p><div><button data-yes>להסיר</button><button>להשאיר</button></div>`;
+  d.querySelector('h2').textContent = `להסיר את ${name}?`;
+  document.body.append(d); d.showModal();
+  return new Promise(ok => { let yes = false; d.onclick = e => { const b = e.target.closest('button'); if(b || e.target === d){ yes = !!b && b.hasAttribute('data-yes'); d.close(); } }; d.onclose = () => { d.remove(); ok(yes); }; });
 }
 // what the iOS app hands its widget; spot: the last point chosen on the map
 const widgetData = (favs, order, me, spot) => ({places: allPlaces(favs, order, null).filter(p => p.lat != null).map(p => ({id: p.fav ? String(p.fav) : p.id, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz})),
