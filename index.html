@@ -30,7 +30,8 @@ try{ if(localStorage.getItem('redsky.godFirst') === 'true' && !sessionStorage.ge
    Flat colours only: night, red, amber, blue and cream, without gradients or shadows. What is written on red, amber or blue is in night. */
 :root{--accent:#f0642e;--night:#0a1424;--panel:#182540;--red:#f0642e;--amber:#ffb066;--blue:#93a0cc;
   --fg:#fff6ea;--sand:#ffc79c;--muted:#b9bfd2;--line:rgba(255,226,190,.18);--track:rgba(255,236,210,.14);--good:#ff8a4c;--mid:#ffb066;
-  --h:"Shmul","Ohad Square",sans-serif;--f:"Ohad Square",system-ui,-apple-system,sans-serif;--sat:env(safe-area-inset-top,0px);--sab:max(10px,calc(env(safe-area-inset-bottom,0px) - 2px));--deck-h:240px;color-scheme:dark}
+  --h:"Shmul","Ohad Square",sans-serif;--f:"Ohad Square",system-ui,-apple-system,sans-serif;--sat:max(env(safe-area-inset-top,0px),var(--in-t,0px));--sab:max(10px,calc(max(env(safe-area-inset-bottom,0px),var(--in-b,0px)) - 2px));--deck-h:240px;color-scheme:dark}
+:root.pad{--sat:calc(max(env(safe-area-inset-top,0px),var(--in-t,0px)) + 38px);--sab:72px}      /* the iPad's buttons for the window of an iPhone app: at its top left and bottom right (WidgetDataPlugin.swift) */
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--night);-webkit-text-size-adjust:100%}
@@ -51,7 +52,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .hdr p{margin:2px 0 0;font-size:16px;line-height:1.35;color:var(--sand)}      /* no tabular-nums on words: iOS then draws the line away from its edge */
 .bare{flex:none;width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;margin:-4px 0}
 .bare svg{width:27px;height:27px;}
-.hdr>.bare{margin:0 0 0 -11px}.hdr>[data-back]{margin-left:-17px}
+.hdr>.bare{margin:0 0 0 -11px}.hdr>[data-back]{margin-left:-14px;width:auto;display:flex;align-items:center;padding:0 0 0 4px;font-size:15px;color:var(--sand)}
 #star svg{width:24px;height:24px}
 
 /* ---------- the first screen: the chance over the country, and a pin for every place ---------- */
@@ -71,6 +72,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .sun.me svg{fill:#c43a1c}.nm.me svg{fill:#c43a1c}
 .world.wait .sun{opacity:0}
 /* the tools float over the map, in the night of the names on it */
+#home.blank .world{visibility:hidden}#home.blank .tools{--g:var(--fg);--g2:var(--fg)}      /* no map behind them yet */
 .tools{position:absolute;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 8px);--g:var(--night);--g2:var(--night);z-index:3;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - var(--sat) - 92px)}
 .tools button,.tools a{width:48px;height:46px;display:grid;place-items:center}
 .tools svg{width:27px;height:27px;}
@@ -146,7 +148,7 @@ td button[aria-pressed="true"] span{color:var(--fg)}
 .link svg{width:25px;height:25px}
 
 /* ---------- my places: one under the other, each a strip in the colour of its chance with its picture under it ---------- */
-#mine .roll{padding-top:calc(var(--sat) + 80px)}
+#mine .hdr{align-items:center}#mine .roll{padding-top:calc(var(--sat) + 64px)}
 .cards{position:relative;max-width:620px;margin:0 auto}
 .card{position:relative;background:var(--night)}
 .top{position:relative;display:block;width:100%;height:238px;text-align:start;overflow:hidden;background:var(--blue);color:var(--night)}
@@ -192,7 +194,6 @@ td button[aria-pressed="true"] span{color:var(--fg)}
 .tour .say{position:absolute;left:20px;right:20px;max-width:400px;margin:0 auto;padding:18px 20px 14px;border-radius:24px;background:#fff6ea;color:var(--night)}
 .tour h2{margin:0 0 4px;font:500 22px/1.25 var(--f)}
 .tour p{margin:0;font-size:16.5px;line-height:1.45}
-.tour .mine{margin-top:12px;min-height:42px;padding:0 16px;border-radius:999px;background:var(--night);color:#fff6ea;font-weight:500}
 .tour .row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
 .tour .skip{min-height:44px;padding:0 4px;color:#4a5570}
 .tour .next{min-height:44px;min-width:92px;padding:0 22px;border-radius:999px;background:var(--red);font-weight:700}
@@ -221,15 +222,15 @@ dialog p{margin:0 0 12px}
 @media (max-height:520px){:root{--deck-h:168px}.pct{font-size:50px}.chance{padding-bottom:6px}.scene{height:240px}.hdr h1{font-size:25px}}
 /* a phone lying on its side: the map on the left, the numbers beside it */
 @media (max-height:520px) and (min-width:640px){.land{right:50%}#home>.hdr{z-index:5}#home>.tools{right:calc(50% + 6px);bottom:8px;max-height:calc(100% - var(--sat) - 92px)}.deck{left:50%;top:0;display:flex;flex-direction:column;justify-content:flex-end;background:var(--night)}.deck .chance::before{display:none}.seg{margin:0 20px 8px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:0s!important}      /* 0s and not a hair more: with any length at all every size on the page changes a frame late, and what is measured meanwhile is the old one */
   /* less motion: the globe hardly sways, the star only lights up in its place */
   .god{--sw:4deg;--dr:.4px;--tw:1}.god :is(.gb,.c1,.c2){animation-duration:6s!important}.god .st{animation-duration:4s!important}
   .seg[data-on]::before{transition-duration:.24s!important;transition-timing-function:ease-out!important}}      /* a plain short slide */
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v94"></script>
-<script src="skies.js?redsky-v94"></script>
+<script src="intro.js?redsky-v95"></script>
+<script src="skies.js?redsky-v95"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -249,13 +250,13 @@ dialog p{margin:0 0 12px}
 <section class="view off" id="place" aria-label="מקום">
   <div class="roll"><div class="scene" id="scene"></div><div class="info" id="info"></div></div>
   <header class="hdr"><div><div class="hn"><h1 id="plName"></h1><button class="bare" id="star"></button></div><p id="plWhen"></p></div>
-    <button class="bare" data-back aria-label="חזרה" title="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m8.6 5 7 7-7 7"/></svg></button></header>
+    <button class="bare" data-back>חזרה<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m15.4 5-7 7 7 7"/></svg></button></header>
 </section>
 <section class="view off" id="mine" aria-label="המקומות שלי">
   <div class="roll" id="mineRoll"><div class="cards" id="cards"></div>
     <button class="link" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2" d="M12 3.6v16.8M3.6 12h16.8"/></svg>הוספת מקום</button><p class="foot" id="foot"></p></div>
-  <header class="hdr"><div><h1>המקומות שלי</h1><p>הרגע הכי יפה של כל מקום בימים הקרובים</p></div>
-    <button class="bare" data-back aria-label="חזרה" title="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m8.6 5 7 7-7 7"/></svg></button></header>
+  <header class="hdr"><div><h1>המקומות שלי</h1></div>
+    <button class="bare" data-back>חזרה<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m15.4 5-7 7 7 7"/></svg></button></header>
 </section>
 <div class="shade" id="shade" hidden></div>
 <nav class="menu" id="menu" hidden>
@@ -285,7 +286,7 @@ dialog p{margin:0 0 12px}
 
 <!-- native config -->
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
-<script src="places.js?redsky-v94"></script>
+<script src="places.js?redsky-v95"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('redsky.' + k, JSON.stringify(v)); }catch(e){} } };
@@ -326,7 +327,7 @@ async function load(){
     if(l && l.meta.to > Date.now()/1000){ meta = l.meta; region = Uint8Array.from(atob(l.region), c => c.charCodeAt(0)); }
     failed = !meta;
   }
-  draw(); if(meta.sky && !offline) loadClouds(); await abroad();
+  draw(); if(meta && meta.sky && !offline) loadClouds(); await abroad();
 }
 // the clouds at every sunrise and sunset (low, medium, high; percent), for the pictures: they work without them too
 let clouds = null;
@@ -397,7 +398,7 @@ function scene(p){
 /* ---------- the picture of a place, with the clouds of the forecast in its sky (skies.js) ---------- */
 const PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="6.9"/><circle class="ig" cx="12" cy="12" r="2.7"/><path class="is" stroke-width="1.8" d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg>`, RISE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 13.4a5.8 5.8 0 0 1 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 16.2h19.6"/></svg>`, SET = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 10.6a5.8 5.8 0 0 0 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 7.8h19.6"/></svg>`, GOD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)" fill="#fff"/><path class="ic1" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)" fill="#fff"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg>`;
 const between = (T, v) => { v = Math.max(0, Math.min(100, v || 0)); const j = Math.max(1, T.findIndex(t => t[0] >= v)), a = T[j - 1], b = T[j]; return a[1].map((c, i) => mix(c, b[1][i], (v - a[0])/(b[0] - a[0]))); };
-const FIRST = [[0, ['#a5a3ac']], [55, ['#ea9a58']], [100, ['#f08c42']]];      // until the picture is there
+const FIRST = [[0, ['#8799b0']], [29, ['#8799b0']], [30, ['#dcc3a8']], [54, ['#dcc3a8']], [55, ['#d0705a']], [100, ['#d0705a']]];      // until the picture is there
 const picture = (p, e, strip) => `<canvas class="pic" data-pic="${scene(p)}" data-v="${e && e.v || 0}" data-clouds="${e && cloudsAt(p, e.k) || ''}" data-seed="${e ? (e.k*3 + p.name.length*5) % 23 : 0}"${strip ? ' data-strip="1"' : ''} style="background:${between(FIRST, e ? e.v : 0)[0]}" aria-hidden="true"></canvas>`;
 // new pictures in el; one that was already drawn the same way is put back as it is
 function paintSkies(el, had){
@@ -471,8 +472,11 @@ function placeSuns(){
 }
 let sunsFor = '';
 function drawHome(){
-  if(!meta){ $('sub').textContent = failed ? 'אין חיבור לתחזית' : 'טוען את התחזית…'; $('best').innerHTML = failed ? '<span>לא הצלחנו לטעון את התחזית<small>בדקו את החיבור לאינטרנט, ונגעו כאן לניסיון נוסף</small></span>' : ''; $('bar').innerHTML = ''; return; }
-  const at = ref(), ev = eventsAt(at); if(!ev.length){ $('sub').textContent = 'התחזית ישנה מדי'; return; }
+  const at = ref(), ev = meta ? eventsAt(at) : []; $('home').classList.toggle('blank', !ev.length);
+  if(!ev.length){      // no forecast yet, none could be had, or all of its days have passed
+    $('moment').textContent = 'שמיים אדומים'; $('sub').textContent = meta ? 'התחזית ישנה מדי' : failed ? 'אין חיבור לתחזית' : 'טוען את התחזית…';
+    $('best').innerHTML = meta || failed ? `<span>${meta ? 'אין כרגע תחזית לימים הקרובים' : 'לא הצלחנו לטעון את התחזית'}<small>בדקו את החיבור לאינטרנט, ונגעו כאן לניסיון נוסף</small></span>` : '';
+    $('seg').hidden = true; $('bar').innerHTML = $('bar').dataset.html = ''; return; }
   // it opens on the coming sunset
   if(!chosen || !ev.some(e => e.k === sel)){ chosen = false; sel = (ev.find(e => e.sunset) || ev[0]).k; }
   const e = ev.find(x => x.k === sel), tz = at.tz, mine = at.id === 'here'; focus = at;
@@ -488,10 +492,10 @@ function drawHome(){
   for(const o of dots) o.to = valueAt(o.p, sel) || 0;
   for(const o of dots){ const v = o.to; o.el.classList.toggle('low', v < 30); o.el.setAttribute('aria-label', `${o.p.name}, ${v}%`); const n = o.el.querySelector('b'); if(n){ n.textContent = v + '%'; n.className = v > 80 ? 'top80' : ''; } }
   const goal = field(sel), from = shown, t0 = performance.now(), my = ++tween;
-  const step = now => { if(my !== tween) return; const t = from ? Math.min(1, Math.max(0, (now - t0)/420)) : 1, q = t*t*(3 - 2*t);
+  const frame = now => { if(my !== tween) return; const t = from ? Math.min(1, Math.max(0, (now - t0)/420)) : 1, q = t*t*(3 - 2*t);
     if(t < 1){ const m = new Float32Array(goal.length); for(let i = 0; i < m.length; i++) m[i] = from[i] + (goal[i] - from[i])*q; paint(shown = m); } else paint(shown = goal);
-    if(t < 1) requestAnimationFrame(step); };
-  if(from !== goal || redo) step(t0);
+    if(t < 1) requestAnimationFrame(frame); };
+  if(from !== goal || redo) frame(t0);
   if(step === 1) tour(1);      // my place has just been found
 }
 let focus = null;
@@ -504,17 +508,18 @@ $('bar').addEventListener('click', e => { const b = e.target.closest('[data-k]')
 $('seg').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if(!b || !meta) return; const set = !!+b.dataset.set, l = eventsAt(ref()).filter(x => x.sunset === set); if(!l.length || sel % 2 === +set) return;
   const k = sel - sel % 2 + set; pick((l.find(x => x.k === k) || l.sort((a, b) => Math.abs(a.k - k) - Math.abs(b.k - k))[0]).k); });
 $('suns').addEventListener('click', e => { const b = e.target.closest('[data-sun]'); if(!b) return; store.set('sunSeen', true); openPlace(dots[+b.dataset.sun].p, sel); });
-$('best').onclick = () => { if(!meta){ if(failed){ failed = false; drawHome(); load(); } return; } if(focus && focus.id === 'here') openPlace(focus, sel); else find(true); };
+$('best').onclick = () => { if($('home').classList.contains('blank')){ if(meta || failed){ failed = false; if(meta) $('sub').textContent = 'טוען את התחזית…'; else drawHome(); load(); } return; } if(focus && focus.id === 'here') openPlace(focus, sel); else find(true); };
 if(window.ResizeObserver) new ResizeObserver(() => { if(meta && G && $('deck').offsetHeight && $('deck').offsetHeight !== G.deck) drawHome(); }).observe($('deck'));      // the font may arrive after the first drawing
 let sizeT; addEventListener('resize', () => { clearTimeout(sizeT); sizeT = setTimeout(() => { if(meta) drawHome(); for(const v of ['scene', 'cards']) if(!held) paintSkies($(v), []); }, 120); });
 
 /* ---------- a place and its days ---------- */
 let at = null;      // {p, k}: the place that is open and the event shown for it
 const slim = p => ({id: p.id, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz || tzAt(p.lat, p.lon)});
-function openPlace(p, k){ haptic(.3); const s = {v: 'place', p: slim(p), k: k == null ? null : k, from: now}; history.pushState(s, ''); view(s); $('place').querySelector('.roll').scrollTop = 0; if(!inIsrael(p.lat, p.lon)) clocks(true); if(meta) farAway(at.p); }
+// over a place that is already open (a tap on a widget) it takes its turn, so that one step back still leaves it
+function openPlace(p, k){ haptic(.3); const over = now === 'place', s = {v: 'place', p: slim(p), k: k == null ? null : k, from: over ? (history.state || {}).from : now}; history[over ? 'replaceState' : 'pushState'](s, ''); view(s); $('place').querySelector('.roll').scrollTop = 0; if(!inIsrael(p.lat, p.lon)) clocks(true); if(meta) farAway(at.p); }
 const saved = p => favs.find(x => kmBetween({lat: x.lat, lon: x.lng}, p) < .3), builtIn = p => HOME_CITIES.some(c => sameTown(c, p));
 function drawPlace(){
-  if(!at) return; const p = at.p = {...at.p, tz: tzAt(at.p.lat, at.p.lon)}, ev = meta ? eventsAt(p) : [], e = ev.find(x => x.k === at.k) || bestOf(ev), fav = saved(p);
+  if(!at) return; const p = at.p = {...at.p, tz: tzAt(at.p.lat, at.p.lon)}, ev = meta ? eventsAt(p) : [], e = ev.find(x => x.k === at.k) || ev[0], fav = saved(p);
   $('plName').textContent = p.name; $('star').hidden = p.id === 'here' && p.name === 'המיקום שלי' || builtIn(p); $('star').innerHTML = STAR(!!fav); $('star').setAttribute('aria-pressed', !!fav); $('star').setAttribute('aria-label', fav ? 'הסרה מהמקומות שלי' : 'שמירה במקומות שלי');
   const v = e ? e.v : 0, lost = (far.get(key(p)) || {}).lost, had = drawn($('scene')); $('scene').innerHTML = picture(p, e); paintSkies($('scene'), had);
   $('plWhen').textContent = e ? `${moment(e, p.tz)}, ${hm(e.t, p.tz)}` : '';
@@ -534,7 +539,7 @@ $('star').onclick = () => { const p = at.p, x = saved(p); haptic(.6); if(x) setF
 function card(p){
   const here = p.id === 'here', name = esc(p.name);
   if(p.lat == null) return `<section class="card" data-card="here"><button class="ask" id="ask">${PIN}<span><b>${finding ? 'מאתר את המיקום…' : 'התחזית איפה שאני'}</b><small>${finding ? '' : 'המיקום נשאר בטלפון שלכם'}</small></span></button></section>`;
-  const ev = eventsAt(p), e = bestOf(ev), wait = !inRegion(p) && !far.has(key(p));
+  const ev = eventsAt(p), e = ev[0], wait = !inRegion(p) && !far.has(key(p));
   return `<section class="card" data-card="${p.id}"><button class="top ${cls(e ? e.v : 0)}" data-id="${p.id}">${picture(p, e, true)}<span class="in"><span><span class="pl">${here ? PIN + (p.name === 'המיקום שלי' ? '' : '<i class="vh">המיקום שלי: </i>') : ''}${name}</span><span class="when">${wait ? 'טוען…' : e ? `${moment(e, p.tz)}, ${hm(e.t, p.tz)}` : 'אין כרגע תחזית'}</span></span>${pct(e ? e.v : null)}</span></button></section>`;
 }
 let redraw = false;
@@ -552,7 +557,7 @@ function drawMine(){
 function draw(){ drawHome(); drawMine(); if(at) drawPlace(); }
 // the end of a long press is not a tap: its click comes while the strip is still on its way down
 $('cards').addEventListener('click', e => { if(held || Date.now() - putDown < 350){ e.preventDefault(); e.stopPropagation(); return; }
-  const b = e.target.closest('.top'), p = b && places().find(x => x.id === b.dataset.id); if(p) openPlace(p, (bestOf(eventsAt(p)) || {}).k); });
+  const b = e.target.closest('.top'), p = b && places().find(x => x.id === b.dataset.id); if(p) openPlace(p, (eventsAt(p)[0] || {}).k); });
 
 /* ---------- from one screen to another; the phone's own back works too ---------- */
 let now = 'home';
@@ -603,7 +608,7 @@ if(NATIVE){
     const v = e.timeStamp - s.t > 90 ? 0 : s.v; end(e.type === 'touchend' && (v > .35 && s.x > 16 || s.x > innerWidth*.38 && v > -.2)); };
   for(const id of ['place', 'mine']){ const el = $(id); el.addEventListener('touchstart', start, {passive: true}); el.addEventListener('touchmove', move, {passive: false}); el.addEventListener('touchend', up); el.addEventListener('touchcancel', up); }
 }
-$('hereBtn').onclick = () => { const p = places().find(x => x.id === 'here'); if(p && p.lat != null) return openPlace(p, me && inRegion(me) ? sel : null); $('hereBtn').classList.add('busy'); find(true, true); };
+$('hereBtn').onclick = () => { const p = places().find(x => x.id === 'here'); if(p && p.lat != null && !oldMe) return openPlace(p, me && inRegion(me) ? sel : null); $('hereBtn').classList.add('busy'); find(true, true); };
 
 /* ---------- the order of the cards: a long press lifts one, and it follows the finger ---------- */
 const haptic = strength => {
@@ -698,12 +703,13 @@ $('hits').addEventListener('click', e => { const b = e.target.closest('[data-hit
 });
 
 /* ---------- where I am: asked for only by a tap; after that looked up quietly at each opening ---------- */
-function find(tapped, go){
-  const ok = (lat, lon) => { finding = false; $('hereBtn').classList.remove('busy'); me = {id: 'here', name: 'המיקום שלי', town: me && kmBetween(me, {lat, lon}) < 1 ? me.town : null, lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); draw(); if(go && now === 'home') openPlace(places().find(p => p.id === 'here'), inRegion(me) ? sel : null); tellWidget(); abroad(); nameMe(); };
-  const no = () => { finding = false; $('hereBtn').classList.remove('busy'); draw(); nameMe(); if(tapped) note('לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון.'); };
-  finding = !me; if(tapped) draw();
+let oldMe = false;      // me is from an earlier day: the phone didn't say where it is this time, so the next tap asks it again
+function find(tapped, go){      // tapped: the app may ask for permission; at an opening it never does (after "allow once" it would ask every time)
+  const ok = (lat, lon) => { finding = oldMe = false; $('hereBtn').classList.remove('busy'); me = {id: 'here', name: 'המיקום שלי', town: me && kmBetween(me, {lat, lon}) < 1 ? me.town : null, lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); draw(); if(go && now === 'home') openPlace(places().find(p => p.id === 'here'), inRegion(me) ? sel : null); tellWidget(); abroad(); nameMe(); };
+  const no = () => { finding = false; oldMe = !!me; $('hereBtn').classList.remove('busy'); draw(); nameMe(); if(go && me && now === 'home') openPlace(places().find(p => p.id === 'here'), inRegion(me) ? sel : null); if(tapped) note('לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון.'); };
+  finding = !me || !!go; if(tapped) draw();
   if(NATIVE && window.Capacitor){ let done = false; setTimeout(() => { if(!done && finding) no(); }, 20000);      // no answer yet: say so; one that comes later still counts
-    Capacitor.nativeCallback('Location', 'watch', {}, (p, err) => { if(done) return; done = true; Capacitor.nativePromise('Location', 'stop').catch(() => {}); err || !p ? no() : ok(p.lat, p.lon); }); return; }
+    Capacitor.nativeCallback('Location', 'watch', {ask: tapped}, (p, err) => { if(done) return; done = true; Capacitor.nativePromise('Location', 'stop').catch(() => {}); err || !p ? no() : ok(p.lat, p.lon); }); return; }
   if(!navigator.geolocation) return no();
   navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude, p.coords.longitude), no, {timeout: 15000, maximumAge: 600000});
 }
@@ -720,6 +726,7 @@ function tellWidget(){
 }
 // a tap on a widget: its page, or the map for a place that isn't among mine
 window.openTapped = () => native('opened').then(p => { if(p.lat == null) return;
+  menu(false); for(const d of document.querySelectorAll('dialog[open]')) d.close(); if(step >= 0) tour(-1);
   const c = places().find(x => x.lat != null && [x, ...(x.covers || [])].some(y => Math.abs(y.lat - p.lat) < .02 && Math.abs(y.lon - p.lon) < .02)); if(!c){ location.href = `map.html?at=${p.lat},${p.lon}`; return; }
   openPlace(c, (meta && bestOf(eventsAt(c)) || {}).k); }).catch(() => {});
 
@@ -750,9 +757,9 @@ $('install').onclick = async () => {
 /* ---------- the tour: at the very first opening, and from the menu ---------- */
 const TOUR = [
   {on: () => { const t = $('home').querySelector('.hdr').getBoundingClientRect().bottom, d = $('land').clientWidth < innerWidth - 1 ? innerHeight - 6 : $('deck').getBoundingClientRect().top; return {left: 6, top: t + 6, width: $('land').clientWidth - 12, height: d - t - 6}; }, h: 'המפה', t: 'ככל שאזור כתום ואדום יותר, הסיכוי שם לשמיים אדומים גבוה יותר. נגיעה ביישוב פותחת את התחזית שלו.'},
-  {on: '#best', h: 'הסיכוי איפה שאתם', t: 'זה הסיכוי לשמיים אדומים במקום שבו אתם נמצאים. נגיעה בו פותחת את כל הימים.', here: 'עד שתאשרו גישה למיקום, מופיע כאן הסיכוי בתל אביב. המיקום נשמר רק בטלפון.'},
+  {on: '#best', h: 'הסיכוי איפה שאתם', t: 'זה הסיכוי לשמיים אדומים במקום שבו אתם נמצאים. נגיעה בו פותחת את כל הימים.', here: 'בינתיים מופיע כאן הסיכוי בתל אביב. נגיעה ב״להציג את המיקום שלי״ תחליף אותו למקום שבו אתם נמצאים.'},
   {on: '.days', h: 'מתי', t: 'בוחרים זריחה או שקיעה, ואז יום. המפה והמספר משתנים לפי הבחירה.'},
-  {on: '#mineBtn', h: 'המקומות שלי', t: 'כאן נשמרים המקומות שאתם אוהבים, כל אחד עם הרגע הכי יפה שלו בימים הקרובים.'},
+  {on: '#mineBtn', h: 'המקומות שלי', t: 'כאן נשמרים המקומות שאתם אוהבים, כל אחד עם הזריחה או השקיעה הבאה שלו.'},
   {on: '.tools .god', h: 'God Mode', t: 'המפה המלאה: עננים, שעות וכל נקודה בעולם, למי שרוצה להתעמק.'}];
 let step = -1;
 if(!store.get('tour', null) && !store.get('last', null) && !me && !favs.length){ store.set('tour', 'due'); store.set('sunSeen', true); }      // someone new
@@ -760,9 +767,9 @@ function tour(i){
   let el = document.querySelector('.tour'); step = i;
   if(i < 0 || i >= TOUR.length){ step = -1; store.set('tour', 'done'); if(el) el.remove(); return; }
   if(!el){ el = document.createElement('div'); el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'סיור באפליקציה'); el.innerHTML = '<i class="ring"></i><div class="say"></div>'; document.body.append(el);
-    el.onclick = e => { const b = e.target.closest('button'); if(!b) return; if(b.matches('.skip')) return tour(-1); if(b.matches('.mine')){ b.disabled = true; b.textContent = 'מאתר…'; return find(true); } haptic(.3); tour(step + 1); }; }
+    el.onclick = e => { const b = e.target.closest('button'); if(!b) return; if(b.matches('.skip')) return tour(-1); haptic(.3); tour(step + 1); }; }
   const s = TOUR[i], last = i === TOUR.length - 1, ask = s.here && !(focus && focus.id === 'here');
-  el.lastChild.innerHTML = `<h2>${s.h}</h2><p aria-live="polite">${ask ? s.here : s.t}</p>${ask ? `<button class="mine"${finding ? ' disabled' : ''}>${finding ? 'מאתר…' : 'להציג את המיקום שלי'}</button>` : ''}<div class="row"><button class="skip"${last ? ' style="visibility:hidden"' : ''}>דלג</button><span class="dots" aria-hidden="true">${TOUR.map((x, j) => `<b${j === i ? ' class="on"' : ''}></b>`).join('')}</span><button class="next">${last ? 'יאללה' : 'הבא'}</button></div>`;
+  el.lastChild.innerHTML = `<h2>${s.h}</h2><p aria-live="polite">${ask ? s.here : s.t}</p><div class="row"><button class="skip"${last ? ' style="visibility:hidden"' : ''}>דלג</button><span class="dots" aria-hidden="true">${TOUR.map((x, j) => `<b${j === i ? ' class="on"' : ''}></b>`).join('')}</span><button class="next">${last ? 'יאללה' : 'הבא'}</button></div>`;
   place2(el, s); el.querySelector('.next').focus({preventScroll: true});
 }
 function place2(el, s){
@@ -778,7 +785,7 @@ addEventListener('keydown', e => { if(e.key === 'Escape' && step >= 0) tour(-1);
 const due = setInterval(() => { if(store.get('tour', null) !== 'due') return clearInterval(due); if(step < 0 && meta && G && now === 'home' && !document.getElementById('intro') && !document.querySelector('dialog[open]') && $('menu').hidden){ clearInterval(due); tour(0); } }, 400);
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v94';
+const APP_VERSION = 'redsky-v95';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});

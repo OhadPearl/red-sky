@@ -27,22 +27,23 @@
   --panel:#182540;
   --tip:#182540;--strip:#182540;--chip:#22314f;--fg:#fff6ea;--muted:#c9c7d0;--line:rgba(255,226,190,.18);--tick:rgba(255,226,190,.12);
   --g:#ff8a4c;--g2:#c2491f;--sel:#fff0d8;--sel-fg:#14203a;--good:#ff8a4c;--mid:#ffb066;--link:#ffb392;
-  --h:"Shmul","Ohad Square",sans-serif;--f-body:"Ohad Square",system-ui,-apple-system,sans-serif;--f-display:var(--f-body);--bar-h:130px;--deck-h:290px;--safe-b:max(10px,calc(env(safe-area-inset-bottom,0px) - 2px))}
+  --h:"Shmul","Ohad Square",sans-serif;--f-body:"Ohad Square",system-ui,-apple-system,sans-serif;--f-display:var(--f-body);--bar-h:130px;--deck-h:290px;--sat:max(env(safe-area-inset-top,0px),var(--in-t,0px));--safe-b:max(10px,calc(max(env(safe-area-inset-bottom,0px),var(--in-b,0px)) - 2px))}
+:root.pad{--sat:calc(max(env(safe-area-inset-top,0px),var(--in-t,0px)) + 38px);--safe-b:72px}.pad .first{margin-bottom:60px}      /* the iPad's buttons for the window of an iPhone app, as in index.html */
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;font-synthesis:none;background:#05060a;color:var(--fg);font:16px/1.45 var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden}
 #map{position:fixed;inset:0}
 #space{position:fixed;inset:0;width:100%;height:100%;background:#05060a}   /* dark space behind the globe, with its glow (drawSpace) */
 .glass,#tourBox,.tapinfo .maplibregl-popup-content,.sheet .box,#loading.failed{background:var(--panel);}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}   /* padding: iOS adds 1em at the sides, which pushed the icons off centre */
-button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ev:focus-visible{outline-offset:-3px}
 
 /* solid night at the top, for the text to stand on; flat colours only, no gradients or shadows (as in index.html) */
 .shadeT{position:fixed;left:0;right:0;z-index:8;pointer-events:none;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
-.shadeT{top:0;height:calc(env(safe-area-inset-top,0px) + 80px);background:var(--night)}
+.shadeT{top:0;height:calc(var(--sat) + 80px);background:var(--night)}
 
 
 /* on top: the place and the moment, and the search that opens over them */
-.top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;z-index:20;padding:0 20px;pointer-events:none}
+.top{position:fixed;top:calc(var(--sat) + 8px);left:0;right:0;z-index:20;padding:0 20px;pointer-events:none}
 .hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .head{min-width:0;transition:opacity .2s;}
 .hn{display:flex;align-items:center;gap:4px}
@@ -56,6 +57,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #pointBtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
 #clock{pointer-events:auto}
 .hs{font-size:16px;color:#ffc79c}
+.tm{display:inline-block}.tm i{display:inline-block;width:.59em;text-align:center;font-style:normal}
 .hs small{font-size:13px;opacity:.8}
 .bare{flex:none;width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;position:relative;margin-block:-4px}
 .bare svg{width:27px;height:27px;}
@@ -81,7 +83,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .results .none{padding:12px 16px;color:var(--muted)}
 
 /* side buttons and panels */
-#compass{position:fixed;z-index:14;left:12px;top:calc(env(safe-area-inset-top,0px) + 90px + var(--info-h,0px));margin:0}
+#compass{position:fixed;z-index:14;left:12px;top:calc(var(--sat) + 90px + var(--info-h,0px));margin:0}
 #compass svg{transition:transform .15s linear}
 /* guided tour: the control in a ring over a dimmed screen, the note with an arrow to it */
 #tourRing{position:fixed;z-index:60;border-radius:14px;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(5,6,12,.55);pointer-events:none;transition:all .25s ease}
@@ -132,7 +134,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* the tools float over the map in one flat colour: night on a light map, cream on a dark one (.dim, set by toneTools); one that is on has a dot beside it */
 .tools{--g:var(--night);--g2:#3d4c70}
 .dim .tools{--g:#fff6ea;--g2:#c3c6d6}
-.tools{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 8px);z-index:16;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 110px - var(--info-h,0px));transition:opacity .2s}
+.tools{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 8px);z-index:16;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - var(--sat) - 110px - var(--info-h,0px));transition:opacity .2s}
 .tools button,.tools a{width:48px;height:46px;display:grid;place-items:center;position:relative;color:inherit}
 .tools svg{width:27px;height:27px;transition:opacity .2s}
 /* popTools */
@@ -146,7 +148,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .tools .dot{top:6px;left:6px;width:9px;height:9px}
 .badge{position:absolute;top:-6px;left:-8px;min-width:20px;padding:1px 5px;border-radius:999px;font:700 11px/16px var(--f-display);color:#fff;background:var(--accent);}
 .panel{position:fixed;right:calc(max(6px,env(safe-area-inset-right,0px)) + 54px);bottom:calc(var(--deck-h) + 14px);z-index:15;
-  width:min(340px,calc(100vw - 72px));border-radius:26px;padding:16px;box-sizing:border-box;max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 104px);overflow:auto}
+  width:min(340px,calc(100vw - 72px));border-radius:26px;padding:16px;box-sizing:border-box;max-height:calc(100% - var(--deck-h) - var(--sat) - 104px);overflow:auto}
 .panel h3{margin:0 0 8px;font:500 14px/1 var(--f-body);letter-spacing:.06em;color:var(--muted)}
 .panel h3:not(:first-child){margin-top:14px}
 .maps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -169,7 +171,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .legend{font-size:13px;color:var(--muted);margin-top:10px}
 .legend .bar{height:8px;border-radius:4px;margin:4px 0 2px;background:linear-gradient(to left,rgba(255,150,60,.95) 25%,rgba(255,150,60,.65) 0 50%,rgba(255,150,60,.38) 0 75%,rgba(255,150,60,.15) 0)}
 .legend .ticks{display:flex;justify-content:space-between;direction:ltr;font-size:12px}
-#pointPanel{top:calc(env(safe-area-inset-top,0px) + 79px);right:0;left:0;bottom:auto;width:auto;padding:6px 20px 20px;border-radius:0;background:var(--night);max-height:calc(100% - var(--deck-h) - env(safe-area-inset-top,0px) - 120px);
+#pointPanel{top:calc(var(--sat) + 79px);right:0;left:0;bottom:auto;width:auto;padding:6px 20px 20px;border-radius:0;background:var(--night);max-height:calc(100% - var(--deck-h) - var(--sat) - 120px);
   clip-path:inset(0);transition:clip-path .38s cubic-bezier(.3,.8,.3,1),display .38s allow-discrete!important}
 #pointPanel[hidden]{opacity:1;transform:none;clip-path:inset(0 0 100% 0)}
 @starting-style{#pointPanel{opacity:1;transform:none;clip-path:inset(0 0 100% 0)}}
@@ -238,14 +240,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .sheet .x{position:absolute;top:20px;left:20px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:23px;line-height:1}
 .pt-btns{display:flex;gap:8px;flex-wrap:wrap}
 
-/* the deck: the time bar, a card that floats on the map. While the map is moved, the text and the tools leave (.moving) */
-.deck{position:fixed;left:max(10px,calc(50% - 514px));right:max(10px,calc(50% - 514px));bottom:10px;z-index:10;padding-top:14px;padding-bottom:max(6px,calc(var(--safe-b) - 10px));border-radius:34px;background:var(--night)}
+/* the deck: the time bar, straight along the bottom from edge to edge. While the map is moved, the text and the tools leave (.moving) */
+.deck{position:fixed;left:0;right:0;bottom:0;z-index:10;padding-top:14px;padding-bottom:max(12px,var(--safe-b));background:var(--night)}
+.deck{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}      /* a held finger moves the time: no magnifying glass, no selected text */
 .deck>*{pointer-events:auto;transition:transform .35s cubic-bezier(.3,.8,.3,1),opacity .2s}
 .moving .tools{opacity:0;pointer-events:none}
 .moving:not(.info) .head{opacity:0}
 .moving:not(.info) .shadeT{transform:translateY(-101%)}
 /* time bar: runs right to left, like Hebrew (earlier on the right) */
-.bottom{position:relative;max-width:1000px;margin:0 auto;padding:0 14px;display:flex;flex-direction:column;gap:6px}
+.bottom{position:relative;padding:0 14px;display:flex;flex-direction:column;gap:6px}
 .ctrls{display:flex;gap:6px}
 .chip{font-size:14px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--fg)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--night)}
@@ -273,6 +276,7 @@ input[type=range]::-moz-range-thumb{opacity:0}
 .knob svg{transition:opacity .18s,filter .18s,transform .18s}
 .knob .pa,.knob[aria-pressed="true"] .pl{opacity:0;transform:scale(.5)}
 .knob[aria-pressed="true"] .pa{opacity:1;filter:none;transform:none}
+.knob svg{transition:opacity .18s,filter .18s,transform .18s,width .3s,height .3s}
 .knob.fine svg{width:38px;height:38px}
 /* field of view being worked out: a ring turns around the eye */
 .tools button.loading::before{content:"";position:absolute;inset:1px;border-radius:50%;background:conic-gradient(var(--red) 30%,rgba(255,236,210,.18) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:spin .9s linear infinite}
@@ -289,7 +293,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 .evs{position:relative;height:60px;margin-bottom:11px}
 .evs .sep{display:none}      /* the tiles and the names of the days are enough */
-.ev{position:absolute;bottom:0;transform:translateX(50%);width:52px;height:60px;padding:0 0 10px;border-radius:14px;background:var(--panel);overflow:hidden;isolation:isolate;
+.ev{position:absolute;bottom:0;transform:translateX(50%);width:52px;height:60px;padding:0 0 10px;border-radius:14px;background:var(--panel);overflow:hidden;clip-path:inset(0 round 14px);      /* the clip: iOS 18 lets the water out below */
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;box-sizing:border-box;color:#fff6ea;--g:#fff6ea}
 .ev svg{position:relative;z-index:1;width:26px;height:26px}
 .ev .t{position:relative;z-index:1;font-size:13px;font-variant-numeric:tabular-nums;line-height:1}
@@ -315,9 +319,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 .days{position:relative;height:16px;margin-bottom:8px;font-size:14px;line-height:16px;color:var(--muted)}   /* above each day's sunrise and sunset */
 .days span{position:absolute;transform:translateX(50%);white-space:nowrap}
 /* zoomed in: an hour ruler instead of the day names */
-.hours{position:absolute;top:0;left:0;right:0;height:16px;display:none;font-size:11px;color:var(--muted)}
+.hours{position:absolute;top:0;left:0;right:0;height:16px;display:none;font-size:11px;color:var(--muted);opacity:var(--k,0)}
 .tlwrap.zoomed .hours{display:block}
-.tlwrap.zoomed .days{visibility:hidden}
+.tlwrap.zoomed .days{opacity:calc(1 - 3*var(--k,0))}
+.hours span{transition:color .18s}
+.tlwrap:not(.near) .hours span{color:transparent}      /* the hours are written once there is room for them */
 .hours span{position:absolute;transform:translateX(50%);white-space:nowrap;font-variant-numeric:tabular-nums}
 /* each hour's line runs down the whole bar, behind the icons, to the slider (every 6 hours a stronger one) */
 .hours span::after{content:"";position:absolute;left:50%;top:16px;width:1px;height:101px;margin-left:-.5px;background:var(--tick);pointer-events:none}
@@ -328,6 +334,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 .fineArrow{position:absolute;top:4px;z-index:3;padding:2px 10px;border-radius:999px;background:var(--accent);color:var(--night);font:600 12px var(--f-body);white-space:nowrap;pointer-events:none}
 .fineArrow.toL{left:12px}
 .fineArrow.toR{right:12px}
+/* the exact time, above the finger that holds the knob */
+.exact{position:absolute;left:0;bottom:calc(100% + 26px);z-index:4;display:flex;align-items:baseline;gap:8px;padding:6px 16px 7px;border-radius:16px;background:var(--fg);color:var(--night);white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .14s,transform .2s cubic-bezier(.2,.9,.3,1)}
+.exact.on{opacity:1;transform:none}
+.exact b{font-size:30px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.exact .tm i{width:.66em}.exact>span{font-size:15px}
+.exact::after{content:"";position:absolute;top:calc(100% - 1px);left:var(--tip,50%);width:16px;height:8px;margin-left:-8px;background:var(--fg);clip-path:polygon(0 0,100% 0,50% 100%)}
 .pin{width:26px;height:34px;}
 .favstar{width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
 .favstar svg{width:25px;height:25px;}
@@ -339,7 +351,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
   background:conic-gradient(from -32deg, rgba(26,115,232,.45) 64deg, transparent 0);transition:transform .2s linear}
 .me .cone[hidden]{display:none}
 
-.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 90px);left:50%;transform:translateX(-50%);z-index:30;box-sizing:border-box;width:max-content;padding:8px 14px;border-radius:14px;font-size:15px;max-width:calc(100% - 32px)}
+.toast{position:fixed;top:calc(var(--sat) + 90px);left:50%;transform:translateX(-50%);z-index:30;box-sizing:border-box;width:max-content;padding:8px 14px;border-radius:14px;font-size:15px;max-width:calc(100% - 32px)}
 /* the opening loader (by id: the side buttons use a "loading" class of their own) */
 #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);pointer-events:none;z-index:5;text-align:center;padding:0 24px}
 #loading svg{width:min(42vw,190px);height:auto;}
@@ -355,13 +367,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 #god h1{margin:0;font:400 42px/1.2 var(--h)}
 #god p{margin:0;font-size:18px;text-wrap:balance}
 #god .ld{margin-top:8px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
-#god a{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:16px;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--fg);text-decoration:none;font-size:16px}
-#god a svg{width:20px;height:20px}
+#god a{position:absolute;top:calc(var(--sat) + 8px);left:6px;min-height:44px;padding-right:4px;display:flex;align-items:center;color:var(--sand,#ffc79c);text-decoration:none;font-size:15px}
+#god a svg{width:27px;height:27px}
 #god .again,#loading .again{min-height:46px;padding:0 22px;border-radius:999px;background:var(--accent);color:var(--night);font:600 16px var(--f-body);pointer-events:auto}
 #god .again{margin-top:14px}
 #loading .again{margin-top:12px}
 #loading.failed{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(290px,calc(100vw - 156px));padding:20px;border-radius:28px;color:var(--fg)}
-.first{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--fg);font-size:16px;white-space:nowrap}
+.first{position:absolute;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--in-b,0px)) + 18px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--fg);font-size:16px;white-space:nowrap}
 .first[aria-checked="true"] .sw{background:var(--accent)}
 .first[aria-checked="true"] .sw::after{right:16px;left:2px;transition:left .13s ease-out,right .28s ease-out}
 .first:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -403,7 +415,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 .fav .del::after,.pt-share::after,.sheet .x::after{inset:-6px}
 .knob::after{inset:-4px -9px -9px}
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important}      /* 0s and not a hair more: with any length at all every size on the page changes a frame late, and what is measured meanwhile is the old one */
   #pointPanel{transition-duration:.38s!important}
   .fav .del.holding::before{transition-duration:.7s!important}
   .tools.hello svg{animation:helloCalm .7s ease-in-out calc(var(--i)*.15s) both!important}      /* a small slow swell instead of the jump */
@@ -415,14 +427,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 :root:has(.panel:not([hidden]):not(#pointPanel)) :is(.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right){opacity:0;pointer-events:none}
 .maplibregl-ctrl-bottom-right{right:auto!important;left:0}      /* the right side is the tools' */
 .maplibregl-ctrl-bottom-left{bottom:calc(var(--deck-h) + 30px)!important}
-.maplibregl-ctrl-attrib{font-size:10px}
+.maplibregl-ctrl-attrib{font-size:10px;max-width:calc(100vw - 102px)}      /* open, it ends before the tools */
 .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show){background:none;opacity:.6;filter:invert(1)}
 @media (max-height:520px){.hn h1{font-size:24px}}
 .mb-logo{display:block;line-height:0}.mb-logo[hidden]{display:none}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v94"></script>
+<script src="intro.js?redsky-v95"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -432,7 +444,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
   <div class="gt" id="godTop"><h1 dir="ltr">God Mode</h1></div>
   <div class="gt" id="godLow" aria-live="polite"><p>סובבו את האצבע סביב כדור הארץ</p><div class="ld" aria-live="off"></div><button class="again" id="godAgain" hidden>ניסיון נוסף</button></div>
   <button class="first" id="godFirst" role="switch" aria-checked="false"><span>לפתוח תמיד ב־<span dir="ltr">God Mode</span></span><span class="sw"></span></button>
-  <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m8.6 5 7 7-7 7"/></svg>חזרה</a>
+  <a href="./">חזרה<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m15.4 5-7 7 7 7"/></svg></a>
 </div>
 <script>
 // Stands before the libraries, so that it is there at once. null when the page was opened some other way (a shared link, a widget).
@@ -496,6 +508,8 @@ const godGate = (() => {
     if(end !== from){ c.strokeStyle = hot; c.beginPath(); c.arc(X, Y, q, from, end, end < from); c.stroke(); }
     const hx = X + Math.cos(end)*q, hy = Y + Math.sin(end)*q, pulse = done && !still ? 1 + .15*Math.sin(t*6) : 1; c.fillStyle = '#fff'; c.beginPath(); c.arc(hx, hy, (last == null ? 15 : 18)*pulse, 0, T); c.fill(); c.globalAlpha = 1;
   }
+  // What an opening downloads in all, also after the map is open: the chances (4 MB), the clouds of the bar's days (17 to 20) and the map itself (2 to 3)
+  const SIZE = '(הורדה של כ־25 מגה)'; ld.textContent = 'טוען ' + SIZE;
   const buzz = n => { try{ haptic(n); }catch(e){} };      // the page's own; not there yet in the first moments
   function turn(d){
     if(done || failed || auto) return; touched = true; acc = Math.max(-T, Math.min(T, acc + d)); const k = Math.abs(acc)/T; cv.setAttribute('aria-valuenow', Math.round(k*100));
@@ -515,7 +529,7 @@ const godGate = (() => {
   cv.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if(d){ e.preventDefault(); turn(d*T/12); } });
   cv.addEventListener('click', e => { if(e.detail === 0) turn(T); });      // a screen reader's tap
   addEventListener('resize', () => { if(!gone) size(); }); size(); requestAnimationFrame(draw);
-  return {opened, load(f){ part = f; if(!ready && !failed) ld.textContent = `טוען ${Math.min(99, Math.round(f*100))}%`; }, ready(){ ready = true; ld.textContent = ''; if(auto){ done = true; acc = T; } leave(); }, fail(x){ failed = true; tip.textContent = x; ld.textContent = ''; again.hidden = false; }};
+  return {opened, load(f){ part = f; if(!ready && !failed) ld.textContent = `טוען ${Math.min(99, Math.round(f*100))}% ${SIZE}`; }, ready(){ ready = true; ld.textContent = 'מוכן ' + SIZE; if(auto){ done = true; acc = T; } leave(); }, fail(x){ failed = true; tip.textContent = x; ld.textContent = ''; again.hidden = false; }};
 })();
 </script>
 <canvas id="space" aria-hidden="true"></canvas>
@@ -558,6 +572,7 @@ const godGate = (() => {
   <button class="tog" id="helpBtn"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="M7.6 7.8a4.4 4.4 0 1 1 6.7 3.8c-1.5.9-2.3 1.8-2.3 3.5"/><circle class="ig" cx="12" cy="19.8" r="1.5"/></svg></span><span class="nm">איך משתמשים</span></button>
   <button class="tog" id="menuTour"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 1.8a7.3 7.3 0 0 0-7.3 7.3C4.7 14.7 12 22.4 12 22.4s7.3-7.7 7.3-13.3A7.3 7.3 0 0 0 12 1.8zM12 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/></svg></span><span class="nm">סיור מודרך</span></button>
   <button class="tog" id="menuShare"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.9" d="M12 14.6V3M8 6.6 12 2.6l4 4M8.4 9.8H6.4a1.8 1.8 0 0 0-1.8 1.8v7.6A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.8-1.8v-7.6a1.8 1.8 0 0 0-1.8-1.8h-2"/></svg></span><span class="nm">שיתוף התחזית</span></button>
+  <button class="tog" id="menuFirst" role="switch" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)"/><path fill="#fff" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg></span><span class="nm">לפתוח תמיד ב־<span dir="ltr">God Mode</span></span><span class="sw"></span></button>
 </div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
@@ -620,6 +635,7 @@ const godGate = (() => {
 <div class="deck" id="deck">
 <div class="bottom" id="bar">
   <div class="fineArrow" id="fineArrow" hidden></div>
+  <div class="exact" id="exact" aria-hidden="true"><b></b><span></span></div>
   <div class="tlscroll" id="tlscroll"><div class="tlrow"><div class="tlwrap" id="tlwrap">
     <div class="days" id="days"></div>
     <div class="hours" id="hours" aria-hidden="true"></div>
@@ -639,9 +655,10 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v94"></script>
+<script src="places.js?redsky-v95"></script>
 <script>
 const $ = id => document.getElementById(id);
+const gateOpen = godGate ? godGate.opened : Promise.resolve();       // messages, hints and the location question wait for it
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
 // The iOS app carries these same files inside it (native/build-www.mjs puts window.REDSKY_NATIVE in the page); the
 // forecast is too big and too fresh for that, so there it comes from the site. On the site SITE is empty.
@@ -1775,6 +1792,8 @@ function update(){
   if(hintFor) placeHint();
 }
 // The text on the map: the place and the moment on top.
+// a time whose digits are all as wide as each other, so that it stays in place as it changes (the font's own digits are not)
+const steady = hm => `<span class="tm" dir="ltr">${hm.replace(/\d/g, '<i>$&</i>')}</span>`;
 const setHTML = (id, h) => { const el = $(id); if(el._h !== h){ el._h = h; el.innerHTML = h; } };
 const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const ptLabel = () => { const f = favAt(point); return f ? f.name : point.name ? point.name.split(',')[0].trim() : point.naming ? '' : point.kind === 'me' ? 'המיקום שלי' : 'נקודה שנבחרה'; };
@@ -1782,7 +1801,8 @@ function renderHead(sel){
   toneTools(); if(!point) return;
   const t = +slider.value, tz = ptTz(), off = tzOffset(t, tz) !== tzOffset(t, DEVICE_TZ), up = x => x.mode === 'sunrise' ? 'זריחה' : 'שקיעה', day = x => dayWord(x).replace(/^ביום/, 'יום');
   // the point's clock; when it differs from the phone's, say which one it is
-  const when = (sel ? `${day(sel.t)}, ${up(sel)} ${fmtTime(sel.t)}` : `${day(t)}, ${fmtTime(t)}`) + (off ? ` <small>${tzLabel(t, tz)}</small>` : '');
+  // while the time runs: only the day and the hour, by ten minutes. A word that comes and goes, or a sunset's time that waits for it, would make it jump
+  const when = (playing ? `${day(t)}, ${steady(fmtTime(Math.floor(t/600)*600))}` : sel ? `${day(sel.t)}, ${up(sel)} ${steady(fmtTime(sel.t))}` : `${day(t)}, ${steady(fmtTime(t))}`) + (off ? ` <small>${tzLabel(t, tz)}</small>` : '');
   const name = esc(ptLabel());
   $('top').classList.toggle('mine', point.kind === 'me'); setHTML('ptName', name || '<span class="wait"></span>'); setHTML('clock', when);
 }
@@ -1961,12 +1981,14 @@ const TL_PAD = 14;                  // the bar's side padding (.tlscroll)
 function keepThumbInView(){
   const sc = $('tlscroll'), w0 = $('tlwrap').clientWidth, w = sc.scrollWidth, x = TL_PAD + 8 + at(+slider.value)*(w0 - 16);
   if(w <= sc.clientWidth){ sc.scrollLeft = 0; return; }
-  sc.scrollLeft = -Math.max(0, Math.min(w - sc.clientWidth, x - sc.clientWidth/2));
+  const to = -Math.max(0, Math.min(w - sc.clientWidth, x - sc.clientWidth/2)); sc.scrollLeft = to;
+  const rest = sc.scrollLeft - to; sc.firstElementChild.style.transform = Math.abs(rest) < 1 ? `translateX(${rest.toFixed(2)}px)` : '';      // a scroll stops at whole points: the rest of the way, so the bar glides
 }
 // jump to the sunrise or sunset itself: the sun's upper edge on a sea-level horizon (the time on the icon).
 // The expected peak of the colour is in the point panel (peakColour).
+const toMinute = t => Math.floor(t/60)*60;      // the minute that is written on the icon
 function jumpTo(e){
-  const t = e.t;
+  const t = toMinute(e.t);
   slider.value = Math.max(+slider.min, Math.min(+slider.max, t));
   update();
 }
@@ -2054,9 +2076,11 @@ function onTap(act){
 // the shadows start, the page can be busy for a while, and a tap after a pinch then looked like a part of the pinch.
 const MULTI_WAIT = 300;
 let pressChose = 0, multiTouchAt = 0;                               // when a long press chose a point / two fingers were last down: their clicks are ignored
+// and a tap is the map's only if the finger came down on it: the turn around the entry globe can end as one, on the map that is already behind
+let onMap = false; addEventListener('pointerdown', e => { onMap = map.getCanvasContainer().contains(e.target); }, true);
 map.on('click', e => {
   const at = e.originalEvent ? e.originalEvent.timeStamp : performance.now();
-  if(!meta || at - pressChose < 600 || at - multiTouchAt < MULTI_WAIT) return;
+  if(!onMap || !meta || at - pressChose < 600 || at - multiTouchAt < MULTI_WAIT) return;
   const star = starOf(e.originalEvent && e.originalEvent.target);
   const vpLayers = ['vp-named', 'vp-rest'].filter(id => map.getLayer(id));
   const vp = vpLayers.length ? map.queryRenderedFeatures(e.point, {layers: vpLayers})[0] : null;
@@ -2146,6 +2170,10 @@ function openSheet(id, btn){ const s = $(id), r = btn.getClientRects().length; s
 $('layersBtn').onclick = () => openPanel('layers');
 $('menuBtn').onclick = () => openPanel('menu');
 $('menuTour').onclick = () => startTour();
+// the same choice as on the entry screen: which screen the app opens on from now on
+$('menuFirst').setAttribute('aria-checked', String(store.get('godFirst', false) === true));
+$('menuFirst').onclick = () => { const on = $('menuFirst').getAttribute('aria-checked') !== 'true'; store.set('godFirst', on); $('menuFirst').setAttribute('aria-checked', String(on)); haptic(1, .5); };
+gateOpen.then(() => $('menuFirst').setAttribute('aria-checked', String(store.get('godFirst', false) === true)));
 $('menuShare').onclick = () => { closeCards(); if(point) openShare(); };
 // compass: turns with the map (its red tip points north); a tap puts north back up
 function syncNav(){
@@ -2168,7 +2196,6 @@ $('pointBtn').onclick = $('clock').onclick = () => openPanel('point');
 $('favBtn').onclick = () => openPanel('fav');
 $('helpBtn').onclick = () => { closeCards(); openSheet('sheet', $('menuBtn')); };
 $('sheetOk').onclick = () => { $('sheet').hidden = true; };
-if(NATIVE) for(const l of document.querySelectorAll('.helpbox a[target]')) l.href = SITE + l.getAttribute('href');      // in the app they open on the site, in the browser
 $('tourBtn').onclick = () => { $('sheet').hidden = true; startTour(); };
 $('sheet').onclick = e => { if(e.target.id === 'sheet') $('sheet').hidden = true; };
 
@@ -2387,8 +2414,8 @@ function onOrient(e){
 // Where the phone is: the browser's geolocation, or in the iOS app its own (native/ios/App/App/LocationPlugin.swift),
 // which also gives the direction, with no second permission
 const geo = !NATIVE || !window.Capacitor ? navigator.geolocation : {
-  watchPosition(ok, fail){
-    Capacitor.nativeCallback('Location', 'watch', {}, (p, err) => {
+  watchPosition(ok, fail, how){
+    Capacitor.nativeCallback('Location', 'watch', {ask: how.ask}, (p, err) => {
       if(err || !p) return fail(err);
       if(p.heading != null) me.heading = p.heading;
       ok({coords: {latitude: p.lat, longitude: p.lon, heading: null, speed: 0}}); });
@@ -2402,7 +2429,7 @@ function startOrientation(){                                   // iOS asks permi
     DeviceOrientationEvent.requestPermission().then(r => { if(r === 'granted') go(); }).catch(() => {});
   else if(window.DeviceOrientationEvent) go();
 }
-function watchMe(onFirst){
+function watchMe(onFirst, ask = !store.get('here', null)){      // ask: permission may be asked for; by itself only once, as "allow once" ends with every closing of the app
   if(me.watch != null){ if(onFirst){ if(me.ll) onFirst(me.ll); else me.first = onFirst; } return; }
   me.first = onFirst;
   me.watch = geo.watchPosition(p => {
@@ -2411,13 +2438,13 @@ function watchMe(onFirst){
     drawMe(); const f = me.first; me.first = null; if(f) f(me.ll);
     else if(point && !picked() && (point.kind === 'none' || kmBetween(point, {lat: me.ll[0], lon: me.ll[1]}) > 1)){ unpick(); update(); }      // nothing is chosen: the numbers go along with me
   }, err => { if(!NATIVE && !me.first && err && err.code !== 1) return;      // found before and lost for a moment (indoors): the watch goes on by itself
-    if(me.first) toast('לא הצלחנו לאתר את המיקום'); geo.clearWatch(me.watch); me.watch = null; me.first = null; },
-  {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000});
+    if(me.first && !(err && err.message === 'not asked')) toast('לא הצלחנו לאתר את המיקום'); geo.clearWatch(me.watch); me.watch = null; me.first = null; },
+  {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000, ask});
 }
 $('locate').onclick = () => {
   if(!geo) return toast('הדפדפן לא מאפשר איתור מיקום');
   startOrientation();
-  watchMe(([lat, lon]) => { unpick(); update(); map.flyTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 11), duration: 1200}); });
+  watchMe(([lat, lon]) => { unpick(); update(); map.flyTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 11), duration: 1200}); }, true);
 };
 // The phone's direction needs permission on iOS, and only from a tap. The blue dot usually appears by itself, so
 // ask on the first tap anywhere, not only on the "my location" button.
@@ -2681,7 +2708,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v94';
+const APP_VERSION = 'redsky-v95';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2789,7 +2816,6 @@ function tourNext(){
 addEventListener('resize', () => { if(tourAt >= 0){ tourAt--; tourNext(); } });
 
 /* ---------- start ---------- */
-const gateOpen = godGate ? godGate.opened : Promise.resolve();       // messages, hints and the location question wait for it
 buildMaps();
 // The opening cloud fills with red as the forecast arrives. The file comes compressed, so its size on the wire says
 // nothing about the bytes we count: the full size comes from the forecast's own description (one byte per grid cell
@@ -2829,7 +2855,7 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
     if(point) setPoint(point.lat, point.lon, point.name, point.kind);           // the chosen point gets the finer numbers
     viewpointsDirty = true; map.triggerRepaint();
   }).catch(() => {});
-  slider.step = 300; setSpan();
+  slider.step = 60; setSpan();
   slider.value = Math.min(slider.max, Math.max(slider.min, Math.round(Date.now()/1000/300)*300));
   $('runInfo').textContent = 'תחזית ECMWF ברזולוציה של 0.25° בעולם ו-0.1° בישראל ובסביבתה, מהרצה של ' + new Date(meta.from*1000).toLocaleString('he-IL', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'}) + '.';
   const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);
@@ -2840,7 +2866,7 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
   const toMoment = () => {
     if(!from || !(from.t > Date.now()/1000 - 1800)) return false;
     if(from.t > +slider.max){ allDays = true; setSpan(); buildBar(); }
-    slider.value = from.t; update(); const e = pointEvents.find(x => Math.abs(x.t - from.t) < 900); if(e){ slider.value = e.t; update(); } requestAnimationFrame(() => e ? eventIntoView(e) : keepThumbInView()); return true;
+    slider.value = from.t; update(); const e = pointEvents.find(x => Math.abs(x.t - from.t) < 900); if(e){ slider.value = toMinute(e.t); update(); } requestAnimationFrame(() => e ? eventIntoView(e) : keepThumbInView()); return true;
   };
   const startAt = () => {
     unpick(); map.jumpTo({center: [point.lon, point.lat], zoom: 6, pitch: 0, bearing: 0});
@@ -2877,7 +2903,7 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
 // the bar at the next sunrise or sunset of the chosen point, and in view
 function toNext(){
   const now = Date.now()/1000, nx = pointEvents.find(x => x.t > now) || pointEvents[pointEvents.length - 1]; if(!nx) return null;
-  slider.value = nx.t; update(); requestAnimationFrame(() => eventIntoView(nx)); return nx;
+  slider.value = toMinute(nx.t); update(); requestAnimationFrame(() => eventIntoView(nx)); return nx;
 }
 /* ---------- starting again: the phone may take the graphics memory of an app in the background (the map then stays black), and a page
    kept open for a day shows an old forecast. The page is loaded again, onto the same view. ---------- */
@@ -2904,7 +2930,7 @@ addEventListener('online', () => { if(savedRun){ savedRun = false; runChecked = 
 
 slider.addEventListener('input', update);
 let playing = null, playHead = 0, playSet = 0;
-// Playback keeps its own playhead: the range input snaps to its 5-minute step, so adding one 120 Hz frame's worth
+// Playback keeps its own playhead: the range input snaps to its one-minute step, so adding one 120 Hz frame's worth
 // (~90 s) to its value would round back down and the time would never move.
 // It runs to the end of the bar and starts again from now.
 function startPlay(){
@@ -2923,14 +2949,14 @@ function startPlay(){
 }
 function stopPlay(){
   if(!playing) return;
-  cancelAnimationFrame(playing); playing = null;
-  const k = $('knob'); k.setAttribute('aria-pressed', 'false'); k.setAttribute('aria-label', 'הפעלה');
+  cancelAnimationFrame(playing); playing = null; $('tlscroll').firstElementChild.style.transform = '';
+  const k = $('knob'); k.setAttribute('aria-pressed', 'false'); k.setAttribute('aria-label', 'הפעלה'); renderHead(markSelected());
 }
 const togglePlay = () => playing ? stopPlay() : startPlay();
 // The knob: a tap plays or pauses; a drag moves in time and leaves it where it was let go. Keeping the finger still
 // on it for a second, at the start or anywhere in a drag, zooms the whole timeline in (8x) under the finger for
-// fine control, with an hour ruler and an arrow to the nearest sunrise or sunset; still for another second (after
-// moving), back to the normal scale. Letting go always ends the zoom. Each change is felt (ZOOM_TAPS).
+// fine control to the minute, with an hour ruler and an arrow to the nearest sunrise or sunset; still for another second (after
+// moving), back to the normal scale. Letting go always ends the zoom. Each change is seen and felt (setFine).
 const FINE_ZOOM = 8, HOLD_MS = 1000, STILL_PX = 5;
 let drag = null;
 const tlSpanPerPx = () => (+slider.max - +slider.min)/($('tlwrap').clientWidth - 16);
@@ -2968,34 +2994,53 @@ function updateFineArrow(){
   const m = Math.round(Math.abs(e.t - t)/60), dur = m >= 60 ? `${Math.floor(m/60)}:${String(m % 60).padStart(2, '0')} ש׳` : `${m} דק׳`;
   ar.textContent = later ? `← ${e.mode === 'sunset' ? 'שקיעה' : 'זריחה'} ${fmtTime(e.t)} · עוד ${dur}` : `${e.mode === 'sunset' ? 'שקיעה' : 'זריחה'} ${fmtTime(e.t)} · לפני ${dur} →`;
 }
-// back to the normal scale with the knob in the middle. Safari corrects the scroll position of a bar that became
-// shorter a moment later, on its own (it ended up at the last day), so the place is set again until that has passed.
-function zoomOut(){
-  zoomRun++; [...ZOOM_TAPS].reverse().forEach((f, i) => setTimeout(() => haptic(1, f), i*75));
-  $('tlwrap').style.setProperty('--zoom', 1); $('knob').classList.remove('fine'); $('tlwrap').classList.remove('zoomed');
-  layoutEvents(); keepThumbInView();
-  const until = performance.now() + 400, again = () => { if((drag && drag.fine) || touchedBar > until - 400) return; keepThumbInView(); if(performance.now() < until) requestAnimationFrame(again); };
-  requestAnimationFrame(again);
-}
-let touchedBar = 0; $('tlscroll').addEventListener('pointerdown', () => { touchedBar = performance.now(); }); $('tlscroll').addEventListener('wheel', () => { touchedBar = performance.now(); }, {passive: true});
-// The zoom is felt: a tap at each doubling, stronger on the way in, weaker on the way out.
-const ZOOM_TAPS = [.4, .7, 1];
-let zoomRun = 0;
+// The zoom: the bar stretches around the knob, which stays under the finger, and shrinks back when it is let go. Seen also with Reduce Motion:
+// it is short, small and tells where the bar went (without it the bar jumped, and the hours seemed to be other ones).
+// Safari learns a moment late that the bar became longer or shorter, and until then puts the scroll back to where it can reach on the old
+// one. So the place is set again on every frame for as long as the bar is zoomed, and a little after.
+const ZOOM_IN = 460, ZOOM_OUT = 300;
+let zoomK = 0, zoomRun = 0, touchedBar = 0;
+$('tlscroll').addEventListener('pointerdown', () => { touchedBar = performance.now(); }); $('tlscroll').addEventListener('wheel', () => { touchedBar = performance.now(); }, {passive: true});
 function setFine(on){
-  if(!on){ zoomOut(); updateFineArrow(); return; }
-  const run = ++zoomRun, len = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 360; let felt = 0, k = 0, last = performance.now();
-  $('knob').classList.add('fine'); $('tlwrap').classList.add('zoomed'); buildHours();
+  const run = ++zoomRun, k0 = zoomK, len = on ? ZOOM_IN : ZOOM_OUT, wrap = $('tlwrap'), sc = $('tlscroll').getBoundingClientRect(), mid = sc.left + sc.width/2, x0 = drag ? drag.lastX : fingerX, t0 = performance.now();
+  let p = 0, last = t0, end = Infinity;
+  zoomHaptic(on, len);
+  if(on){ wrap.classList.add('zoomed'); buildHours(); }
+  $('knob').classList.toggle('fine', on);
   const step = now => {
-    if(run !== zoomRun || !drag) return;
-    k = Math.min(1, k + Math.min(40, Math.max(0, now - last))/len); last = now;      // a slow frame doesn't skip ahead: the taps stay apart
-    $('tlwrap').style.setProperty('--zoom', Math.pow(FINE_ZOOM, k)); layoutEvents();
-    drag.x0 = drag.lastX; drag.v0 = +slider.value;                // carry on from here at the new scale
-    knobUnder(+slider.value, drag.lastX); updateFineArrow();
-    while(felt < Math.floor(k*3 + 1e-6)) haptic(1, ZOOM_TAPS[felt++]);
-    if(k < 1) requestAnimationFrame(step);
+    if(run !== zoomRun) return;
+    if(!on && !drag && touchedBar > t0) p = 1;                    // the bar was touched meanwhile: it is the finger's
+    if(p < 1 || zoomK !== +on){
+      p = Math.min(1, p + Math.min(40, Math.max(0, now - last))/len);      // a slow frame doesn't skip ahead
+      zoomK = k0 + (+on - k0)*p*p*(3 - 2*p); if(p === 1){ zoomK = +on; end = now + 500; }
+      wrap.style.setProperty('--zoom', Math.pow(FINE_ZOOM, zoomK)); wrap.style.setProperty('--k', zoomK.toFixed(3)); wrap.classList.toggle('near', zoomK > .72);
+      layoutEvents(); if(drag){ drag.x0 = drag.lastX; drag.v0 = +slider.value; }      // carry on from here at the new scale
+      if(zoomK === 0) wrap.classList.remove('zoomed');
+      updateFineArrow();
+    }
+    last = now;
+    if(!on && !drag && touchedBar > t0) return;
+    knobUnder(+slider.value, drag ? drag.lastX : on ? x0 : mid + (x0 - mid)*zoomK); if(drag) placeExact();
+    if(on ? drag : now < end) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
+// The zoom is felt as one movement: a hum that swells and sharpens on the way in and ends in a click, and dies away on the way out
+// (HapticsPlugin.swift). Where a phone can only tap: taps that come closer and closer together, or further and further apart.
+function zoomHaptic(on, ms){
+  if(NATIVE && window.Capacitor){ Capacitor.nativePromise('Haptics', 'zoom', {out: !on, ms}).catch(() => {}); return; }
+  const gaps = [95, 80, 66, 54, 44, 36, 30]; if(!on) gaps.reverse();
+  try{ if(navigator.vibrate && navigator.vibrate(gaps.flatMap((g, i) => [on ? 4 + 2*i : 14 - 2*i, on ? g - 10 : Math.round(g*.6)]).concat(on ? 24 : 4))) return; }catch(e){}
+  let at = 0; for(const g of gaps){ setTimeout(() => { try{ hapticSwitch.click(); }catch(e){} }, at); at += on ? g : g*.6; }
+}
+// the exact time over the finger, for as long as it holds the knob
+let fingerX = 0;
+function placeExact(){
+  const el = $('exact'), t = +slider.value, b = $('bar').getBoundingClientRect(), k = $('knob').getBoundingClientRect(), x = k.left + k.width/2;
+  const hm = fmtTime(t), d = dayWord(t).replace(/^ביום/, 'יום'); if(el._t !== hm + d){ el._t = hm + d; el.firstChild.innerHTML = steady(hm); el.lastChild.textContent = d; }
+  const w = el.offsetWidth, l = Math.max(10, Math.min(innerWidth - w - 10, x - w/2)); el.style.left = l - b.left + 'px'; el.style.setProperty('--tip', Math.max(20, Math.min(w - 20, x - l)) + 'px');
+}
+const showExact = on => { if(on) placeExact(); $('exact').classList.toggle('on', on); };
 // a second without moving: switch the zoom (then the finger has to move again before the next switch)
 function armStill(x){
   clearTimeout(drag.still); drag.stillX = x;
@@ -3009,6 +3054,8 @@ function armStill(x){
 $('knob').addEventListener('pointerdown', e => {
   e.preventDefault(); try{ $('knob').setPointerCapture(e.pointerId); }catch(err){}
   drag = {x0: e.clientX, v0: +slider.value, t0: performance.now(), moved: false, fine: false, lastX: e.clientX, switched: false, toggled: false};
+  if(NATIVE && window.Capacitor) Capacitor.nativePromise('Haptics', 'ready').catch(() => {});
+  drag.show = setTimeout(() => showExact(true), 180);              // not for a tap, which only plays
   armStill(e.clientX);
 });
 $('knob').addEventListener('pointermove', e => {
@@ -3016,13 +3063,13 @@ $('knob').addEventListener('pointermove', e => {
   drag.lastX = e.clientX;
   if(Math.abs(e.clientX - drag.stillX) > STILL_PX){ drag.switched = false; armStill(e.clientX); }   // moving again: a later stop can switch
   const dx = e.clientX - drag.x0;
-  if(!drag.moved){ if(Math.abs(dx) < 6) return; drag.moved = true; stopPlay(); }
+  if(!drag.moved){ if(Math.abs(dx) < 6) return; drag.moved = true; stopPlay(); showExact(true); }
   // the bar runs right to left: moving left is later
   const v = Math.max(+slider.min, Math.min(+slider.max, drag.v0 - dx*tlSpanPerPx()));
-  slider.value = v; update();
+  slider.value = drag.fine ? v : Math.round(v/300)*300; update();      // by five minutes; zoomed in, to the minute
   squash((drag.v0 - dx*tlSpanPerPx() - v)/tlSpanPerPx());
   if(drag.fine) knobUnder(+slider.value, e.clientX);             // zoomed in: the timeline slides under the finger
-  updateFineArrow();
+  placeExact(); updateFineArrow();
 });
 // pulled past the end of the bar, the knob presses against it, less and less the further it is pulled; let go, it springs back
 function squash(over){
@@ -3031,9 +3078,9 @@ function squash(over){
   k.style.setProperty('--sx', 1 - 0.38*p); k.style.setProperty('--sy', 1 + 0.16*p);
 }
 const endDrag = e => {
-  if(!drag) return; clearTimeout(drag.still); squash(0);
-  const d = drag; drag = null;
-  if(d.fine){ d.fine = false; zoomOut(); $('fineArrow').hidden = true; }
+  if(!drag) return; clearTimeout(drag.still); clearTimeout(drag.show); squash(0); showExact(false);
+  const d = drag; drag = null; fingerX = d.lastX;
+  if(d.fine){ d.fine = false; setFine(false); $('fineArrow').hidden = true; }
   else if(!d.moved && !d.toggled && e.type === 'pointerup' && performance.now() - d.t0 < HOLD_MS) togglePlay();
 };
 $('knob').addEventListener('pointerup', endDrag);
@@ -3045,7 +3092,7 @@ addEventListener('touchend', e => endDrag({type: 'touchend'})); addEventListener
 $('knob').addEventListener('contextmenu', e => e.preventDefault());
 $('knob').addEventListener('click', e => { if(e.detail === 0) togglePlay(); });   // keyboard (Enter / Space)
 // the panels stand above the time bar and the dark reaches a little above the deck, whatever their height
-new ResizeObserver(() => document.documentElement.style.setProperty('--deck-h', $('deck').offsetHeight + 10 + 'px')).observe($('deck'));
+new ResizeObserver(() => document.documentElement.style.setProperty('--deck-h', $('deck').offsetHeight + 'px')).observe($('deck'));
 new ResizeObserver(() => document.documentElement.style.setProperty('--info-h', $('pointPanel').hidden ? '0px' : $('pointPanel').offsetHeight + 'px')).observe($('pointPanel'));
 new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', $('bar').offsetHeight + 'px')).observe($('bar'));
 new ResizeObserver(() => layoutEvents()).observe($('tlwrap'));
