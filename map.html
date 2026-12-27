@@ -449,7 +449,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v98"></script>
+<script src="intro.js?redsky-v99"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -672,7 +672,7 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v98"></script>
+<script src="places.js?redsky-v99"></script>
 <script>
 const $ = id => document.getElementById(id);
 const gateOpen = godGate ? godGate.opened : Promise.resolve();       // messages, hints and the location question wait for it
@@ -1842,7 +1842,7 @@ function renderHead(sel){
 // each tool is cream where the picture behind it is dark, and night where it is light; so is the line of the full screen (.dim of the page).
 // The picture itself is read, not guessed from the hour: on a wide screen it can be day behind the tools and night in the middle.
 // The pixels are copied aside by the GPU and fetched a moment later, so that the drawing never waits for them
-let toneT = 0, toneTimer = 0, toneOwn = false;
+let toneT = 0, toneTimer = 0, toneOld = true;
 function toneTools(){
   if(!toneTimer) toneTimer = setTimeout(() => { map.once('render', readTone); map.triggerRepaint(); }, Math.max(0, toneT + 350 - performance.now()));
 }
@@ -1862,17 +1862,20 @@ function readTone(){
   setTimeout(() => {
     const px = new Uint8Array(n);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(buf);
+    let moved = false;
     for(const p of parts){
       let sum = 0, m = 0;
       for(let y = p.y - Y; y < p.y - Y + p.h; y += 2) for(let x = p.x - X; x < p.x - X + p.w; x += 2){ const i = (y*W + x)*4; sum += px[i]*.299 + px[i + 1]*.587 + px[i + 2]*.114; m++; }      // where nothing is drawn (space) it is 0
-      const light = sum/m/255;
+      const light = sum/m/255; if(!(Math.abs(light - p.el._light) < .03)) moved = true; p.el._light = light;
       if(light < .42 || light > .5) p.el.classList.toggle('dim', light < .46);                       // in between, as it was: no flicker
     }
-    toneTimer = 0;
+    toneTimer = 0; if(moved) toneTools();      // still changing (tiles fade in): look again
   }, 90);
 }
 map.on('moveend', toneTools);
-map.on('idle', () => { toneOwn = !toneOwn; if(toneOwn) toneTools(); });      // once more when the tiles are in; the idle that follows our own redraw is skipped
+// tiles that came in changed the picture: read it as they come, and once more when it rests
+map.on('sourcedata', e => { if(e.tile){ toneOld = true; toneTools(); } });
+map.on('idle', () => { if(toneOld){ toneOld = false; toneTools(); } });
 // on the way in, the tools step forward one after the other, from the top down: they are there to be used
 function popTools(){
   const all = [...document.querySelectorAll('.tools>*')].filter(x => x.offsetHeight).sort((a, b) => a.offsetTop - b.offsetTop);
@@ -2777,7 +2780,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v98';
+const APP_VERSION = 'redsky-v99';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
