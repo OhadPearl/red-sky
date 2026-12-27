@@ -8,6 +8,9 @@
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0a1424">
+<!-- the page is dark by design: browsers and extensions that darken pages must leave it alone, or they turn the dark icons over the map light -->
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="שמיים אדומים">
@@ -23,7 +26,7 @@
 @font-face{font-family:"Shmul";src:url("fonts/shmul.ttf") format("truetype");font-display:swap}      /* Ohad's own hand, for the big headings */
 /* Layout: full-screen globe. The screen darkens towards its top and bottom and the text stands right on that: the place on top, and in the
    deck at the bottom the chance and the time bar; the tools float at the side. Only what opens (panels, search, sheets) has a surface: night glass. */
-:root{--accent:#f0642e;--night:#0a1424;--red:#f0642e;
+:root{color-scheme:dark;--accent:#f0642e;--night:#0a1424;--red:#f0642e;
   --panel:#182540;
   --tip:#182540;--strip:#182540;--chip:#22314f;--fg:#fff6ea;--muted:#c9c7d0;--line:rgba(255,226,190,.18);--tick:rgba(255,226,190,.12);
   --g:#ff8a4c;--g2:#c2491f;--sel:#fff0d8;--sel-fg:#14203a;--good:#ff8a4c;--mid:#ffb066;--link:#ffb392;
@@ -446,7 +449,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v97"></script>
+<script src="intro.js?redsky-v98"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -669,7 +672,7 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v97"></script>
+<script src="places.js?redsky-v98"></script>
 <script>
 const $ = id => document.getElementById(id);
 const gateOpen = godGate ? godGate.opened : Promise.resolve();       // messages, hints and the location question wait for it
@@ -2774,7 +2777,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v97';
+const APP_VERSION = 'redsky-v98';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
