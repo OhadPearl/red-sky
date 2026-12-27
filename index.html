@@ -228,8 +228,8 @@ dialog p{margin:0 0 12px}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v93"></script>
-<script src="skies.js?redsky-v93"></script>
+<script src="intro.js?redsky-v94"></script>
+<script src="skies.js?redsky-v94"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -285,7 +285,7 @@ dialog p{margin:0 0 12px}
 
 <!-- native config -->
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
-<script src="places.js?redsky-v93"></script>
+<script src="places.js?redsky-v94"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k, d){ try{ const v = localStorage.getItem('redsky.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('redsky.' + k, JSON.stringify(v)); }catch(e){} } };
@@ -511,7 +511,7 @@ let sizeT; addEventListener('resize', () => { clearTimeout(sizeT); sizeT = setTi
 /* ---------- a place and its days ---------- */
 let at = null;      // {p, k}: the place that is open and the event shown for it
 const slim = p => ({id: p.id, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz || tzAt(p.lat, p.lon)});
-function openPlace(p, k){ haptic(.3); const s = {v: 'place', p: slim(p), k: k == null ? null : k}; history.pushState(s, ''); view(s); $('place').querySelector('.roll').scrollTop = 0; if(!inIsrael(p.lat, p.lon)) clocks(true); if(meta) farAway(at.p); }
+function openPlace(p, k){ haptic(.3); const s = {v: 'place', p: slim(p), k: k == null ? null : k, from: now}; history.pushState(s, ''); view(s); $('place').querySelector('.roll').scrollTop = 0; if(!inIsrael(p.lat, p.lon)) clocks(true); if(meta) farAway(at.p); }
 const saved = p => favs.find(x => kmBetween({lat: x.lat, lon: x.lng}, p) < .3), builtIn = p => HOME_CITIES.some(c => sameTown(c, p));
 function drawPlace(){
   if(!at) return; const p = at.p = {...at.p, tz: tzAt(at.p.lat, at.p.lon)}, ev = meta ? eventsAt(p) : [], e = ev.find(x => x.k === at.k) || bestOf(ev), fav = saved(p);
@@ -561,11 +561,48 @@ function view(s){
   for(const v of ['home', 'place', 'mine']){ $(v).classList.toggle('off', v !== now); $(v).inert = v !== now; }
   if(now === 'mine' && meta) drawMine();
 }
-const goMine = () => { history.pushState({v: 'mine'}, ''); view({v: 'mine'}); };
+const goMine = () => { const s = {v: 'mine', from: now}; history.pushState(s, ''); view(s); };
 history.replaceState(null, ''); $('place').inert = $('mine').inert = true;
 addEventListener('popstate', e => view(e.state));
 document.addEventListener('click', e => { if(e.target.closest('[data-back]')) history.back(); });
 $('mineBtn').onclick = $('menuMine').onclick = goMine;
+
+/* the phone's own way back, in the app (a browser has one already): the screen follows a finger that moves sideways, from any point and
+   to either side, as the side of the gesture depends on the phone's language; the screen it came from shows beneath it */
+if(NATIVE){
+  let s = null, busy = false;
+  const put = (d, x) => { d.top.style.transform = `translate3d(${x*d.dir}px,0,0)`; if(d.under){ d.under.style.transform = `translate3d(${-d.dir*(1 - x/innerWidth)*innerWidth*.25}px,0,0)`; d.under.style.opacity = .45 + .55*x/innerWidth; } };
+  const start = e => {
+    if(e.touches.length > 1){ if(s && s.dir) end(false); s = null; return; }
+    const t = e.touches[0]; s = {top: e.currentTarget, x0: t.clientX, y0: t.clientY, dir: 0, x: 0, v: 0, t: e.timeStamp};
+  };
+  const move = e => {
+    if(!s || busy) return; if(held){ s = null; return; }
+    const t = e.touches[0], dx = t.clientX - s.x0, dy = t.clientY - s.y0;
+    if(!s.dir){
+      if(Math.hypot(dx, dy) < 9) return;
+      if(Math.abs(dx) < 1.3*Math.abs(dy) || !e.cancelable || s.top.id !== now){ s = null; return; }      // a scroll
+      letGo(); s.dir = Math.sign(dx); s.x0 = t.clientX; s.t = e.timeStamp;
+      const from = history.state && history.state.from; s.under = from && from !== now ? $(from) : null;
+      Object.assign(s.top.style, {transition: 'none', zIndex: 2}); if(s.under) Object.assign(s.under.style, {transition: 'none', visibility: 'visible', zIndex: 1});
+    }
+    e.preventDefault();
+    const x = Math.max(0, Math.min(innerWidth, (t.clientX - s.x0)*s.dir)), dt = Math.max(1, e.timeStamp - s.t); s.v = .6*(x - s.x)/dt + .4*s.v; s.x = x; s.t = e.timeStamp; put(s, x);
+  };
+  const clear = d => { const all = [d.top, d.under].filter(Boolean), css = t => { for(const el of all) el.style.cssText = t; }; css('transition:none'); requestAnimationFrame(() => requestAnimationFrame(() => { css(''); busy = false; })); };
+  function end(go){
+    const d = s, to = go ? innerWidth : 0, x0 = d.x, t0 = performance.now(), ms = Math.max(120, Math.min(260, Math.abs(to - x0)/Math.max(1.5, Math.abs(d.v)))); busy = true;
+    const step = n => {
+      const q = Math.min(1, Math.max(0, n - t0)/ms); put(d, x0 + (to - x0)*(1 - (1 - q)**3));
+      if(q < 1) return requestAnimationFrame(step);
+      if(!go) return clear(d);
+      addEventListener('popstate', () => clear(d), {once: true}); history.back();
+    }; s = null; requestAnimationFrame(step);
+  }
+  const up = e => { if(!s) return; if(!s.dir){ s = null; return; }
+    const v = e.timeStamp - s.t > 90 ? 0 : s.v; end(e.type === 'touchend' && (v > .35 && s.x > 16 || s.x > innerWidth*.38 && v > -.2)); };
+  for(const id of ['place', 'mine']){ const el = $(id); el.addEventListener('touchstart', start, {passive: true}); el.addEventListener('touchmove', move, {passive: false}); el.addEventListener('touchend', up); el.addEventListener('touchcancel', up); }
+}
 $('hereBtn').onclick = () => { const p = places().find(x => x.id === 'here'); if(p && p.lat != null) return openPlace(p, me && inRegion(me) ? sel : null); $('hereBtn').classList.add('busy'); find(true, true); };
 
 /* ---------- the order of the cards: a long press lifts one, and it follows the finger ---------- */
@@ -741,7 +778,7 @@ addEventListener('keydown', e => { if(e.key === 'Escape' && step >= 0) tour(-1);
 const due = setInterval(() => { if(store.get('tour', null) !== 'due') return clearInterval(due); if(step < 0 && meta && G && now === 'home' && !document.getElementById('intro') && !document.querySelector('dialog[open]') && $('menu').hidden){ clearInterval(due); tour(0); } }, 400);
 
 /* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
-const APP_VERSION = 'redsky-v93';
+const APP_VERSION = 'redsky-v94';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
