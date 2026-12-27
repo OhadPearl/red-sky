@@ -240,13 +240,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .sheet .x{position:absolute;top:20px;left:20px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:23px;line-height:1}
 .pt-btns{display:flex;gap:8px;flex-wrap:wrap}
 
-/* the deck: the time bar, straight along the bottom from edge to edge. While the map is moved, the text and the tools leave (.moving) */
+/* the deck: the time bar, straight along the bottom from edge to edge. */
 .deck{position:fixed;left:0;right:0;bottom:0;z-index:10;padding-top:14px;padding-bottom:max(12px,var(--safe-b));background:var(--night)}
 .deck{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}      /* a held finger moves the time: no magnifying glass, no selected text */
 .deck>*{pointer-events:auto;transition:transform .35s cubic-bezier(.3,.8,.3,1),opacity .2s}
-.moving .tools{opacity:0;pointer-events:none}
-.moving:not(.info) .head{opacity:0}
-.moving:not(.info) .shadeT{transform:translateY(-101%)}
+/* full screen (.full, setFull): the map alone, and the knob on its line to move the time with. Hidden and not removed, so that the bar keeps its measures */
+.top,.deck,.days,.hours,.evs,.later{transition:opacity .25s,visibility .25s,background .25s}
+.full :is(.top,.tools,.days,.hours,.evs,.later,.fineArrow,.hint,#compass,.maplibregl-marker,.maplibregl-popup){opacity:0!important;visibility:hidden;pointer-events:none!important}
+.full .shadeT{transform:translateY(-101%)}
+.full .deck{background:none;pointer-events:none}
+.full .deck *{pointer-events:none}
+.full .deck :is(#slider,#knob){pointer-events:auto}
+.full #slider{background-image:linear-gradient(#0a1424,#0a1424)}
+.full.dim #slider{background-image:linear-gradient(#fff6ea,#fff6ea)}
+.full .toast{top:calc(var(--sat) + 16px)}
 /* time bar: runs right to left, like Hebrew (earlier on the right) */
 .bottom{position:relative;padding:0 14px;display:flex;flex-direction:column;gap:6px}
 .ctrls{display:flex;gap:6px}
@@ -340,6 +347,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 .exact b{font-size:30px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 .exact .tm i{width:.66em}.exact>span{font-size:15px}
 .exact::after{content:"";position:absolute;top:calc(100% - 1px);left:var(--tip,50%);width:16px;height:8px;margin-left:-8px;background:var(--fg);clip-path:polygon(0 0,100% 0,50% 100%)}
+.full .exact{position:fixed;left:50%!important;top:calc(var(--sat) + 10px);bottom:auto;gap:6px;padding:4px 13px 5px;border-radius:13px;transform:translate(-50%,-8px)}      /* in full screen: at the top, in the middle, and smaller */
+.full .exact.on{transform:translate(-50%,0)}
+.full .exact::after{display:none}
+.full .exact b{font-size:22px}
+.full .exact>span{font-size:13px}
 .pin{width:26px;height:34px;}
 .favstar{width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
 .favstar svg{width:25px;height:25px;}
@@ -425,8 +437,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 /* the maps' credits: a small sign just above the deck */
 .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:calc(var(--deck-h) - 4px)!important;transition:opacity .2s}
 :root:has(.panel:not([hidden]):not(#pointPanel)) :is(.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right){opacity:0;pointer-events:none}
+.full .maplibregl-ctrl-bottom-right{bottom:calc(var(--safe-b) + 34px)!important}
 .maplibregl-ctrl-bottom-right{right:auto!important;left:0}      /* the right side is the tools' */
 .maplibregl-ctrl-bottom-left{bottom:calc(var(--deck-h) + 30px)!important}
+.full .maplibregl-ctrl-bottom-left{bottom:calc(var(--safe-b) + 68px)!important}
 .maplibregl-ctrl-attrib{font-size:10px;max-width:calc(100vw - 102px)}      /* open, it ends before the tools */
 .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show){background:none;opacity:.6;filter:invert(1)}
 @media (max-height:520px){.hn h1{font-size:24px}}
@@ -434,7 +448,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 </style>
 </head>
 <body>
-<script src="intro.js?redsky-v95"></script>
+<script src="intro.js?redsky-v96"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
@@ -629,6 +643,7 @@ const godGate = (() => {
   <button id="favBtn" aria-expanded="false" aria-controls="favPanel" title="המקומות שלי" aria-label="המקומות שלי"><span class="dot" id="favDot" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
   <button id="locate" title="המיקום שלי" aria-label="המיקום שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="6.9"/><circle class="ig" cx="12" cy="12" r="2.7"/><path class="is" stroke-width="1.8" d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg></button>
   <button id="viewBtn" aria-pressed="false" title="שדה הראייה מהנקודה" aria-label="שדה הראייה מהנקודה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.8" d="M1.9 12S5.6 5.6 12 5.6 22.1 12 22.1 12 18.4 18.4 12 18.4 1.9 12 1.9 12z"/><path class="ig" d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM13.5 9.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill-rule="evenodd"/></svg></button>
+  <button id="fullBtn" title="מסך מלא" aria-label="מסך מלא"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.1" d="M4 9V5.2A1.2 1.2 0 0 1 5.2 4H9M15 4h3.8A1.2 1.2 0 0 1 20 5.2V9M20 15v3.8a1.2 1.2 0 0 1-1.2 1.2H15M9 20H5.2A1.2 1.2 0 0 1 4 18.8V15"/></svg></button>
   <button id="layersBtn" aria-expanded="false" aria-controls="layersPanel" title="שכבות" aria-label="שכבות"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i2" d="M12 19.8 2.6 15.2l2.7-1.3L12 17.1l6.7-3.2 2.7 1.3z" opacity=".75"/><path class="i2" d="M12 16 2.6 11.4l2.7-1.3L12 13.3l6.7-3.2 2.7 1.3z"/><path class="ig" d="M12 2.8l9.4 4.7L12 12.2 2.6 7.5z"/></svg></button>
   <button id="menuBtn" aria-expanded="false" aria-controls="menuPanel" title="תפריט" aria-label="תפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.1" d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
 </nav>
@@ -655,7 +670,7 @@ const godGate = (() => {
 <script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
 <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
-<script src="places.js?redsky-v95"></script>
+<script src="places.js?redsky-v96"></script>
 <script>
 const $ = id => document.getElementById(id);
 const gateOpen = godGate ? godGate.opened : Promise.resolve();       // messages, hints and the location question wait for it
@@ -1333,7 +1348,7 @@ function addTerrain(){
 }
 // the layers of the map underneath, all with ids starting 'base' so they can be taken out together
 let baseLayers = [], baseTries = 0;
-const BASE_SOURCES = ['base', 'base-ne', 'base-hs', 'base-ct'];
+const BASE_SOURCES = ['base', 'base-ne', 'base-hs', 'base-ct', 'base-regions'];
 function setBasemap(k){
   basemap = k; store.set('globeBase', k); toneTools();
   for(const id of baseLayers) if(map.getLayer(id)) map.removeLayer(id);
@@ -1351,6 +1366,7 @@ function setBasemap(k){
       map.addSource('base-hs', {type: 'raster-dem', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'], tileSize: 512, encoding: 'terrarium', maxzoom: 12});
       map.addSource('base-ct', {type: 'vector', tiles: [contourUrl()], maxzoom: 15});
     }
+    map.addSource('base-regions', {type: 'geojson', data: {type: 'FeatureCollection', features: REGIONS.map(([name, lat, lon, from, to]) => ({type: 'Feature', properties: {name, from, to}, geometry: {type: 'Point', coordinates: [lon, lat]}}))}});
     const layers = vectorLayers(st, b.topo, rename);
     for(const l of layers) map.addLayer(l, before());
     baseLayers = layers.map(l => l.id); baseTries = 0;
@@ -1370,6 +1386,11 @@ function vectorStyle(){
 }
 // The style's layers, with our ids and sources, names in Hebrew (else the local name) and, on the topographic map,
 // relief and contour lines under the roads and names.
+// The names of Israel's regions, our own list: [name, lat, lon, from this zoom, until this one]. The map's own data has none of them;
+// they stand instead of its area label there.
+const REGIONS = [['הגליל', 32.93, 35.36, 6, 8.6], ['הגולן', 33, 35.77, 6.6, 12], ['השומרון', 32.27, 35.3, 6, 12], ['יהודה', 31.52, 35.07, 6, 12], ['הנגב', 30.85, 34.78, 6, 9.4],
+  ['השרון', 32.31, 34.92, 7.4, 12], ['השפלה', 31.67, 34.88, 7.4, 12], ['הכרמל', 32.7, 35.04, 8, 12], ['עמק יזרעאל', 32.61, 35.27, 8, 12], ['בקעת הירדן', 32.08, 35.47, 7.8, 12], ['מדבר יהודה', 31.47, 35.31, 7.8, 12],
+  ['הערבה', 30.4, 35.13, 7, 12], ['הגליל העליון', 33.02, 35.4, 8.6, 12], ['הגליל התחתון', 32.79, 35.38, 8.6, 12], ['הנגב המערבי', 31.3, 34.5, 8, 12], ['הר הנגב', 30.5, 34.68, 7.8, 12]];
 const HE_NAME = ['coalesce', ['get', 'name:he'], ['get', 'name']];
 function vectorLayers(st, topo, rename){
   const ls = st.layers.map(l => {
@@ -1377,8 +1398,13 @@ function vectorLayers(st, topo, rename){
     if(l.source) o.source = rename[l.source] || 'base-' + l.source;
     const tf = l.layout && l.layout['text-field'];
     if(tf && JSON.stringify(tf).includes('name')) o.layout = {...l.layout, 'text-field': HE_NAME};
+    if(l['source-layer'] === 'place' && l.id.includes('country')) o.filter = ['all', l.filter, ['!=', ['get', 'iso_a2'], 'PS']];
     return o;
   });
+  const under = ls.findIndex(l => l.id === 'base-label_city');      // below the cities: where there is no room for both, the city stays
+  ls.splice(under < 0 ? ls.length : under, 0, {id: 'base-regions', type: 'symbol', source: 'base-regions', filter: ['all', ['>=', ['zoom'], ['get', 'from']], ['<', ['zoom'], ['get', 'to']]],
+    layout: {'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-letter-spacing': .12, 'text-max-width': 6, 'text-size': ['interpolate', ['linear'], ['zoom'], 6, 11, 9, 16, 12, 19], 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'], 'text-radial-offset': .8, 'text-padding': 0},
+    paint: {'text-color': '#4a3024', 'text-halo-color': 'rgba(255,255,255,.85)', 'text-halo-width': 1.2}});
   if(!topo) return ls;
   const at = ls.findIndex(l => l['source-layer'] === 'transportation');
   const relief = [
@@ -1819,11 +1845,21 @@ function popTools(){
 // and the tiles of the bar fill with water up to their chance
 let fillT0 = 0; $('evs').classList.add('dry');
 function fillTiles(){ const el = $('evs'); fillT0 = performance.now(); el.style.setProperty('--late', '0s'); el.classList.replace('dry', 'fill'); setTimeout(() => { el.classList.remove('fill'); fillT0 = 0; }, 4600); }
-// while the map is being moved by hand, the text draws together and leaves the map in view
-let moveT = null;
-const byHand = e => { if(!e.originalEvent) return; clearTimeout(moveT); moveT = setTimeout(() => document.documentElement.classList.add('moving'), 90); };
-map.on('dragstart', byHand); map.on('zoomstart', byHand); map.on('rotatestart', byHand);
-map.on('moveend', () => { clearTimeout(moveT); moveT = setTimeout(() => { if(!map.isMoving()) document.documentElement.classList.remove('moving'); }, 260); });
+// full screen: a tap on the map (or Escape) brings everything back. In a browser that can, the browser's own bars leave too
+let full = false;
+function setFull(on){
+  if(on === full) return; full = on;
+  if(on){ closeCards(); tapInfo && tapInfo.remove(); }
+  document.documentElement.classList.toggle('full', on);
+  for(const id of ['sunline', 'sunline-sun', 'vp-named', 'vp-rest']) if(map.getLayer(id)) map.setLayoutProperty(id, 'visibility', !on && (show.vp || !id.startsWith('vp')) ? 'visible' : 'none');
+  if(NATIVE && window.Capacitor) Capacitor.nativePromise('SystemBars', on ? 'hide' : 'show', {}).catch(() => {});
+  else if(on){ const d = document.documentElement; d.requestFullscreen && d.requestFullscreen().catch(() => {}); }
+  else if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if(on) toast('הקשה על המפה מחזירה את הכול', 2200); else $('toast').hidden = true;
+}
+document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement) setFull(false); });
+addEventListener('keydown', e => { if(e.key === 'Escape' && full) setFull(false); });
+$('fullBtn').onclick = () => { haptic(1, .5); setFull(true); };
 // while the bar is dragged or playing, refresh the point panel a few times a second, not every frame
 let panelT = 0, panelTimer = null;
 function renderPointSoon(){
@@ -2081,6 +2117,7 @@ let onMap = false; addEventListener('pointerdown', e => { onMap = map.getCanvasC
 map.on('click', e => {
   const at = e.originalEvent ? e.originalEvent.timeStamp : performance.now();
   if(!onMap || !meta || at - pressChose < 600 || at - multiTouchAt < MULTI_WAIT) return;
+  if(full) return onTap(() => setFull(false));
   const star = starOf(e.originalEvent && e.originalEvent.target);
   const vpLayers = ['vp-named', 'vp-rest'].filter(id => map.getLayer(id));
   const vp = vpLayers.length ? map.queryRenderedFeatures(e.point, {layers: vpLayers})[0] : null;
@@ -2132,7 +2169,7 @@ function showTapInfo(lat, lon, name, vpId){
   // turns the map
   cv.addEventListener('contextmenu', e => e.preventDefault());
   function choose(x, y, at = performance.now()){
-    if(!meta) return;
+    if(!meta || full) return;
     const r = cv.getBoundingClientRect(), ll = map.unproject([x - r.left, y - r.top]);
     if(!ll || !isFinite(ll.lat)) return;
     pressChose = at; clearTimeout(tapTimer); tapTimer = null;
@@ -2708,7 +2745,7 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
-const APP_VERSION = 'redsky-v95';
+const APP_VERSION = 'redsky-v96';
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2785,6 +2822,7 @@ const TOUR = [
   ['#favBtn', 'המקומות ששמרתם, והסיכוי בכל אחד מהם בימים הקרובים.'],
   ['#locate', 'המיקום שלכם. הנקודה הכחולה מראה גם לאן הטלפון מכוון.'],
   ['#viewBtn', 'שדה הראייה: מחשיך את מה שלא רואים מהנקודה.'],
+  ['#fullBtn', 'מסך מלא: רק המפה וראש הזמן. הקשה על המפה מחזירה את הכול.'],
   ['#layersBtn', 'סוג המפה והשכבות: צבעי השקיעה, עננים לפי גובה, אורות הצפון, צללי הרים, נקודות תצפית, יום ולילה.'],
   ['#menuBtn', 'ההסבר המלא ושיתוף התחזית. מכאן אפשר לחזור לסיור הזה.']
 ];
@@ -3040,7 +3078,7 @@ function placeExact(){
   const hm = fmtTime(t), d = dayWord(t).replace(/^ביום/, 'יום'); if(el._t !== hm + d){ el._t = hm + d; el.firstChild.innerHTML = steady(hm); el.lastChild.textContent = d; }
   const w = el.offsetWidth, l = Math.max(10, Math.min(innerWidth - w - 10, x - w/2)); el.style.left = l - b.left + 'px'; el.style.setProperty('--tip', Math.max(20, Math.min(w - 20, x - l)) + 'px');
 }
-const showExact = on => { if(on) placeExact(); $('exact').classList.toggle('on', on); };
+const showExact = on => { if(on){ placeExact(); if(full) $('toast').hidden = true; } $('exact').classList.toggle('on', on); };
 // a second without moving: switch the zoom (then the finger has to move again before the next switch)
 function armStill(x){
   clearTimeout(drag.still); drag.stillX = x;
@@ -3058,6 +3096,8 @@ $('knob').addEventListener('pointerdown', e => {
   drag.show = setTimeout(() => showExact(true), 180);              // not for a tap, which only plays
   armStill(e.clientX);
 });
+// the phone must not make a tap of a slow drag: it would land where the drag began, now on the bare line, and send the time back there
+$('knob').addEventListener('touchstart', e => e.preventDefault(), {passive: false});
 $('knob').addEventListener('pointermove', e => {
   if(!drag) return;
   drag.lastX = e.clientX;
