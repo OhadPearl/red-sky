@@ -1,18 +1,17 @@
 // Service worker: keeps the app itself available and fast. Forecast data and map tiles always come from the network.
+// The number is put in at publishing: .github/workflows/pages.yml replaces it with the commit's, so it changes with every push.
 const VERSION = 'redsky-v99';
 // What the cards need: saved as soon as the app is opened.
 const SHELL = [
-  './index.html', './places.js?' + VERSION, './intro.js?' + VERSION, './skies.js?' + VERSION, './manifest.webmanifest', './fonts/ohad-square-regular.woff2', './fonts/ohad-square-medium.woff2', './fonts/ohad-square-bold.woff2', './fonts/shmul.ttf', './icons/icon-192.png', './icons/apple-touch-icon.png',
-  'https://unpkg.com/suncalc@1.9.0/suncalc.js',
+  './index.html', './places.js?' + VERSION, './intro.js?' + VERSION, './skies.js?' + VERSION, './manifest.webmanifest', './fonts/ohad-square-regular.woff2', './fonts/ohad-square-medium.woff2', './fonts/ohad-square-bold.woff2', './fonts/shmul.woff2', './icons/icon-192.png', './icons/apple-touch-icon.png',
+  './vendor/suncalc@1.9.0/suncalc.js',
 ];
 // What only photo mode needs: saved the first time it is opened, so that the cards stay light.
 const PHOTO = [
   './viewpoints.json', './terrain-worker.js', './icons/mapbox-logo.svg', './icons/icon-512.png',
   './fonts/map-regular-0-255.pbf', './fonts/map-regular-1280-1535.pbf', './fonts/map-bold-0-255.pbf', './fonts/map-bold-1280-1535.pbf',
-  'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css',
-  'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js',
-  'https://unpkg.com/tz-lookup@6.1.25/tz.js',
-  'https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js',
+  './vendor/maplibre-gl@5.6.0/maplibre-gl.css', './vendor/maplibre-gl@5.6.0/maplibre-gl.js', './vendor/tz-lookup@6.1.25/tz.js',
+  './vendor/maplibre-contour@0.2.0/index.min.js', './vendor/mapbox-gl-rtl-text@0.3.0/mapbox-gl-rtl-text.js',
 ];
 
 self.addEventListener('install', e => {

@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>God Mode · שמיים אדומים</title>
+<meta name="description" content="מפת עולם עם העננים, האור והלילה, לכל שעה בימים הקרובים">
+<!-- link previews (WhatsApp, Facebook, X and others) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="שמיים אדומים">
+<meta property="og:title" content="God Mode · שמיים אדומים">
+<meta property="og:description" content="מפת עולם עם העננים, האור והלילה, לכל שעה בימים הקרובים">
+<meta property="og:url" content="https://sky.travel-il.com/map.html">
+<meta property="og:image" content="https://sky.travel-il.com/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="שמיים אדומים: הסיכוי לשקיעה ולזריחה אדומות">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,15 +28,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="שמיים אדומים">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/maplibre-gl.css">
 <link rel="preload" href="fonts/ohad-square-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ohad-square-medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/shmul.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Ohad Square (SIL Open Font License, fonts/OFL.txt; made from Google Sans), served from here */
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-bold.woff2") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Shmul";src:url("fonts/shmul.ttf") format("truetype");font-display:swap}      /* Ohad's own hand, for the big headings */
+@font-face{font-family:"Shmul";src:url("fonts/shmul.woff2") format("woff2"),url("fonts/shmul.ttf") format("truetype");font-display:swap}      /* Ohad's own hand, for the big headings */
 /* Layout: full-screen globe. The screen darkens towards its top and bottom and the text stands right on that: the place on top, and in the
    deck at the bottom the chance and the time bar; the tools float at the side. Only what opens (panels, search, sheets) has a surface: night glass. */
 :root{color-scheme:dark;--accent:#f0642e;--night:#0a1424;--red:#f0642e;
@@ -668,10 +682,10 @@ const godGate = (() => {
 <div class="toast glass" id="toast" hidden></div>
 
 <!-- native config -->
-<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="https://unpkg.com/maplibre-contour@0.2.0/dist/index.min.js"></script>
-<script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
-<script src="https://unpkg.com/tz-lookup@6.1.25/tz.js"></script>
+<script src="vendor/maplibre-gl@5.6.0/maplibre-gl.js"></script>
+<script src="vendor/maplibre-contour@0.2.0/index.min.js"></script>
+<script src="vendor/suncalc@1.9.0/suncalc.js"></script>
+<script src="vendor/tz-lookup@6.1.25/tz.js"></script>
 <script src="places.js?redsky-v99"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -1381,7 +1395,7 @@ function setBasemap(k){
 let styleP = null;
 function vectorStyle(){
   return styleP = styleP || fetch(OFM_STYLE).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(st => {
-    maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true);
+    maplibregl.setRTLTextPlugin(new URL('vendor/mapbox-gl-rtl-text@0.3.0/mapbox-gl-rtl-text.js', location.href).href, true);      // a full address, since MapLibre loads it on its own
     map.setGlyphs(st.glyphs.replace('https:', 'letters:')); map.setSprite(st.sprite);
     return st;
   }).catch(e => { styleP = null; throw e; });
@@ -2777,7 +2791,7 @@ $('installBtn').onclick = async () => {
 };
 $('installOk').onclick = () => { $('installSheet').hidden = true; };
 $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('installSheet').hidden = true; };
-// APP_VERSION must match VERSION in sw.js. A new service worker takes over by itself (skipWaiting + claim); reload
+// APP_VERSION must match VERSION in sw.js; publishing sets both from the commit (.github/workflows/pages.yml). A new service worker takes over by itself (skipWaiting + claim); reload
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
 const APP_VERSION = 'redsky-v99';
@@ -2795,7 +2809,7 @@ let lastCheck = 0;
 function checkVersion(){
   if(NATIVE || Date.now() - lastCheck < 60000) return; lastCheck = Date.now();
   fetch('sw.js?check=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
-    const live = (t.match(/redsky-v\d+/) || [])[0];
+    const live = (t.match(/redsky-v\w+/) || [])[0];
     let tried = null; try{ tried = sessionStorage.getItem('redsky.reloadedFor'); }catch(e){}
     if(live && live !== APP_VERSION && tried !== live){ try{ sessionStorage.setItem('redsky.reloadedFor', live); }catch(e){} location.reload(); }
   }).catch(() => {});
