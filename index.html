@@ -260,9 +260,19 @@ dialog p{margin:0 0 12px}
   /* less motion: the globe hardly sways, the star only lights up in its place */
   .god{--sw:4deg;--dr:.4px;--tw:1}.god :is(.gb,.c1,.c2){animation-duration:6s!important}.god .st{animation-duration:4s!important}
   .seg[data-on]::before{transition-duration:.24s!important;transition-timing-function:ease-out!important}}      /* a plain short slide */
+/* Phones turned sideways: the app is laid out for an upright screen. An installed app stays upright by itself (manifest.webmanifest);
+   a browser can't be held upright, so it shows this instead. Tablets and computers (taller screens, or a mouse) are left alone. */
+.rotate{display:none}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  .rotate{display:flex;position:fixed;inset:0;z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:#0a1424;color:#fff6ea;text-align:center;font:400 17px/1.4 "Ohad Square",system-ui,sans-serif}
+  .rotate svg{width:64px;height:64px;margin-bottom:6px}
+  .rotate b{font:400 30px/1.15 "Shmul","Ohad Square",sans-serif}
+  .rotate span{color:#c9c7d0}
+}
 </style>
 </head>
 <body>
+<div class="rotate" id="rotate"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="10" width="20" height="36" rx="4" stroke="#fff6ea" stroke-width="3"/><path d="M29 41h6" stroke="#fff6ea" stroke-width="3"/><path d="M12 30a20 20 0 0 1 8-16" stroke="#f0642e" stroke-width="3"/><path d="M14 13l6 1-1 6" stroke="#f0642e" stroke-width="3"/><path d="M52 34a20 20 0 0 1-8 16" stroke="#f0642e" stroke-width="3"/><path d="M50 51l-6-1 1-6" stroke="#f0642e" stroke-width="3"/></svg><b>סובבו את הטלפון לאורך</b><span>התצוגה בנויה למסך עומד</span></div>
 <script src="intro.js?redsky-v99"></script>
 <script src="skies.js?redsky-v99"></script>
 <!-- the only icon of several colours: the globe, from day to night -->
@@ -752,9 +762,17 @@ $('hits').addEventListener('click', async e => {
 
 /* ---------- where I am: asked for only by a tap; after that looked up quietly at each opening ---------- */
 let oldMe = false;      // me is from an earlier day: the phone didn't say where it is this time, so the next tap asks it again
+// Why the location didn't come, and what can be done instead: the browser's own settings on the web (on a computer
+// there is no phone to speak of), the phone's in the app; and either way, a place can be searched for.
+function whyNoMe(err){
+  const instead = 'או לחפש מקום בזכוכית המגדלת למעלה.';
+  if(NATIVE) return 'לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון, ' + instead;
+  if(err && err.code === 1) return 'אין גישה למיקום. אפשר לאשר אותה בהגדרות הדפדפן, ' + instead;
+  return 'לא הצלחנו לאתר את המיקום. אפשר לנסות שוב, ' + instead;
+}
 function find(tapped, go){      // tapped: the app may ask for permission; at an opening it never does (after "allow once" it would ask every time)
   const ok = (lat, lon) => { finding = oldMe = false; $('hereBtn').classList.remove('busy'); me = {id: 'here', name: 'המיקום שלי', town: me && kmBetween(me, {lat, lon}) < 1 ? me.town : null, lat, lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}; store.set('here', me); draw(); if(go && now === 'home') openPlace(places().find(p => p.id === 'here'), inRegion(me) ? sel : null); tellWidget(); abroad(); nameMe(); };
-  const no = () => { finding = false; oldMe = !!me; $('hereBtn').classList.remove('busy'); draw(); nameMe(); if(go && me && now === 'home') openPlace(places().find(p => p.id === 'here'), inRegion(me) ? sel : null); if(tapped) note('לא הצלחנו לאתר את המיקום. אפשר לאשר גישה למיקום בהגדרות הטלפון.'); };
+  const no = err => { finding = false; oldMe = !!me; $('hereBtn').classList.remove('busy'); draw(); nameMe(); if(go && me && now === 'home') openPlace(places().find(p => p.id === 'here'), inRegion(me) ? sel : null); if(tapped) note(whyNoMe(err), 6000); };
   finding = !me || !!go; if(tapped) draw();
   if(NATIVE && window.Capacitor){ let done = false; setTimeout(() => { if(!done && finding) no(); }, 20000);      // no answer yet: say so; one that comes later still counts
     Capacitor.nativeCallback('Location', 'watch', {ask: tapped}, (p, err) => { if(done) return; done = true; Capacitor.nativePromise('Location', 'stop').catch(() => {}); err || !p ? no() : ok(p.lat, p.lon); }); return; }
@@ -766,7 +784,7 @@ async function nameMe(){
   const at = me; if(!at) return; let town = null; try{ town = await townAt(at.lat, at.lon); }catch(e){ return; }
   if(me !== at || town === at.town) return; at.town = town; store.set('here', at); draw(); tellWidget();
 }
-let noteT; function note(text){ $('note').textContent = text; $('note').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 3000); }
+let noteT; function note(text, ms = 3000){ $('note').textContent = text; $('note').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, ms); }
 const native = (m, d) => NATIVE && window.Capacitor && Capacitor.nativePromise ? Capacitor.nativePromise('WidgetData', m, d || {}) : Promise.reject(new Error('web'));
 function tellWidget(){
   if(!NATIVE) return;
