@@ -36,10 +36,17 @@ jobs:
       - name: Assemble the site
         run: |
           cp index.html map.html places.js intro.js skies.js sw.js manifest.webmanifest viewpoints.json terrain-worker.js privacy.html terms.html support.html legal.css red-sky.js site/
-          cp -r icons places fonts skies site/
+          cp -r icons places fonts skies vendor site/
           mkdir -p site/demo && cp demo/globe.html site/demo/
           touch site/.nojekyll
           du -sh site
+      - name: Version from the commit
+        # The service worker's cache and the pages' APP_VERSION carry one version (redsky-v…). It is set here from the commit,
+        # so a push always reaches phones that keep the app, with no number to raise by hand.
+        run: |
+          v="redsky-v${GITHUB_SHA::7}"
+          sed -i "s/redsky-v[0-9]\+/$v/g" site/index.html site/map.html site/sw.js
+          grep -c "$v" site/index.html site/map.html site/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

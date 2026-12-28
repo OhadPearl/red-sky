@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>שמיים אדומים</title>
 <meta name="description" content="הסיכוי לשקיעה ולזריחה אדומות, היום ובימים הקרובים">
+<!-- link previews (WhatsApp, Facebook, X and others) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="שמיים אדומים">
+<meta property="og:title" content="שמיים אדומים">
+<meta property="og:description" content="הסיכוי לשקיעה ולזריחה אדומות, היום ובימים הקרובים">
+<meta property="og:url" content="https://sky.travel-il.com/">
+<meta property="og:image" content="https://sky.travel-il.com/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="שמיים אדומים: הסיכוי לשקיעה ולזריחה אדומות">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
 <script>if(/[?&]at=/.test(location.search)) location.replace('map.html' + location.search);      // links shared before the cards came first</script>
 <script>
 // Those who asked on its loading screen to open on God Mode: once at each opening of the app. Coming back from the map shows the cards.
@@ -23,12 +35,13 @@ try{ if(localStorage.getItem('redsky.godFirst') === 'true' && !sessionStorage.ge
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="fonts/ohad-square-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ohad-square-medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/shmul.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Ohad Square (SIL Open Font License, fonts/OFL.txt; made from Google Sans), served from here */
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-bold.woff2") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Shmul";src:url("fonts/shmul.ttf") format("truetype");font-display:swap}      /* Ohad's own hand, for the big headings */
+@font-face{font-family:"Shmul";src:url("fonts/shmul.woff2") format("woff2"),url("fonts/shmul.ttf") format("truetype");font-display:swap}      /* Ohad's own hand, for the big headings */
 /* One look for the whole app (the same names and values as in map.html): solid night blue at the edges, the picture between them.
    Flat colours only: night, red, amber, blue and cream, without gradients or shadows. What is written on red, amber or blue is in night. */
 :root{--accent:#f0642e;--night:#0a1424;--panel:#182540;--red:#f0642e;--amber:#ffb066;--blue:#93a0cc;
@@ -308,7 +321,7 @@ dialog p{margin:0 0 12px}
 <dialog id="how"><h2>התקנה בטלפון</h2><p id="howText"></p><button class="ok" data-close>סגירה</button></dialog>
 
 <!-- native config -->
-<script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
+<script src="vendor/suncalc@1.9.0/suncalc.js"></script>
 <script src="places.js?redsky-v99"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -329,7 +342,7 @@ const places = () => cardPlaces(favs, store.get('order', ['here']), me);      //
 let tzWait = null;
 function clocks(must){
   if(typeof tzlookup === 'function' || tzWait || !must && !favs.some(x => !inIsrael(x.lat, x.lng))) return;
-  tzWait = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://unpkg.com/tz-lookup@6.1.25/tz.js'; s.onload = ok; s.onerror = no; document.head.append(s); })
+  tzWait = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/tz-lookup@6.1.25/tz.js'; s.onload = ok; s.onerror = no; document.head.append(s); })
     .then(() => { draw(); tellWidget(); }).catch(() => { tzWait = null; });
 }
 const readFavs = () => { favs = store.get('favs', []); clocks(); };
@@ -850,7 +863,7 @@ addEventListener('keydown', e => { if(e.key === 'Escape' && step >= 0) tour(-1);
 // once the forecast is there, the opening is over and nothing else is open
 const due = setInterval(() => { if(store.get('tour', null) !== 'due') return clearInterval(due); if(step < 0 && meta && G && now === 'home' && !document.getElementById('intro') && !document.querySelector('dialog[open]') && $('menu').hidden){ clearInterval(due); tour(0); } }, 400);
 
-/* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js ---------- */
+/* ---------- keep current (as in map.html): APP_VERSION must match VERSION in sw.js; publishing sets both from the commit ---------- */
 const APP_VERSION = 'redsky-v99';
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext){
   const had = !!navigator.serviceWorker.controller; let done = false;
