@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הסיכוי לשקיעה אדומה</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<!-- A small window for other sites: the chance of a red sunset at one place, in an iframe.
+     <iframe src="https://sky.travel-il.com/spot.html?at=31.7683,35.2137" title="הסיכוי לשקיעה אדומה" loading="lazy" style="width:100%;height:176px;border:0;border-radius:16px"></iframe>
+     The numbers are the app's own: the fine grid around Israel, the best within 20 km (places.js). It saves nothing on the visitor's device. -->
+<style>
+@font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Shmul";src:url("fonts/shmul.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#0a1424}
+a{display:flex;flex-direction:column;height:100%;color:#fff6ea;text-decoration:none;font:400 15px/1.35 "Ohad Square",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a:focus-visible{outline:3px solid #fff6ea;outline-offset:-4px;border-radius:16px}
+.top{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;background:#182540}
+.lo .top{background:#93a0cc;color:#0a1424}.md .top{background:#ffb066;color:#0a1424}.hi .top{background:#f0642e;color:#0a1424}
+h1{margin:0;font:400 21px/1.2 "Shmul","Ohad Square",sans-serif}
+p{margin:3px 0 0;font-size:16px}
+.pct{flex:none;direction:ltr;font-size:42px;line-height:1;padding:7px 0}.pct i{font-style:normal;font-size:.5em}
+.red .pct{padding:7px 10px;border-radius:12px;background:#c43a1c;color:#fff6ea}
+.low{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:0 18px}
+.days{display:flex;gap:18px}.days span{display:block;color:#b9bfd2;font-size:13px;white-space:nowrap}.days b{display:block;font-weight:500;font-size:16px;color:#fff6ea;direction:ltr;text-align:right}
+.app{color:#ffb066;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+@media(max-width:300px){.top,.low{padding:0 12px}h1{font-size:17px}p{font-size:14px}.pct{font-size:32px}.days{gap:12px}.days span:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<a id="card" href="https://sky.travel-il.com/" target="_blank" rel="noopener"><div class="top"><div><h1 id="when">שמיים אדומים</h1><p id="word">טוען את התחזית…</p></div><div class="pct" id="pct"></div></div><div class="low"><div class="days" id="days"></div><span class="app">שמיים אדומים</span></div></a>
+<script src="vendor/suncalc@1.9.0/suncalc.js"></script>
+<script src="places.js?redsky-v99"></script>
+<script>
+const $ = id => document.getElementById(id), HOME = 'https://sky.travel-il.com/', DATA = (location.hostname === 'localhost' ? HOME : '') + 'globe/';      // at home the forecast is the site's too
+const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(x => x.trim() ? Number(x) : NaN), [lat, lon] = at, ok = at.length === 2 && at.every(isFinite) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+const f = o => new Intl.DateTimeFormat(o.year ? 'en-CA' : 'he-IL', {...o, timeZone: 'Asia/Jerusalem'}), dayOf = t => Date.parse(f({year: 'numeric', month: '2-digit', day: '2-digit'}).format(t*1000));
+const day = t => { const d = Math.round((dayOf(t) - dayOf(Date.now()/1000))/864e5); return d === 0 ? 'היום' : d === 1 ? 'מחר' : f({weekday: 'long'}).format(t*1000); };
+let meta = null, region = null, loadedAt = 0;
+function say(text){ $('card').className = ''; $('when').textContent = 'שמיים אדומים'; $('word').textContent = text; $('pct').textContent = ''; $('days').textContent = ''; }
+// the coming sunsets, the present one until half an hour after it, like the cards of the app
+function sunsets(){
+  const R = meta.region, cells = cellsNear(R, lat, lon), now = Date.now()/1000, out = [];
+  for(let d = 0; d < meta.events/2; d++){
+    const t = SunCalc.getTimes(new Date((meta.day0 + d*86400 + 43200 - lon*240)*1000), lat, lon).sunset.getTime()/1000; if(!(t > now - 1800 && t >= meta.from && t <= meta.to)) continue;
+    const b = bestNear(cells, o => region[(d*2 + 1)*R.nLat*R.nLon + o]); out.push({t, v: b ? b.v : null});
+  }
+  return out;
+}
+function draw(){
+  const [e, ...next] = sunsets(); if(!e) return say('אין כרגע תחזית לימים הקרובים');
+  const v = e.v, hm = f({hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(e.t*1000);
+  $('card').className = v == null ? '' : (v >= 55 ? 'hi' : v >= 30 ? 'md' : 'lo') + (v > 80 ? ' red' : '');
+  $('when').textContent = `השקיעה ${day(e.t)}, ${hm}`; $('word').textContent = chanceWord(v) + (v == null ? '' : ' לשמיים אדומים');
+  $('pct').innerHTML = v == null ? '' : `${v}<i>%</i>`;
+  $('days').innerHTML = next.slice(0, 3).map(x => `<span>${day(x.t).replace('יום ', '')}<b>${x.v == null ? '–' : x.v + '%'}</b></span>`).join('');
+}
+async function load(){
+  try{
+    const get = async n => { const r = await fetch(DATA + n); if(!r.ok) throw new Error(r.status); return r; };
+    const m = await (await get('globe.json')).json(), R = m.region, i = Math.round((lat - R.lat0)/R.res), j = Math.round((lon - R.lon0)/R.res);
+    if(i < 0 || j < 0 || i >= R.nLat || j >= R.nLon) return say('התחזית כאן היא רק לישראל ולסביבתה');
+    const b = new Uint8Array(await (await get('region.bin?run=' + m.run)).arrayBuffer()); if(b.length !== R.nLat*R.nLon*m.events) throw new Error('size');
+    meta = m; region = b; loadedAt = Date.now(); draw();
+  }catch(e){ if(meta) draw(); else say('לא הצלחנו לטעון את התחזית'); }
+}
+if(ok){
+  $('card').href = `${HOME}?at=${lat},${lon}`; load();
+  const again = () => { if(document.hidden) return; if(Date.now() - loadedAt > 36e5) load(); else if(meta) draw(); };      // a page that stays open
+  setInterval(again, 6e5); document.addEventListener('visibilitychange', again);
+}else say('חסר מיקום בקישור');
+</script>
+</body>
+</html>
