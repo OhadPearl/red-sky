@@ -3,8 +3,13 @@ Writes globe.bin (uint8 [event, lat, lon], rows from 90°S up; 255 = no data), r
 own 0.1° over Israel and around it) and globe.json into $REDSKY_OUT (default ../globe).
 sky.bin holds the cloud cover at those moments for the pictures of the places: uint8 percent [lat, lon, event, layer] at
 0.5°, so that one place is one short read; region-sky.bin the same as [event, lat, lon, layer] on the region's grid.
+sun.bin and region-sun.bin: the chance to see the sun itself touch the horizon, uint8 percent, [lat, lon, event] at 0.5° and
+[event, lat, lon] on the region's grid.
+Every chance is the mean of two models, ECMWF and ICON (redsky/icon.py), each scored by itself; the clouds in the picture files
+are the mean of the two. globe.json says which ICON grids were used.
 Event k is local solar day (day0 + k//2), sunrise when k is even, sunset when odd.
 Run: server/.venv/bin/python server/demo_globe.py"""
+import concurrent.futures as cf
 import datetime as dt
 import json
 import os
@@ -13,7 +18,7 @@ import time
 
 import numpy as np
 
-from redsky import ecmwf, events
+from redsky import ecmwf, events, icon
 
 RES = 0.25
 OUT = pathlib.Path(os.environ.get('REDSKY_OUT', pathlib.Path(__file__).resolve().parent.parent / 'globe'))
@@ -37,6 +42,12 @@ c0 = int(round(((REGION[2] - MARGIN) - lon_left) % 360 / src_res)); c1 = c0 + in
 fine_lat0, fine_lon0 = lat_top - r1*src_res, lon_left + c0*src_res
 if fine_lon0 >= 180: fine_lon0 -= 360
 fine = {L: np.empty((len(ecmwf.STEPS), r1 - r0 + 1, c1 - c0 + 1), np.float32) for L in ('low', 'mid', 'high')}
+# the same with ICON's clouds: the finer grid of Europe and Israel over the world's
+eu, ico = icon.fetch(run, 'europe'), icon.fetch(run, 'world')          # Europe first: small, and the one that matters most
+two = bool(ico or eu)
+fine_lats, fine_lons = fine_lat0 + np.arange(r1 - r0 + 1) * src_res, fine_lon0 + np.arange(c1 - c0 + 1) * src_res
+fine2 = {L: np.empty_like(fine[L]) for L in fine} if two else None
+stack2 = {L: np.empty_like(stack[L]) for L in stack} if two else None
 for i, s in enumerate(ecmwf.STEPS):
     f = ecmwf._fetch_step(run, s)
     for L in stack:
@@ -51,9 +62,13 @@ for i, s in enumerate(ecmwf.STEPS):
             for dc in (-1, 0, 1):
                 acc += src[np.ix_(np.clip(rows + dr, 0, src.shape[0] - 1), (cols + dc) % g['Ni'])]
         stack[L][i] = acc / 9
+        if two:
+            fine2[L][i] = icon.clouds(ico, eu, L, i, fine[L][i], fine_lats, fine_lons)
+            stack2[L][i] = icon.clouds(ico, eu, L, i, stack[L][i], lats, lons)
 times = np.array([(run + dt.timedelta(hours=s)).timestamp() for s in ecmwf.STEPS])
 # wrap one column so the light path can cross the date line: append lon 180 = lon -180
-stack = {L: np.concatenate([a, a[:, :, :1]], axis=2) for L, a in stack.items()}
+wrap = lambda st: {L: np.concatenate([a, a[:, :, :1]], axis=2) for L, a in st.items()}
+stack, stack2 = wrap(stack), wrap(stack2) if two else None
 t1 = time.time()
 print(f'run {run:%Y-%m-%d %H}Z loaded and resampled to {RES}° in {t1-t0:.0f}s')
 
@@ -73,44 +88,68 @@ def cover(src, a0, o0, res, la, lo, t):
     return c
 
 
+def score_two(a, b, la, lo, day, mode):
+    """score_event on the ECMWF clouds a = (stack, lat0, lon0, res), averaged with the same on b, ICON's.
+    Returns (score, time, chance to see the sun), NaN outside the forecast."""
+    see = np.full(la.shape, np.nan)
+    s, t, _ = events.score_event(a[0], times, *a[1:], la, lo, day, mode, see)
+    if b:
+        see2 = np.full(la.shape, np.nan)
+        s2, _, _ = events.score_event(b[0], times, *b[1:], la, lo, day, mode, see2)
+        s, see = (s + s2) / 2, (see + see2) / 2
+    s[(t < times[0]) | (t > times[-1])] = np.nan
+    see[~np.isfinite(s)] = np.nan
+    return s, t, see
+
+
+world, world2 = (stack, -90.0, -180.0, RES), (stack2, -90.0, -180.0, RES) if two else None
+BAND = 60_000                                                          # cells at a time: keeps the memory small
+bands = cf.ThreadPoolExecutor(min(4, os.cpu_count() or 1))
 half = np.zeros(LA.shape, bool)
 half[::2, ::2] = True                                                  # the 0.5° cells of sky.bin
 half = half.ravel()
 skies = np.full((int(half.sum()), n_days * 2, 3), 255, np.uint8)
+suns = np.full((int(half.sum()), n_days * 2), 255, np.uint8)
 out = np.full((n_days * 2, len(lats), len(lons)), 255, np.uint8)
+whens = []
 for d in range(n_days):
     day = (day0 + dt.timedelta(days=d)).timestamp()
     for m, mode in enumerate(('sunrise', 'sunset')):
         s = np.full(la.shape, np.nan)
         when = np.full(la.shape, np.nan)
-        # score in latitude bands to keep memory small
-        for b in range(0, la.size, 200_000):
-            sl = slice(b, b + 200_000)
-            # path longitudes may pass ±180: map them into the wrapped grid [-180, 180]
-            sb, tb, _ = events.score_event(stack, times, -90.0, -180.0, RES, la[sl], lo[sl], day, mode)
-            sb[(tb < times[0]) | (tb > times[-1])] = np.nan
-            s[sl] = sb
-            when[sl] = tb
+        see = np.full(la.shape, np.nan)
+        sl = [slice(b, b + BAND) for b in range(0, la.size, BAND)]
+        for q, got in zip(sl, bands.map(lambda q: score_two(world, world2, la[q], lo[q], day, mode), sl)):
+            s[q], when[q], see[q] = got
         k = d * 2 + m
-        skies[:, d * 2 + m] = cover(stack, -90.0, -180.0, RES, la[half], lo[half], when[half])
+        whens.append(when[half])
+        suns[:, k] = np.where(np.isfinite(see[half]), np.round(np.nan_to_num(see[half]) * 100), 255)
         ok = np.isfinite(s)
         out[k].ravel()[ok] = np.round(s[ok] * 100).astype(np.uint8)
         print(f'{day0 + dt.timedelta(days=d):%Y-%m-%d} {mode}: {ok.mean()*100:.0f}% of cells have data, ≥50% on {np.mean(s[ok] >= 0.5)*100 if ok.any() else 0:.1f}%')
+if two:                                                                # the clouds of the pictures: the mean of the two
+    for L in stack:
+        stack[L] += stack2[L]
+        stack[L] /= 2
+for k, when in enumerate(whens):
+    skies[:, k] = cover(stack, -90.0, -180.0, RES, la[half], lo[half], when)
 t2 = time.time()
 print(f'scored {la.size * n_days * 2 / 1e6:.1f}M cell-events in {t2-t1:.0f}s')
 
 # the fine region, same events
 flats = np.round(np.arange(REGION[0], REGION[1] + 1e-9, src_res), 3); flons = np.round(np.arange(REGION[2], REGION[3] + 1e-9, src_res), 3)
 FA, FO = np.meshgrid(flats, flons, indexing='ij'); fa, fo = FA.ravel(), FO.ravel()
+both = {L: (fine[L] + fine2[L]) / 2 for L in fine} if two else fine
 rout = np.full((n_days * 2, len(flats), len(flons)), 255, np.uint8)
 rsky = np.full((n_days * 2, fa.size, 3), 255, np.uint8)
+rsun = np.full((n_days * 2, fa.size), 255, np.uint8)
 for d in range(n_days):
     day = (day0 + dt.timedelta(days=d)).timestamp()
     for m, mode in enumerate(('sunrise', 'sunset')):
-        sb, tb, _ = events.score_event(fine, times, fine_lat0, fine_lon0, src_res, fa, fo, day, mode)
-        sb[(tb < times[0]) | (tb > times[-1])] = np.nan
-        rsky[d * 2 + m] = cover(fine, fine_lat0, fine_lon0, src_res, fa, fo, tb)
+        sb, tb, see = score_two((fine, fine_lat0, fine_lon0, src_res), (fine2, fine_lat0, fine_lon0, src_res) if two else None, fa, fo, day, mode)
+        rsky[d * 2 + m] = cover(both, fine_lat0, fine_lon0, src_res, fa, fo, tb)
         ok = np.isfinite(sb)
+        rsun[d * 2 + m, ok] = np.round(see[ok] * 100).astype(np.uint8)
         rout[d * 2 + m].ravel()[ok] = np.round(sb[ok] * 100).astype(np.uint8)
 print(f'fine region {len(flats)}x{len(flons)} at {src_res}° in {time.time()-t2:.0f}s')
 
@@ -119,9 +158,11 @@ OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'globe.bin').write_bytes(out.tobytes())
 (OUT / 'region-sky.bin').write_bytes(rsky.tobytes())
 (OUT / 'sky.bin').write_bytes(skies.tobytes())
+(OUT / 'region-sun.bin').write_bytes(rsun.tobytes())
+(OUT / 'sun.bin').write_bytes(suns.tobytes())
 (OUT / 'globe.json').write_text(json.dumps({
     'run': f'{run:%Y-%m-%dT%H:%MZ}', 'res': RES, 'nLat': len(lats), 'nLon': len(lons), 'lat0': -90, 'lon0': -180,
     'day0': day0.timestamp(), 'events': n_days * 2, 'from': times[0], 'to': times[-1],
     'region': {'res': src_res, 'lat0': float(flats[0]), 'lon0': float(flons[0]), 'nLat': len(flats), 'nLon': len(flons)},
-    'sky': {'res': 2 * RES, 'nLat': len(lats[::2]), 'nLon': len(lons[::2])}}))
+    'sky': {'res': 2 * RES, 'nLat': len(lats[::2]), 'nLon': len(lons[::2])}, 'sun': True, 'icon': [g for g, x in (('world', ico), ('europe', eu)) if x]}))
 print('wrote', OUT / 'globe.bin', f'{out.nbytes/1e6:.1f} MB')

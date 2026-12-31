@@ -9,6 +9,10 @@ R_EFF = 6371 * 1.15          # effective Earth radius with refraction
 PATH_KM = 600
 SLAB = {'low': (0.5, 2.0), 'mid': (3.0, 6.0), 'high': (8.0, 11.0)}  # km
 OPAC = {'low': 0.95, 'mid': 0.9, 'high': 0.5}
+# broken low cloud lets light through its gaps: in the way of the light, cover c stops it like c ** GAPS (40% like 25%, 90% like 85%).
+# Rated against 302 skies (December 2026): 1.5 told coloured skies apart about as well as no allowance, 2 and more did worse,
+# and the same allowance for the higher layers only added false alarms.
+GAPS = {'low': 1.5, 'mid': 1.0, 'high': 1.0}
 RUN_KM = 40
 RAY_STEP = 20
 RAYS = 5
@@ -58,7 +62,7 @@ def path_light(h, path):
     logt = np.zeros((cells, RAYS, len(PATH_X)))
     for L in SLAB:
         enter, run = geom[L]
-        c = np.clip(OPAC[L] * path[L], 0, 0.999999)[:, None, :]
+        c = np.clip(OPAC[L] * np.maximum(path[L], 0) ** GAPS[L], 0, 0.999999)[:, None, :]
         logt += np.log1p(-c) * (enter + run)[None]
     logt = np.where(alive[None], logt, 0)
     t = np.exp(np.cumsum(logt, axis=2))
@@ -90,3 +94,30 @@ def score_from(low, mid, high, path):
     s_high = np.where(ch > 0, ch * path_light(SLAB['high'][0], path) * (1 - OPAC['mid'] * mid), 0)
     upper = 1 - (1 - s_mid) * (1 - s_high)
     return (1 - (1 - s_low) * (1 - upper * low_hide(low))) ** PICKY
+
+
+# the sun itself: is it seen as it touches the horizon? Looking at it, the eye goes along the same line toward the sun, from
+# the ground up, so the same path serves. Thin high clouds let its disc through more than they let a colour pass.
+SEE_ELEV = (0.1, 0.3, 0.5)       # degrees: over the height of the sun's disc
+SEE_KM = 460
+SEE_OPAC = {'low': 0.95, 'mid': 0.9, 'high': 0.3}
+
+
+def sun_seen(path):
+    """Chance (0-1) that no cloud stands before the sun at the horizon. path as in path_light. Rated against 108 photos of
+    ocean cameras near sunrise and sunset (December 2026): of 48 below 10%, 39 had a closed horizon; of 21 from 55% up, 5 had."""
+    n = SEE_KM // RAY_STEP
+    x0 = np.arange(n) * RAY_STEP
+    seen = 0
+    for el in SEE_ELEV:
+        z = lambda x: x * el * D2R + x * x / (2 * R_EFF)
+        lo, hi = z(x0), z(x0 + RAY_STEP)
+        logt = 0
+        for L, (a, b) in SLAB.items():
+            ov = np.minimum(hi, b) - np.maximum(lo, a)
+            inside = ov > 0
+            enter = inside & ~np.concatenate([[False], inside[:-1]])
+            run = np.where(inside, ov / (hi - lo) * RAY_STEP / RUN_KM, 0)
+            logt = logt + (np.log1p(-np.clip(SEE_OPAC[L] * path[L][:, :n], 0, 0.999)) * (enter + run)).sum(axis=1)
+        seen = seen + np.exp(logt) / len(SEE_ELEV)
+    return seen

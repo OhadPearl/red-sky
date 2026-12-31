@@ -14,7 +14,7 @@ import eccodes
 import numpy as np
 from PIL import Image
 
-from redsky import ecmwf
+from redsky import ecmwf, icon
 
 OUT = pathlib.Path(os.environ.get('REDSKY_OUT', pathlib.Path(__file__).resolve().parent.parent / 'globe')) / 'clouds'
 BASE25 = 'https://storage.googleapis.com/ecmwf-open-data'
@@ -45,9 +45,12 @@ def wind700(run, step):
 
 def one(run, s):
     f = ecmwf._fetch_step(run, s)
-    chans = []
+    chans, i = [], ecmwf.STEPS.index(s)
     for L in ('low', 'mid', 'high'):                                               # 0.1°, rows 90N.., cols from 180°
-        c = f[L][:1800, :3600].reshape(900, 2, 1800, 2).mean(axis=(1, 3))          # 0.2°
+        a = f[L][:1800, :3600]
+        if any(ICON):                                                              # the mean of the two models, like the chances
+            a = (a + icon.clouds(*ICON, L, i, a, 90 - 0.1 * np.arange(1800), -180 + 0.1 * np.arange(3600))) / 2
+        c = a.reshape(900, 2, 1800, 2).mean(axis=(1, 3))          # 0.2°
         chans.append(np.clip(np.round(np.vstack([c, c[-1:]]) * 255), 0, 255).astype(np.uint8))
     # one JPEG per step, R = low, G = medium, B = high cloud cover; 4:4:4 so the layers don't bleed into each other
     Image.fromarray(np.stack(chans, -1), 'RGB').save(OUT / f'{s:03d}.jpg', quality=80, subsampling=0, optimize=True)
@@ -59,6 +62,7 @@ def one(run, s):
 
 
 run = ecmwf.run_from_env() or ecmwf.latest_run()   # build_data.py fixes one run for all scripts
+ICON = [icon.fetch(run, g) for g in ('world', 'europe')]
 OUT.mkdir(parents=True, exist_ok=True)
 for old in OUT.glob('*.png'):
     old.unlink()

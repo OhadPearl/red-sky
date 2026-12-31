@@ -35,7 +35,7 @@ jobs:
         run: python server/build_data.py
       - name: Assemble the site
         run: |
-          cp index.html map.html places.js intro.js skies.js sw.js manifest.webmanifest viewpoints.json terrain-worker.js privacy.html terms.html support.html spot.html legal.css red-sky.js site/
+          cp index.html map.html lang.js places.js evening.js share.js photo.js intro.js skies.js sw.js manifest.webmanifest manifest-en.webmanifest viewpoints.json terrain-worker.js privacy.html terms.html support.html spot.html legal.css red-sky.js site/
           cp -r icons places fonts skies vendor site/
           mkdir -p site/demo && cp demo/globe.html site/demo/
           touch site/.nojekyll

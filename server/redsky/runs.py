@@ -1,5 +1,6 @@
 """Which ECMWF runs are out, and where. Python's own library only, so that server/refresh.py needs no installation."""
 import datetime as dt
+import http.client
 import os
 import time
 import urllib.error
@@ -20,7 +21,7 @@ def _get(url, rng=None, tries=5):
             if e.code not in (429, 500, 502, 503, 504) or k == tries - 1:
                 raise
             time.sleep(2 ** k)
-        except (urllib.error.URLError, TimeoutError, ConnectionError):  # DNS hiccups and dropped connections
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError):  # DNS hiccups, connections dropped, also in the middle of a file
             if k == tries - 1:
                 raise
             time.sleep(2 ** k)

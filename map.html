@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
+<script src="lang.js?redsky-v99"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>God Mode · שמיים אדומים</title>
@@ -243,7 +244,7 @@ a.tog{color:inherit;text-decoration:none}
 .help{font-size:15px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:0}
 .dot{position:absolute;top:-3px;left:-3px;width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid var(--tip)}
 .sheet .box.sharebox{width:100%;max-width:400px;position:relative;padding:14px 14px 16px}
-#shareCv{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain;border-radius:20px;background:#17100d}
+#shareCv{display:block;width:auto;max-width:100%;height:auto;max-height:54dvh;margin:0 auto;border-radius:14px}
 .shareplace{display:flex;align-items:center;gap:8px;margin:12px 2px 4px;font-size:15px;color:var(--muted)}
 .shareplace input{flex:1;min-width:0;font:inherit;font-size:18px;color:var(--fg);background:transparent;border:0;border-bottom:1px dashed var(--line);padding:5px 2px}
 .shareplace input:focus{outline:none;border-bottom-color:var(--accent)}
@@ -283,6 +284,17 @@ select.chip{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px}
 @keyframes onward{50%{transform:translateX(-4px)}}
 .later.busy svg{animation:none;width:20px;height:20px}
 .later.busy::before{content:"";position:absolute;inset:2px;border-radius:50%;background:conic-gradient(#f8733a calc(var(--p)*1turn),rgba(255,236,210,.18) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+/* from left to right, in English */
+[dir=ltr] :is(.results button,.tapinfo .maplibregl-popup-content){text-align:left}[dir=ltr] .tapinfo .ti-go{margin:-2px -6px -2px 0}
+[dir=ltr] .pt-share{left:auto;right:15px}[dir=ltr] .sheet .x{left:auto;right:20px}[dir=ltr] #god a{padding:0 4px 0 0}[dir=ltr] #god a svg{order:-1}
+[dir=ltr] .sw::after{right:16px;left:2px;transition:left .13s ease-out,right .28s ease-out}
+[dir=ltr] :is(.tog,.first)[aria-checked="true"] .sw::after{right:2px;left:16px;transition:right .13s ease-out,left .28s ease-out}
+[dir=ltr] input[type=range]{direction:ltr}[dir=ltr] :is(.ev,.days span,.hours span){transform:translateX(-50%)}
+[dir=ltr] .knob{transform:translate(-50%,-50%) scale(var(--sx,1),var(--sy,1))}
+[dir=ltr] .knob .pl{scale:-1 1}
+[dir=ltr] .later{margin:36px 0 0 10px}[dir=ltr] .later svg{scale:-1 1}
+[dir=ltr] .wipe{-webkit-mask-image:linear-gradient(to right,#000 50%,transparent 0);mask-image:linear-gradient(to right,#000 50%,transparent 0);animation-name:wipeL;-webkit-mask-position:0 0;mask-position:0 0}
+@keyframes wipeL{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
 .later[hidden]{display:none}
 .tlwrap{flex:1 0 auto;--thumb:16px;--zoom:1;position:relative;min-width:calc(var(--days,6) * 150px * var(--zoom))}   /* ~150 px a day, so sunrise and sunset never crowd; --zoom for fine dragging */
 /* the play knob rides on the slider's thumb: tap plays or pauses, drag moves in time, hold for fine dragging */
@@ -485,6 +497,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
   <button class="first" id="godFirst" role="switch" aria-checked="false"><span>לפתוח תמיד ב־<span dir="ltr">God Mode</span></span><span class="sw"></span></button>
   <a href="./">חזרה<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m15.4 5-7 7 7 7"/></svg></a>
 </div>
+<script>trPage(document.getElementById('god'))</script>
 <script>
 // Stands before the libraries, so that it is there at once. null when the page was opened some other way (a shared link, a widget).
 // .load(0..1), .ready() and .fail(text) are told by the page as it loads; .opened resolves when the finger has come around and the map is ready.
@@ -512,7 +525,7 @@ const godGate = (() => {
   // God Mode first (redsky.godFirst): the app opens here, and the globe turns by itself as the world loads, with nothing to do
   let auto = false, part = 0; const TURN = tip.textContent;
   const prefers = on => { try{ if(on == null) return localStorage.getItem('redsky.godFirst') === 'true'; localStorage.setItem('redsky.godFirst', on); }catch(e){} return !!on; };
-  const byItself = on => { auto = on; touched = on; acc = 0; from = -Math.PI/2; last = null; tip.textContent = on ? 'רגע, העולם בדרך' : TURN; };
+  const byItself = on => { auto = on; touched = on; acc = 0; from = -Math.PI/2; last = null; tip.textContent = on ? tr('רגע, העולם בדרך', 'One moment, the world is on its way') : TURN; };
   first.setAttribute('aria-checked', prefers()); if(prefers()) byItself(true);
   first.onclick = () => { if(done) return; const on = first.getAttribute('aria-checked') !== 'true'; prefers(on); first.setAttribute('aria-checked', on); if(!on && auto && !failed) byItself(false); };      // switched on: from the next opening
   again.onclick = () => location.reload();
@@ -548,12 +561,12 @@ const godGate = (() => {
     const hx = X + Math.cos(end)*q, hy = Y + Math.sin(end)*q, pulse = done && !still ? 1 + .15*Math.sin(t*6) : 1; c.fillStyle = '#fff'; c.beginPath(); c.arc(hx, hy, (last == null ? 15 : 18)*pulse, 0, T); c.fill(); c.globalAlpha = 1;
   }
   // What an opening downloads in all, also after the map is open: the chances (4 MB), the clouds of the bar's days (17 to 20) and the map itself (2 to 3)
-  const SIZE = '(הורדה של כ־25 מגה)'; ld.textContent = 'טוען ' + SIZE;
+  const SIZE = tr('(הורדה של כ־25 מגה)', '(a download of about 25 MB)'); ld.textContent = tr('טוען ', 'Loading ') + SIZE;
   const buzz = n => { try{ haptic(n); }catch(e){} };      // the page's own; not there yet in the first moments
   function turn(d){
     if(done || failed || auto) return; touched = true; acc = Math.max(-T, Math.min(T, acc + d)); const k = Math.abs(acc)/T; cv.setAttribute('aria-valuenow', Math.round(k*100));
     const n = Math.floor(k*12); if(n > tick) buzz(1); tick = n;
-    if(k >= .985){ done = true; acc = Math.sign(acc)*T; buzz(2); if(!ready) tip.textContent = 'עוד רגע, העולם בדרך'; leave(); }
+    if(k >= .985){ done = true; acc = Math.sign(acc)*T; buzz(2); if(!ready) tip.textContent = tr('עוד רגע, העולם בדרך', 'Just a moment, the world is on its way'); leave(); }
   }
   function leave(){
     if(!done || !ready || box.classList.contains('out')) return;
@@ -568,7 +581,7 @@ const godGate = (() => {
   cv.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if(d){ e.preventDefault(); turn(d*T/12); } });
   cv.addEventListener('click', e => { if(e.detail === 0) turn(T); });      // a screen reader's tap
   addEventListener('resize', () => { if(!gone) size(); }); size(); requestAnimationFrame(draw);
-  return {opened, load(f){ part = f; if(!ready && !failed) ld.textContent = `טוען ${Math.min(99, Math.round(f*100))}% ${SIZE}`; }, ready(){ ready = true; ld.textContent = 'מוכן ' + SIZE; if(auto){ done = true; acc = T; } leave(); }, fail(x){ failed = true; tip.textContent = x; ld.textContent = ''; again.hidden = false; }};
+  return {opened, load(f){ part = f; if(!ready && !failed) ld.textContent = `${tr('טוען', 'Loading')} ${Math.min(99, Math.round(f*100))}% ${SIZE}`; }, ready(){ ready = true; ld.textContent = tr('מוכן ', 'Ready ') + SIZE; if(auto){ done = true; acc = T; } leave(); }, fail(x){ failed = true; tip.textContent = x; ld.textContent = ''; again.hidden = false; }};
 })();
 </script>
 <canvas id="space" aria-hidden="true"></canvas>
@@ -612,6 +625,7 @@ const godGate = (() => {
   <button class="tog" id="menuTour"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 1.8a7.3 7.3 0 0 0-7.3 7.3C4.7 14.7 12 22.4 12 22.4s7.3-7.7 7.3-13.3A7.3 7.3 0 0 0 12 1.8zM12 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/></svg></span><span class="nm">סיור מודרך</span></button>
   <button class="tog" id="menuShare"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.9" d="M12 14.6V3M8 6.6 12 2.6l4 4M8.4 9.8H6.4a1.8 1.8 0 0 0-1.8 1.8v7.6A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.8-1.8v-7.6a1.8 1.8 0 0 0-1.8-1.8h-2"/></svg></span><span class="nm">שיתוף התחזית</span></button>
   <a class="tog" id="menuGive" href="https://pay.grow.link/OTQ5ODc~66db581766da1b5d9f17e2fd050e1c4c-NDQ3OTM3OA" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 21S2.8 15.4 2.8 8.9A5 5 0 0 1 12 6.2a5 5 0 0 1 9.2 2.7C21.2 15.4 12 21 12 21z"/></svg></span><span class="nm">תמיכה בפרויקט</span></a>
+  <button class="tog" id="menuLang"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="9"/><path class="is" stroke-width="1.8" d="M3 12h18M12 3c-6 5.500-6 12.500 0 18M12 3c6 5.500 6 12.500 0 18"/></svg></span><span class="nm" lang="en"></span></button>
   <button class="tog" id="menuFirst" role="switch" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)"/><path fill="#fff" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg></span><span class="nm">לפתוח תמיד ב־<span dir="ltr">God Mode</span></span><span class="sw"></span></button>
 </div>
 
@@ -641,7 +655,7 @@ const godGate = (() => {
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="au0" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6bf7a8"/><stop offset=".35" stop-color="#35d6a6"/><stop offset=".68" stop-color="#8b74f0" stop-opacity=".85"/><stop offset="1" stop-color="#a06cf0" stop-opacity="0"/></linearGradient></defs><g fill="url(#au0)"><path d="M1.2 19.61h1.15v-14.68h-1.15z"/><path d="M2.28 20.37h1.15v-16.47h-1.15z"/><path d="M3.37 20.91h1.15v-13.99h-1.15z"/><path d="M4.45 21.18h1.15v-13.84h-1.15z"/><path d="M5.54 21.14h1.15v-15.79h-1.15z"/><path d="M6.62 20.79h1.15v-13.47h-1.15z"/><path d="M7.71 20.19h1.15v-11.39h-1.15z"/><path d="M8.79 19.39h1.15v-13.22h-1.15z"/><path d="M9.87 18.5h1.15v-12.34h-1.15z"/><path d="M10.96 17.62h1.15v-9.58h-1.15z"/><path d="M12.04 16.86h1.15v-11.24h-1.15z"/><path d="M13.13 16.31h1.15v-12.53h-1.15z"/><path d="M14.21 16.03h1.15v-10.32h-1.15z"/><path d="M15.29 16.05h1.15v-11.38h-1.15z"/><path d="M16.38 16.38h1.15v-14.34h-1.15z"/><path d="M17.46 16.98h1.15v-13.12h-1.15z"/><path d="M18.55 17.77h1.15v-12.79h-1.15z"/><path d="M19.63 18.66h1.15v-15.9h-1.15z"/><path d="M20.72 19.54h1.15v-15.51h-1.15z"/><path d="M21.8 20.31h1.15v-13.38h-1.15z"/></g><path d="M1.8 19.61L2.87 20.37L3.95 20.91L5.02 21.18L6.09 21.14L7.17 20.79L8.24 20.19L9.32 19.39L10.39 18.5L11.46 17.62L12.54 16.86L13.61 16.31L14.68 16.03L15.76 16.05L16.83 16.38L17.91 16.98L18.98 17.77L20.05 18.66L21.13 19.54L22.2 20.31" fill="none" stroke="#a4ffca" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>אורות הצפון</span></summary><div><p>הזוהר הירוק והאדום סביב הקטבים מופיע רק בחושך, ומצויר בגובה האמיתי שלו, מעל העננים.</p>
       <p>בשעה הקרובה הוא לפי מפת NOAA, ובהמשך הערכה לפי תחזית Kp לשלושה ימים. בנתוני הנקודה מופיע הסיכוי לראות אותו, ואם עננים מסתירים אותו.</p></div></details>
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 2.7a9.3 9.3 0 1 0 0 18.6 9.3 9.3 0 0 0 0-18.6zM12 6a1.4 1.4 0 1 1 0 2.8A1.4 1.4 0 0 1 12 6zM10.75 11.4a1.25 1.25 0 0 1 2.5 0v5.2a1.25 1.25 0 0 1-2.5 0z" fill-rule="evenodd"/></svg><span>מקורות, תנאים ויצירת קשר</span></summary><div><p id="runInfo">הדגמה.</p>
-      <p>תחזית עננים: ECMWF (נתונים פתוחים, CC BY 4.0). אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Mapbox, OpenFreeMap, OpenMapTiles, OpenStreetMap. גבהים: Mapterhorn (לפי המקורות שלו). שמות מקומות: GeoNames (CC BY 4.0) ו־OpenStreetMap (ODbL). נקודות תצפית: OpenStreetMap (ODbL).</p>
+      <p>תחזית עננים: ECMWF ו־Deutscher Wetterdienst ‏(נתונים פתוחים, CC BY 4.0), בעיבוד שלנו. אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Mapbox, OpenFreeMap, OpenMapTiles, OpenStreetMap. גבהים: Mapterhorn (לפי המקורות שלו). שמות מקומות: GeoNames (CC BY 4.0) ו־OpenStreetMap (ODbL). נקודות תצפית: OpenStreetMap (ODbL).</p>
       <p>זו הערכה מבוססת תחזית, לא הבטחה.</p>
       <p><a href="terms.html" target="_blank">תנאי שימוש</a> · <a href="privacy.html" target="_blank">מדיניות פרטיות</a> · <a href="mailto:ohadsai3@gmail.com">יצירת קשר</a></p></div></details>
     <button class="help" id="installBtn">התקנה בטלפון</button>
@@ -656,7 +670,7 @@ const godGate = (() => {
 </div>
 <div class="sheet" id="shareSheet" hidden>
   <div class="box sharebox">
-    <canvas id="shareCv" width="1080" height="1350" aria-label="כרטיס התחזית לשיתוף"></canvas>
+    <canvas id="shareCv" width="1080" height="1920" aria-label="כרטיס התחזית לשיתוף"></canvas>
     <button class="x" id="shareClose" aria-label="סגירה">×</button>
     <label class="shareplace"><span>מאיפה</span><input id="sharePlace" maxlength="60" placeholder="שם המקום"></label>
     <div class="sharetext" id="shareText"></div>
@@ -691,12 +705,15 @@ const godGate = (() => {
 </div>
 <div class="toast glass" id="toast" hidden></div>
 
+<script>trPage()</script>
 <!-- native config -->
 <script src="vendor/maplibre-gl@5.6.0/maplibre-gl.js"></script>
 <script src="vendor/maplibre-contour@0.2.0/index.min.js"></script>
 <script src="vendor/suncalc@1.9.0/suncalc.js"></script>
 <script src="vendor/tz-lookup@6.1.25/tz.js"></script>
 <script src="places.js?redsky-v99"></script>
+<script src="evening.js?redsky-v99"></script>
+<script src="share.js?redsky-v99"></script>
 <script>
 const $ = id => document.getElementById(id);
 const gateOpen = godGate ? godGate.opened : Promise.resolve();       // messages, hints and the location question wait for it
@@ -1314,10 +1331,10 @@ const OFM_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const THUMB_STREETS = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e9e6df"/><path d="M-2 28 42 12M8-2l8 44M30-2 24 42" stroke="#fff" stroke-width="4"/><path d="M-2 28 42 12" stroke="#f3c26b" stroke-width="2.4"/><rect x="18" y="20" width="9" height="7" fill="#b9d8a7"/><path d="M0 36q10-4 20 0t20 0v4H0z" fill="#9cc6e8"/></svg>');
 const THUMB_TOPO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#a47c55" stroke-width="1"><rect width="40" height="40" fill="#efece4" stroke="none"/><path d="M20 6c9 0 15 6 14 14s-8 14-16 13S5 26 6 18 12 6 20 6z"/><path d="M20 11c6 0 10 4 9 9s-5 9-10 8-9-5-8-10 4-7 9-7z"/><path d="M20 16c3 0 5 2 4 4s-3 4-5 3-3-2-3-4 2-3 4-3z" stroke-width="1.4"/><path d="M-2 34q12-6 22 2t22-4" stroke="#fff" stroke-width="2.4"/></svg>');
 const BASEMAPS = {
-  satellite: {name: 'לוויין', tiles: [mbSat('{z}', '{x}', '{y}').replace('https:', 'mbsat:')], tileSize: 512, maxzoom: 22, logo: true, thumb: mbSat(3, 4, 3),
+  satellite: {name: tr('לוויין', 'Satellite'), tiles: [mbSat('{z}', '{x}', '{y}').replace('https:', 'mbsat:')], tileSize: 512, maxzoom: 22, logo: true, thumb: mbSat(3, 4, 3),
     attribution: "<a href='https://www.mapbox.com/about/maps/' target='_blank'>© Mapbox</a> <a href='https://www.maxar.com/' target='_blank'>© Maxar</a>"},
-  streets: {name: 'רחובות', vector: true, thumb: THUMB_STREETS},
-  topo: {name: 'טופוגרפית', vector: true, topo: true, thumb: THUMB_TOPO}
+  streets: {name: tr('רחובות', 'Streets'), vector: true, thumb: THUMB_STREETS},
+  topo: {name: tr('טופוגרפית', 'Topographic'), vector: true, topo: true, thumb: THUMB_TOPO}
 };
 if(!MAPBOX_TOKEN) delete BASEMAPS.satellite;                  // the site's token works only on the site: the app needs its own
 let basemap = 'topo';                                         // every opening starts on the topographic map (added on load)
@@ -1398,7 +1415,7 @@ function setBasemap(k){
     baseLayers = layers.map(l => l.id); baseTries = 0;
   }).catch(() => {                                                // no answer: said once, and tried again while this map is still the chosen one
     if(basemap !== k || baseLayers.length) return;
-    if(!baseTries++) toast('המפה לא נטענה. מנסים שוב…'); if(baseTries < 10) setTimeout(() => { if(basemap === k && !baseLayers.length) setBasemap(k); }, 5000);
+    if(!baseTries++) toast(tr('המפה לא נטענה. מנסים שוב…', 'The map didn\'t load. Trying again…')); if(baseTries < 10) setTimeout(() => { if(basemap === k && !baseLayers.length) setBasemap(k); }, 5000);
   });
   buildMaps(); syncLogo();
 }
@@ -1414,17 +1431,20 @@ function vectorStyle(){
 // relief and contour lines under the roads and names.
 // The names of Israel's regions, our own list: [name, lat, lon, from this zoom, until this one]. The map's own data has none of them;
 // they stand instead of its area label there.
-const REGIONS = [['הגליל', 32.93, 35.36, 6, 8.6], ['הגולן', 33, 35.77, 6.6, 12], ['השומרון', 32.27, 35.3, 6, 12], ['יהודה', 31.52, 35.07, 6, 12], ['הנגב', 30.85, 34.78, 6, 9.4],
-  ['השרון', 32.31, 34.92, 7.4, 12], ['השפלה', 31.67, 34.88, 7.4, 12], ['הכרמל', 32.7, 35.04, 8, 12], ['עמק יזרעאל', 32.61, 35.27, 8, 12], ['בקעת הירדן', 32.08, 35.47, 7.8, 12], ['מדבר יהודה', 31.47, 35.31, 7.8, 12],
-  ['הערבה', 30.4, 35.13, 7, 12], ['הגליל העליון', 33.02, 35.4, 8.6, 12], ['הגליל התחתון', 32.79, 35.38, 8.6, 12], ['הנגב המערבי', 31.3, 34.5, 8, 12], ['הר הנגב', 30.5, 34.68, 7.8, 12]];
-const HE_NAME = ['coalesce', ['get', 'name:he'], ['get', 'name']];
+const REGIONS = [[tr('הגליל', 'Galilee'), 32.93, 35.36, 6, 8.6], [tr('הגולן', 'Golan'), 33, 35.77, 6.6, 12], [tr('השומרון', 'Samaria'), 32.27, 35.3, 6, 12], [tr('יהודה', 'Judea'), 31.52, 35.07, 6, 12], [tr('הנגב', 'Negev'), 30.85, 34.78, 6, 9.4],
+  [tr('השרון', 'Sharon'), 32.31, 34.92, 7.4, 12], [tr('השפלה', 'Shephelah'), 31.67, 34.88, 7.4, 12], [tr('הכרמל', 'Carmel'), 32.7, 35.04, 8, 12], [tr('עמק יזרעאל', 'Jezreel Valley'), 32.61, 35.27, 8, 12], [tr('בקעת הירדן', 'Jordan Valley'), 32.08, 35.47, 7.8, 12], [tr('מדבר יהודה', 'Judaean Desert'), 31.47, 35.31, 7.8, 12],
+  [tr('הערבה', 'Arava'), 30.4, 35.13, 7, 12], [tr('הגליל העליון', 'Upper Galilee'), 33.02, 35.4, 8.6, 12], [tr('הגליל התחתון', 'Lower Galilee'), 32.79, 35.38, 8.6, 12], [tr('הנגב המערבי', 'Western Negev'), 31.3, 34.5, 8, 12], [tr('הר הנגב', 'Negev Highlands'), 30.5, 34.68, 7.8, 12]];
+const HE_NAME = EN ? ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']] : ['coalesce', ['get', 'name:he'], ['get', 'name']];      // in the app's language
+const NO_TERRITORY = ['!', ['any', ...['alestin', 'פלסטינ', 'פלסטין', 'פלשתינ', 'فلسطين'].flatMap(w => ['name', 'name:he', 'name:en', 'name_en', 'name:latin'].map(k => ['in', w, ['coalesce', ['get', k], '']]))]];
 function vectorLayers(st, topo, rename){
   const ls = st.layers.map(l => {
     const o = {...l, id: 'base-' + l.id};
     if(l.source) o.source = rename[l.source] || 'base-' + l.source;
     const tf = l.layout && l.layout['text-field'];
     if(tf && JSON.stringify(tf).includes('name')) o.layout = {...l.layout, 'text-field': HE_NAME};
-    if(l['source-layer'] === 'place' && l.id.includes('country')) o.filter = ['all', l.filter, ['!=', ['get', 'iso_a2'], 'PS']];
+    // no name of a territory: only cities, towns and villages, and our own names of regions
+    const named = l.type === 'symbol' && l['source-layer'], town = ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'hamlet', 'suburb', 'neighbourhood', 'quarter', 'isolated_dwelling']]];
+    if(named) o.filter = ['all', ...(l.filter ? [l.filter] : []), ...(named === 'place' ? [['!=', ['get', 'iso_a2'], 'PS'], ['any', town, NO_TERRITORY]] : named === 'transportation' ? [] : [NO_TERRITORY])];
     return o;
   });
   const under = ls.findIndex(l => l.id === 'base-label_city');      // below the cities: where there is no room for both, the city stays
@@ -1732,19 +1752,19 @@ function requestView(p){
   setScan(p); const t0 = performance.now();
   const then = f => setTimeout(() => { if(viewFor !== key) return; setScan(null); f(); }, Math.max(0, SCAN_MIN - (performance.now() - t0)));      // another point meanwhile has its own
   tAsk({type: 'view', lat: p.lat, lon: p.lon}).then(v => then(() => { viewshed = v; viewShownAt = performance.now(); map.triggerRepaint(); }))
-    .catch(() => then(() => { viewFor = null; toast('לא הצלחנו לחשב את שדה הראייה. נסו שוב.', 2600); }));
+    .catch(() => then(() => { viewFor = null; toast(tr('לא הצלחנו לחשב את שדה הראייה. נסו שוב.', 'We couldn\'t work out the field of view. Please try again.'), 2600); }));
 }
 // one short line about the local horizon: does terrain hide the sun earlier (or does height show it longer)?
 function horizonLine(e){
   if(!e) return '';
   const j = localHorizon(point, e), set = e.mode === 'sunset';
-  if(!j.done) return 'מחשב את האופק…';
+  if(!j.done) return tr('מחשב את האופק…', 'Working out the horizon…');
   if(j.failed) return '';
-  if(j.tv == null) return `הרכס מסתיר את ה${set ? 'שקיעה' : 'זריחה'}`;
+  if(j.tv == null) return tr(`הרכס מסתיר את ה${sunWord(set)}`, `The ridge hides the ${sunWord(set)}`);
   const dm = Math.round((j.tv - e.t)/60);
-  if(Math.abs(dm) <= 1) return 'אופק פתוח';
-  if(set) return dm < 0 ? `השמש נעלמת מאחורי הרכס ב-${fmtTime(j.tv)} (${-dm} דק׳ מוקדם)` : `השמש נראית עד ${fmtTime(j.tv)} (${dm} דק׳ אחרי)`;
-  return dm > 0 ? `השמש מופיעה מעל הרכס ב-${fmtTime(j.tv)} (${dm} דק׳ אחרי)` : `השמש נראית כבר ב-${fmtTime(j.tv)} (${-dm} דק׳ לפני)`;
+  if(Math.abs(dm) <= 1) return tr('אופק פתוח', 'Open horizon');
+  if(set) return dm < 0 ? tr(`השמש נעלמת מאחורי הרכס ב-${fmtTime(j.tv)} (${-dm} דק׳ מוקדם)`, `The sun goes behind the ridge at ${fmtTime(j.tv)} (${-dm} min early)`) : tr(`השמש נראית עד ${fmtTime(j.tv)} (${dm} דק׳ אחרי)`, `The sun is seen until ${fmtTime(j.tv)} (${dm} min later)`);
+  return dm > 0 ? tr(`השמש מופיעה מעל הרכס ב-${fmtTime(j.tv)} (${dm} דק׳ אחרי)`, `The sun appears over the ridge at ${fmtTime(j.tv)} (${dm} min later)`) : tr(`השמש נראית כבר ב-${fmtTime(j.tv)} (${-dm} דק׳ לפני)`, `The sun is seen from ${fmtTime(j.tv)} (${-dm} min early)`);
 }
 
 /* ---------- time ---------- */
@@ -1752,7 +1772,8 @@ const slider = $('slider'), clock = $('clock');
 // Times are shown on the chosen point's own clock (its time zone, from tz-lookup); with no point, on the device's.
 const fmtCache = new Map();      // DEVICE_TZ, tzAt: places.js
 const ptTz = () => point && point.tz || DEVICE_TZ;
-function fmtOf(tz, opts){ const k = tz + JSON.stringify(opts); if(!fmtCache.has(k)) fmtCache.set(k, new Intl.DateTimeFormat(opts.locale || 'he-IL', {...opts, locale: undefined, timeZone: tz})); return fmtCache.get(k); }
+const sunWord = set => set ? tr('שקיעה', 'sunset') : tr('זריחה', 'sunrise'), sunWordUp = set => set ? tr('שקיעה', 'Sunset') : tr('זריחה', 'Sunrise');
+function fmtOf(tz, opts){ const k = tz + JSON.stringify(opts); if(!fmtCache.has(k)) fmtCache.set(k, new Intl.DateTimeFormat(opts.locale || LOCALE, {...opts, locale: undefined, timeZone: tz})); return fmtCache.get(k); }
 const fmtTime = (t, tz = ptTz()) => fmtOf(tz, {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(t*1000);
 const dayKey = (t, tz = ptTz()) => fmtOf(tz, {locale: 'en-CA', year: 'numeric', month: '2-digit', day: '2-digit'}).format(t*1000);   // 2026-12-11
 // seconds the zone is ahead of UTC at time t
@@ -1853,10 +1874,10 @@ function update(){
 const steady = hm => `<span class="tm" dir="ltr">${hm.replace(/\d/g, '<i>$&</i>')}</span>`;
 const setHTML = (id, h) => { const el = $(id); if(el._h !== h){ el._h = h; el.innerHTML = h; } };
 const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const ptLabel = () => { const f = favAt(point); return f ? f.name : point.name ? point.name.split(',')[0].trim() : point.naming ? '' : point.kind === 'me' ? 'המיקום שלי' : 'נקודה שנבחרה'; };
+const ptLabel = () => { const f = favAt(point); return f ? f.name : point.name ? point.name.split(',')[0].trim() : point.naming ? '' : point.kind === 'me' ? tr('המיקום שלי', 'My location') : tr('נקודה שנבחרה', 'Chosen spot'); };
 function renderHead(sel){
   toneTools(); if(!point) return;
-  const t = +slider.value, tz = ptTz(), off = tzOffset(t, tz) !== tzOffset(t, DEVICE_TZ), up = x => x.mode === 'sunrise' ? 'זריחה' : 'שקיעה', day = x => dayWord(x).replace(/^ביום/, 'יום');
+  const t = +slider.value, tz = ptTz(), off = tzOffset(t, tz) !== tzOffset(t, DEVICE_TZ), up = x => sunWord(x.mode !== 'sunrise'), day = x => dayWord(x).replace(/^ביום/, 'יום');
   // the point's clock; when it differs from the phone's, say which one it is
   // while the time runs: only the day and the hour, by ten minutes. A word that comes and goes, or a sunset's time that waits for it, would make it jump
   const when = (playing ? `${day(t)}, ${steady(fmtTime(Math.floor(t/600)*600))}` : sel ? `${day(sel.t)}, ${up(sel)} ${steady(fmtTime(sel.t))}` : `${day(t)}, ${steady(fmtTime(t))}`) + (off ? ` <small>${tzLabel(t, tz)}</small>` : '');
@@ -1918,7 +1939,7 @@ function setFull(on){
   if(NATIVE && window.Capacitor) Capacitor.nativePromise('SystemBars', on ? 'hide' : 'show', {}).catch(() => {});
   else if(on){ const d = document.documentElement; d.requestFullscreen && d.requestFullscreen().catch(() => {}); }
   else if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  if(on) toast('הקשה על המפה מחזירה את הכול', 2200); else $('toast').hidden = true;
+  if(on) toast(tr('הקשה על המפה מחזירה את הכול', 'Tap the map to bring everything back'), 2200); else $('toast').hidden = true;
 }
 document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement) setFull(false); });
 addEventListener('keydown', e => { if(e.key === 'Escape' && full) setFull(false); });
@@ -1935,7 +1956,8 @@ function renderPointSoon(){
 const sunIcon = up => up ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 13.4a5.8 5.8 0 0 1 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 16.2h19.6"/></svg>'
   : '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M6.2 10.6a5.8 5.8 0 0 0 11.6 0z"/><path class="is" stroke-width="1.8" d="M2.2 7.8h19.6"/></svg>';
 const at = t => (t - slider.min) / (slider.max - slider.min);
-const place = (el, t) => { el.style.right = `calc(var(--thumb)/2 + ${at(t)} * (100% - var(--thumb)))`; };
+const SIDE = tr('right', 'left'), OTHER = tr('left', 'right'), DIR = EN ? 1 : -1;      // where the bar begins, and which way later is
+const place = (el, t) => { el.style[SIDE] = `calc(var(--thumb)/2 + ${at(t)} * (100% - var(--thumb)))`; };
 let point = null, pointEvents = [], pointAll = [], pinMarker = null;      // the point's events: the ones on the bar, and all of the forecast
 
 // The bar covers the coming 48 hours, which is what is loaded; a button at its end adds the rest of the forecast
@@ -1947,7 +1969,7 @@ function setSpan(){
   if(point){ const a = min, z = allDays ? full : soon, days = eventsAt(point.lat, point.lon, true); for(const e of days) if(days.some(x => x.noon === e.noon && x.t >= a && x.t <= z)){ min = Math.min(min, Math.floor(e.t/300)*300 - 3600); if(z === full) full = Math.max(full, Math.ceil(e.t/300)*300 + 3600); else soon = Math.max(soon, Math.ceil(e.t/300)*300 + 3600); } }
   const more = full - soon >= 3*3600 && !allDays;
   slider.min = min; slider.max = more ? soon : full; $('tlwrap').style.setProperty('--days', ((slider.max - min)/86400).toFixed(2));
-  $('laterBtn').hidden = !more; if(more && !later){ const b = $('laterBtn'); b.title = 'הימים הבאים'; b.setAttribute('aria-label', `טעינת ${Math.round((full - soon)/3600)} השעות הבאות`); }
+  $('laterBtn').hidden = !more; if(more && !later){ const b = $('laterBtn'); b.title = tr('הימים הבאים', 'The next days'); b.setAttribute('aria-label', tr(`טעינת ${Math.round((full - soon)/3600)} השעות הבאות`, `Load the next ${Math.round((full - soon)/3600)} hours`)); }
 }
 // They are added when their clouds are here; until then the button shows how much has come.
 let later = null;
@@ -1964,17 +1986,17 @@ function laterStep(){
   const need = laterNeed(), got = need.filter(im => im.cloud && im.wind).length, failed = need.filter(im => im.timer);
   if(failed.length >= 3 || failed.some(im => im.tries > 1)) return laterFail();
   const b = $('laterBtn'), f = need.length ? got/need.length : 0;
-  b.style.setProperty('--p', f.toFixed(3)); b.setAttribute('aria-label', `טוען את שאר התחזית, ${Math.round(f*100)}%`);
+  b.style.setProperty('--p', f.toFixed(3)); b.setAttribute('aria-label', `${tr('טוען את שאר התחזית', 'Loading the rest of the forecast')}, ${Math.round(f*100)}%`);
   if(cloudIdx && got === need.length) setTimeout(laterDone, got ? 450 : 0);            // the full ring is seen for a moment
 }
 function laterIdle(){ later = null; const b = $('laterBtn'); b.classList.remove('busy'); b.removeAttribute('aria-busy'); setSpan(); }
-function laterFail(){ if(!later) return; laterIdle(); toast('הטעינה לא הצליחה. בדקו את החיבור ונסו שוב.'); }
+function laterFail(){ if(!later) return; laterIdle(); toast(tr('הטעינה לא הצליחה. בדקו את החיבור ונסו שוב.', 'Loading didn\'t work. Check your connection and try again.')); }
 function laterDone(){
   if(!later) return;
-  const end = +slider.max, sc = $('tlscroll'), b = $('laterBtn'), key = b.matches(':focus-visible'), seen = b.getBoundingClientRect().right > sc.getBoundingClientRect().left;
+  const end = +slider.max, sc = $('tlscroll'), b = $('laterBtn'), key = b.matches(':focus-visible'), seen = EN ? b.getBoundingClientRect().left < sc.getBoundingClientRect().right : b.getBoundingClientRect().right > sc.getBoundingClientRect().left;
   allDays = true; laterIdle(); buildBar(); update();
   const first = pointEvents.find(x => x.t > end); if(key && first) first.el.focus({preventScroll: true});
-  if(seen) sc.scrollTo({left: sc.scrollLeft - Math.min(180, sc.clientWidth/2), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});      // the new days come into view
+  if(seen) sc.scrollTo({left: sc.scrollLeft + DIR*Math.min(180, sc.clientWidth/2), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});      // the new days come into view
 }
 
 // every sunrise and sunset at lat/lon inside the forecast, with its score (null where there is no data)
@@ -1986,15 +2008,16 @@ function eventsAt(lat, lon, all){      // all: also those before and after the f
     ['sunrise','sunset'].forEach((mode, m) => {
       const t = times[mode].getTime()/1000;
       const out_ = t < meta.from || t > meta.to; if(!isFinite(t) || out_ && !all) return;
-      const b = out_ ? null : scoreNear(lat, lon, d*2 + m); out.push({t, mode, noon, v: b && b.v, from: b});
+      const b = out_ ? null : scoreNear(lat, lon, d*2 + m); out.push({t, mode, noon, k: d*2 + m, v: b && b.v, from: b});
     });
   }
   return out;
 }
+const evWord = (e, tz) => `${dayWord(e.t, tz)} ${tr('ב', '')}${sunWord(e.mode === 'sunset')}`;      // "מחר בשקיעה"
 const best = evs => evs.filter(e => e.v != null && e.t > Date.now()/1000).sort((a,b) => b.v - a.v)[0];
 // "היום", "מחר", "ביום שישי": by the calendar of the place (tz), not of the phone
 const dayWord = (t, tz = ptTz()) => { const diff = Math.round((Date.parse(dayKey(t, tz)) - Date.parse(dayKey(Date.now()/1000, tz)))/864e5);
-  return diff === 0 ? 'היום' : diff === 1 ? 'מחר' : 'ב' + fmtOf(tz, {weekday: 'long'}).format(t*1000); };
+  return diff === 0 ? tr('היום', 'Today') : diff === 1 ? tr('מחר', 'Tomorrow') : tr('ב', '') + fmtOf(tz, {weekday: 'long'}).format(t*1000); };
 
 // What the bar and the card are about. kind: 'pick' – a place someone chose, the only one with a pin; 'me' – nothing is chosen, so it is
 // where I am (the blue dot marks it); 'none' – nothing is chosen and I am nowhere to be found: Jerusalem, without a mark.
@@ -2022,7 +2045,7 @@ const picked = () => !!point && point.kind === 'pick';
 // no place chosen (how the map opens): where I am, or where the cards last found me
 function unpick(){
   const was = store.get('here', null), h = me.ll ? {lat: me.ll[0], lon: me.ll[1]} : was;
-  if(h && isFinite(h.lat)) setPoint(h.lat, h.lon, was && was.town && kmBetween(was, h) < 1 ? was.town : null, 'me'); else setPoint(32.08, 34.78, 'תל אביב', 'none');
+  if(h && isFinite(h.lat)) setPoint(h.lat, h.lon, was && was.town && kmBetween(was, h) < 1 ? was.town : null, 'me'); else setPoint(32.08, 34.78, tr('תל אביב', 'Tel Aviv'), 'none');
 }
 // the saved places on the map: a star each (the one with the pin on it has no star under it)
 let stars = [], starsKey = null;
@@ -2047,9 +2070,9 @@ function buildBar(){
     if(whole || list.some(e => e.t >= from && e.t <= to)){
       const s = document.createElement('span');
       // "היום, 3.12", then "שישי, 4.12", "שבת, 5.12"… (the place's solar day; "today" by the place's calendar)
-      const dd = new Date((noon + lon*240)*1000), dm = `${dd.getUTCDate()}.${dd.getUTCMonth() + 1}`;
+      const dd = new Date((noon + lon*240)*1000), dm = EN ? dd.toLocaleDateString(LOCALE, {day: 'numeric', month: 'short', timeZone: 'UTC'}) : `${dd.getUTCDate()}.${dd.getUTCMonth() + 1}`;
       const isToday = dd.toISOString().slice(0, 10) === dayKey(Date.now()/1000);
-      s.textContent = (isToday ? 'היום' : dd.toLocaleDateString('he-IL', {weekday: 'long', timeZone: 'UTC'}).replace(/^יום /, '')) + ', ' + dm;
+      s.textContent = (isToday ? tr('היום', 'Today') : dd.toLocaleDateString(LOCALE, {weekday: 'long', timeZone: 'UTC'}).replace(/^יום /, '')) + ', ' + dm;
       place(s, whole ? noon : (from + to)/2); days.appendChild(s);
     }
     if(mid > +slider.min && mid < +slider.max){ const sep = document.createElement('i'); sep.className = 'sep'; place(sep, mid); evs.appendChild(sep); }
@@ -2057,8 +2080,8 @@ function buildBar(){
   for(const e of list){
     const up = e.mode === 'sunrise', b = document.createElement('button'); b.className = 'ev'; b.style.setProperty('--i', pointEvents.length);
     b.innerHTML = (e.v ? '<i class="w"></i>' : '') + sunIcon(up) + `<span class="t">${fmtTime(e.t)}</span>`;
-    if(e.v != null){ b.style.setProperty('--c', e.v > 80 ? '#c43a1c' : e.v >= 30 ? '#dd5c29' : '#4b5a86'); b.style.setProperty('--v', Math.max(4, e.v) + '%'); b.title = `${up ? 'זריחה' : 'שקיעה'}: סיכוי ${e.v}%`; }
-    else { b.title = 'אין תחזית לזמן הזה'; b.classList.add('none'); }
+    if(e.v != null){ b.style.setProperty('--c', e.v > 80 ? '#c43a1c' : e.v >= 30 ? '#dd5c29' : '#4b5a86'); b.style.setProperty('--v', Math.max(4, e.v) + '%'); b.title = `${sunWordUp(!up)}: ${tr(`סיכוי ${e.v}%`, `${e.v}% chance`)}`; }
+    else { b.title = tr('אין תחזית לזמן הזה', 'No forecast for this time'); b.classList.add('none'); }
     b.setAttribute('aria-label', `${b.title}, ${dayWord(e.t)} ${fmtTime(e.t)}`);
     b.onclick = () => jumpTo(e); b.dataset.t = Math.round(e.t);
     evs.appendChild(b); pointEvents.push({...e, el: b});
@@ -2072,7 +2095,7 @@ function layoutEvents(){
   const w = $('tlwrap').clientWidth, thumb = 16, pos = pointEvents.map(e => thumb/2 + at(e.t)*(w - thumb));
   for(let pass = 0; pass < 4; pass++)
     for(let i = 1; i < pos.length; i++) if(pos[i] - pos[i-1] < MIN_GAP){ const m = (pos[i] + pos[i-1])/2; pos[i-1] = m - MIN_GAP/2; pos[i] = m + MIN_GAP/2; }
-  pointEvents.forEach((e, i) => { e.el.style.right = pos[i] + 'px'; });
+  pointEvents.forEach((e, i) => { e.el.style[SIDE] = pos[i] + 'px'; });
   pillAt = null; movePill(pointEvents.find(e => e.el.classList.contains('sel')), false);
 }
 // while playing, scroll the bar so the thumb stays in view (RTL: scrollLeft runs from 0 at the right to negative)
@@ -2080,7 +2103,7 @@ const TL_PAD = 14;                  // the bar's side padding (.tlscroll)
 function keepThumbInView(){
   const sc = $('tlscroll'), w0 = $('tlwrap').clientWidth, w = sc.scrollWidth, x = TL_PAD + 8 + at(+slider.value)*(w0 - 16);
   if(w <= sc.clientWidth){ sc.scrollLeft = 0; return; }
-  const to = -Math.max(0, Math.min(w - sc.clientWidth, x - sc.clientWidth/2)); sc.scrollLeft = to;
+  const to = DIR*Math.max(0, Math.min(w - sc.clientWidth, x - sc.clientWidth/2)); sc.scrollLeft = to;
   const rest = sc.scrollLeft - to; sc.firstElementChild.style.transform = Math.abs(rest) < 1 ? `translateX(${rest.toFixed(2)}px)` : '';      // a scroll stops at whole points: the rest of the way, so the bar glides
 }
 // jump to the sunrise or sunset itself: the sun's upper edge on a sea-level horizon (the time on the icon).
@@ -2097,10 +2120,10 @@ const pill = document.createElement('i'); pill.className = 'pill';
 let pillAt = null;
 function movePill(e, glide){
   if(!e){ pill.classList.remove('on'); pillAt = null; return; }
-  const x = parseFloat(e.el.style.right), w = $('evs').clientWidth;
+  const x = parseFloat(e.el.style[SIDE]), w = $('evs').clientWidth;
   if(x === pillAt) return;
-  pill.className = 'pill on' + (glide && pillAt != null ? (x > pillAt ? ' toL' : ' toR') : '');
-  pill.style.right = x - 26 + 'px'; pill.style.left = w - x - 26 + 'px'; pillAt = x;
+  pill.className = 'pill on' + (glide && pillAt != null ? (x > pillAt !== EN ? ' toL' : ' toR') : '');
+  pill.style[SIDE] = x - 26 + 'px'; pill.style[OTHER] = w - x - 26 + 'px'; pillAt = x;
 }
 function markSelected(){
   const t = +slider.value; let b = null;
@@ -2110,22 +2133,23 @@ function markSelected(){
   return b;
 }
 /* ---------- place names: our own list (places.js), no outside service ---------- */
-// A name for a chosen spot, as precise as can be: a viewpoint right there (within 400 m) by its name, or a named hill,
+// A name for a chosen spot, as precise as can be: a viewpoint right there (within 400 m) by its name in Hebrew (some of the others are names of shops), or a named hill,
 // park, beach or ruin; else the town, village or neighbourhood it is in (within 800 m), else "ליד" the nearest town or village.
 async function nameOf(lat, lon){
-  if(vps){ let best = null; for(const v of vps){ if(!v.n) continue; const d = kmBetween({lat, lon}, {lat: v.la, lon: v.lo}); if(d < 0.4 && (!best || d < best.d)) best = {d, n: v.n}; }
+  if(vps && !EN){ let best = null; for(const v of vps){ if(!hebrew.test(v.n)) continue; const d = kmBetween({lat, lon}, {lat: v.la, lon: v.lo}); if(d < 0.4 && (!best || d < best.d)) best = {d, n: v.n}; }
     if(best) return best.n; }
   let spot = null, near = null, town = null;
   for(const r of await placesNear(lat, lon)){
     const d = kmBetween({lat, lon}, {lat: r[1], lon: r[2]});
+    if(r[3] !== 0 && !known(r)) continue;      // a neighbourhood or a hill only if it has a Hebrew name; else the town or village
     if(r[3] === 2){ if(d < 0.4 && (!spot || d < spot.d)) spot = {d, n: r[0]}; continue; }
     if(!near || d < near.d) near = {d, n: r[0]};
     if(r[3] === 0 && (!town || d < town.d)) town = {d, n: r[0]};
   }
   if(spot) return spot.n;
   if(near && near.d < 0.8) return near.n;
-  if(town && town.d < 30) return 'ליד ' + town.n;
-  if(town) return `${Math.round(town.d)} ק״מ מ־${town.n}`;
+  if(town && town.d < 30) return nearName(town.n);
+  if(town) return tr(`${Math.round(town.d)} ק״מ מ־${town.n}`, `${Math.round(town.d)} km from ${town.n}`);
   return null;
 }
 // show the chosen spot's name, on top and in the search bar (unless someone is typing there)
@@ -2139,10 +2163,10 @@ function showPlace(){
 const pointMine = () => { const f = favAt(point); return f ? [{fav: f.id, name: f.name}] : point.listed ? mineOf(favs, {name: point.name, lat: point.lat, lon: point.lon}) : []; };
 // the star next to the name saves the chosen spot, or removes it (after a question)
 $('favStar').onclick = () => {
-  if(!point) return; if(point.kind === 'none') return toast('כדי לשמור מקום, בחרו אותו קודם במפה או בחיפוש', 2600);
+  if(!point) return; if(point.kind === 'none') return toast(tr('כדי לשמור מקום, בחרו אותו קודם במפה או בחיפוש', 'To save a place, first choose it on the map or in the search'), 2600);
   readFavs(); const l = pointMine(); if(l.length) return takeOut(l, l[0].name || ptLabel(), $('favStar'));
-  keepPlace(point.name ? point.name.split(',')[0] : 'מקום ' + (favs.length + 1), point.lat, point.lon);
-  toast('נשמר במקומות שלי', 1800); pop($('favStar')); haptic(1);
+  keepPlace(point.name ? point.name.split(',')[0] : tr('מקום ', 'Place ') + (favs.length + 1), point.lat, point.lon);
+  toast(tr('נשמר במקומות שלי', 'Saved to My places'), 1800); pop($('favStar')); haptic(1);
 };
 // a short "done" on the control itself
 function pop(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 550); }
@@ -2198,12 +2222,12 @@ function showTapInfo(lat, lon, name, vpId){
   if(!tapInfo) tapInfo = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10, className: 'tapinfo', maxWidth: '290px'});
   const seq = ++tapSeq, el = document.createElement('div');
   el.className = 'ti';
-  el.innerHTML = `<div class="ti-t"><b class="ti-n wait"></b><div class="ti-h"></div></div><button class="ti-go" title="בחירת הנקודה" aria-label="בחירת הנקודה">${ICON.pin}</button>`;
+  el.innerHTML = `<div class="ti-t"><b class="ti-n wait"></b><div class="ti-h"></div></div><button class="ti-go" title="${tr('בחירת הנקודה', 'Choose this spot')}" aria-label="${tr('בחירת הנקודה', 'Choose this spot')}">${ICON.pin}</button>`;
   el.querySelector('.ti-go').onclick = () => { tapInfo.remove(); haptic(1); chooseAt(lat, lon, name, vpId); };
   tapInfo.setLngLat([lon, lat]).setDOMContent(el).addTo(map);
   const set = (sel, txt) => { if(seq !== tapSeq) return; const x = el.querySelector(sel); x.textContent = txt; x.classList.remove('wait'); x.classList.add('wipe'); };
-  (name ? Promise.resolve(name) : nameOf(lat, lon)).then(n => set('.ti-n', n || 'נקודה במפה')).catch(() => set('.ti-n', 'נקודה במפה'));
-  tAsk({type: 'elev', lat, lon}).then(({h}) => { if(h != null) set('.ti-h', `גובה \u200E${Math.round(h)} מ׳`); }).catch(() => {});
+  (name ? Promise.resolve(name) : nameOf(lat, lon)).then(n => set('.ti-n', n || tr('נקודה במפה', 'A spot on the map'))).catch(() => set('.ti-n', tr('נקודה במפה', 'A spot on the map')));
+  tAsk({type: 'elev', lat, lon}).then(({h}) => { if(h != null) set('.ti-h', tr(`גובה \u200E${Math.round(h)} מ׳`, `Height ${Math.round(h)} m`)); }).catch(() => {});
 }
 // long press: choose the point. A press that moves (a drag of the map) doesn't count.
 (() => {
@@ -2268,6 +2292,7 @@ function growFrom(box, btn){
 function openSheet(id, btn){ const s = $(id), r = btn.getClientRects().length; s.hidden = false; if(r) growFrom(s.querySelector('.box'), btn); }
 $('layersBtn').onclick = () => openPanel('layers');
 $('menuBtn').onclick = () => openPanel('menu');
+$('menuLang').lastElementChild.textContent = tr('English', 'עברית'); $('menuLang').onclick = otherLang;
 $('menuTour').onclick = () => startTour();
 // the same choice as on the entry screen: which screen the app opens on from now on
 $('menuFirst').setAttribute('aria-checked', String(store.get('godFirst', false) === true));
@@ -2290,7 +2315,7 @@ function sideToggle(id, k, after){
   b.onclick = () => { show[k] = !show[k]; b.setAttribute('aria-pressed', String(show[k])); store.set('globeShow', show); if(after) after(); if(meta) update(); };
 }
 // the field of view never moves the map: it darkens what the point can't see, wherever the map is
-sideToggle('viewBtn', 'view', () => { if(point){ viewFor = null; requestView(point); if(show.view && point.kind === 'none') toast('כדי לראות שדה ראייה, בחרו נקודה או הפעילו את המיקום', 2800); } });
+sideToggle('viewBtn', 'view', () => { if(point){ viewFor = null; requestView(point); if(show.view && point.kind === 'none') toast(tr('כדי לראות שדה ראייה, בחרו נקודה או הפעילו את המיקום', 'To see a field of view, choose a spot or turn on your location'), 2800); } });
 $('pointBtn').onclick = $('clock').onclick = () => openPanel('point');
 $('favBtn').onclick = () => openPanel('fav');
 $('helpBtn').onclick = () => { closeCards(); openSheet('sheet', $('menuBtn')); };
@@ -2303,16 +2328,16 @@ function buildMaps(){
 }
 $('maps').onclick = e => { const b = e.target.closest('button'); if(b && b.dataset.k !== basemap) setBasemap(b.dataset.k); };
 const TOGGLES = [
-  {k:'red', name:'צבעי שקיעה על העננים', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i2" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.2) scale(.56)"/><path class="ig" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-1.3 4.6) scale(.84)"/></svg>'},
-  {k:'clouds', name:'עננים (מזום רחוק)', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.7 0) scale(1.06)"/></svg>'},
-  {k:'aurora', name:'אורות הצפון', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="au1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6bf7a8"/><stop offset=".35" stop-color="#35d6a6"/><stop offset=".68" stop-color="#8b74f0" stop-opacity=".85"/><stop offset="1" stop-color="#a06cf0" stop-opacity="0"/></linearGradient></defs><g fill="url(#au1)"><path d="M1.2 19.61h1.15v-14.68h-1.15z"/><path d="M2.28 20.37h1.15v-16.47h-1.15z"/><path d="M3.37 20.91h1.15v-13.99h-1.15z"/><path d="M4.45 21.18h1.15v-13.84h-1.15z"/><path d="M5.54 21.14h1.15v-15.79h-1.15z"/><path d="M6.62 20.79h1.15v-13.47h-1.15z"/><path d="M7.71 20.19h1.15v-11.39h-1.15z"/><path d="M8.79 19.39h1.15v-13.22h-1.15z"/><path d="M9.87 18.5h1.15v-12.34h-1.15z"/><path d="M10.96 17.62h1.15v-9.58h-1.15z"/><path d="M12.04 16.86h1.15v-11.24h-1.15z"/><path d="M13.13 16.31h1.15v-12.53h-1.15z"/><path d="M14.21 16.03h1.15v-10.32h-1.15z"/><path d="M15.29 16.05h1.15v-11.38h-1.15z"/><path d="M16.38 16.38h1.15v-14.34h-1.15z"/><path d="M17.46 16.98h1.15v-13.12h-1.15z"/><path d="M18.55 17.77h1.15v-12.79h-1.15z"/><path d="M19.63 18.66h1.15v-15.9h-1.15z"/><path d="M20.72 19.54h1.15v-15.51h-1.15z"/><path d="M21.8 20.31h1.15v-13.38h-1.15z"/></g><path d="M1.8 19.61L2.87 20.37L3.95 20.91L5.02 21.18L6.09 21.14L7.17 20.79L8.24 20.19L9.32 19.39L10.39 18.5L11.46 17.62L12.54 16.86L13.61 16.31L14.68 16.03L15.76 16.05L16.83 16.38L17.91 16.98L18.98 17.77L20.05 18.66L21.13 19.54L22.2 20.31" fill="none" stroke="#a4ffca" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
-  {k:'terrain', name:'צללי הרים (מזום קרוב)', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i2" d="M1.6 19.6 7.8 6.6c.6-1.3 2-1.3 2.7 0l2.7 5 1.2-1.4c.7-.8 1.7-.7 2.3.2l6 9.2z"/><path class="ig" d="M3.2 19.6l4.7-5.9c.6-.8 1.6-.8 2.2 0l2 2.5 1.5-1.3c.6-.6 1.5-.5 2 .1l4.2 4.6z"/></svg>'},
-  {k:'vp', name:'נקודות תצפית (מזום קרוב)', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.9" cx="12" cy="12" r="2.4"/><path class="is" stroke-width="1.9" d="M7.7 7.4a6.4 6.4 0 0 0 0 9.2M16.3 7.4a6.4 6.4 0 0 1 0 9.2M4.3 4.6a10.5 10.5 0 0 0 0 14.8M19.7 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>'},
-  {k:'night', name:'יום ולילה', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M9.08 5.07A8.4 8.4 0 1 0 18.40 15.23A7.1 7.1 0 0 1 9.08 5.07z"/><circle class="ig" cx="16.9" cy="7.6" r="4.8"/></svg>'},
+  {k:'red', name:tr('צבעי שקיעה על העננים', 'Sunset colours on the clouds'), icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i2" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.2) scale(.56)"/><path class="ig" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-1.3 4.6) scale(.84)"/></svg>'},
+  {k:'clouds', name:tr('עננים (מזום רחוק)', 'Clouds (when zoomed out)'), icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.7 0) scale(1.06)"/></svg>'},
+  {k:'aurora', name:tr('אורות הצפון', 'Northern lights'), icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="au1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6bf7a8"/><stop offset=".35" stop-color="#35d6a6"/><stop offset=".68" stop-color="#8b74f0" stop-opacity=".85"/><stop offset="1" stop-color="#a06cf0" stop-opacity="0"/></linearGradient></defs><g fill="url(#au1)"><path d="M1.2 19.61h1.15v-14.68h-1.15z"/><path d="M2.28 20.37h1.15v-16.47h-1.15z"/><path d="M3.37 20.91h1.15v-13.99h-1.15z"/><path d="M4.45 21.18h1.15v-13.84h-1.15z"/><path d="M5.54 21.14h1.15v-15.79h-1.15z"/><path d="M6.62 20.79h1.15v-13.47h-1.15z"/><path d="M7.71 20.19h1.15v-11.39h-1.15z"/><path d="M8.79 19.39h1.15v-13.22h-1.15z"/><path d="M9.87 18.5h1.15v-12.34h-1.15z"/><path d="M10.96 17.62h1.15v-9.58h-1.15z"/><path d="M12.04 16.86h1.15v-11.24h-1.15z"/><path d="M13.13 16.31h1.15v-12.53h-1.15z"/><path d="M14.21 16.03h1.15v-10.32h-1.15z"/><path d="M15.29 16.05h1.15v-11.38h-1.15z"/><path d="M16.38 16.38h1.15v-14.34h-1.15z"/><path d="M17.46 16.98h1.15v-13.12h-1.15z"/><path d="M18.55 17.77h1.15v-12.79h-1.15z"/><path d="M19.63 18.66h1.15v-15.9h-1.15z"/><path d="M20.72 19.54h1.15v-15.51h-1.15z"/><path d="M21.8 20.31h1.15v-13.38h-1.15z"/></g><path d="M1.8 19.61L2.87 20.37L3.95 20.91L5.02 21.18L6.09 21.14L7.17 20.79L8.24 20.19L9.32 19.39L10.39 18.5L11.46 17.62L12.54 16.86L13.61 16.31L14.68 16.03L15.76 16.05L16.83 16.38L17.91 16.98L18.98 17.77L20.05 18.66L21.13 19.54L22.2 20.31" fill="none" stroke="#a4ffca" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  {k:'terrain', name:tr('צללי הרים (מזום קרוב)', 'Mountain shadows (when zoomed in)'), icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i2" d="M1.6 19.6 7.8 6.6c.6-1.3 2-1.3 2.7 0l2.7 5 1.2-1.4c.7-.8 1.7-.7 2.3.2l6 9.2z"/><path class="ig" d="M3.2 19.6l4.7-5.9c.6-.8 1.6-.8 2.2 0l2 2.5 1.5-1.3c.6-.6 1.5-.5 2 .1l4.2 4.6z"/></svg>'},
+  {k:'vp', name:tr('נקודות תצפית (מזום קרוב)', 'Viewpoints (when zoomed in)'), icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.9" cx="12" cy="12" r="2.4"/><path class="is" stroke-width="1.9" d="M7.7 7.4a6.4 6.4 0 0 0 0 9.2M16.3 7.4a6.4 6.4 0 0 1 0 9.2M4.3 4.6a10.5 10.5 0 0 0 0 14.8M19.7 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>'},
+  {k:'night', name:tr('יום ולילה', 'Day and night'), icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M9.08 5.07A8.4 8.4 0 1 0 18.40 15.23A7.1 7.1 0 0 1 9.08 5.07z"/><circle class="ig" cx="16.9" cy="7.6" r="4.8"/></svg>'},
 ];
 $('toggles').innerHTML = TOGGLES.map(t => `<button class="tog" role="switch" data-k="${t.k}" aria-checked="${show[t.k]}">
   <span class="ic">${t.icon}</span>
-  <span class="nm">${t.name}</span><span class="sw"></span></button>${t.k === 'clouds' ? `<div class="alts" role="group" aria-label="גובה העננים">${[['high', 'גבוהים'], ['mid', 'בינוניים'], ['low', 'נמוכים']].map(([k, n]) => `<button data-alt="${k}" aria-pressed="${show[k]}">${n}</button>`).join('')}</div>` : ''}`).join('');
+  <span class="nm">${t.name}</span><span class="sw"></span></button>${t.k === 'clouds' ? `<div class="alts" role="group" aria-label="${tr('גובה העננים', 'Cloud height')}">${[['high', tr('גבוהים', 'High')], ['mid', tr('בינוניים', 'Middle')], ['low', tr('נמוכים', 'Low')]].map(([k, n]) => `<button data-alt="${k}" aria-pressed="${show[k]}">${n}</button>`).join('')}</div>` : ''}`).join('');
 $('toggles').onclick = e => { const h = e.target.closest('[data-alt]'); if(h){ const k = h.dataset.alt; show[k] = !show[k]; h.setAttribute('aria-pressed', String(show[k])); store.set('globeShow', show); if(meta) update(); return; }
   const b = e.target.closest('.tog'); if(!b) return; const k = b.dataset.k; show[k] = !show[k];
   b.setAttribute('aria-checked', String(show[k])); store.set('globeShow', show); if(k === 'vp') for(const id of ['vp-named', 'vp-rest']) if(map.getLayer(id)) map.setLayoutProperty(id, 'visibility', show.vp ? 'visible' : 'none'); if(meta) update(); };
@@ -2328,7 +2353,7 @@ async function tellWidget(){
   if(!NATIVE) return;
   // the same list, ids and place of mine as the cards send (places.js)
   // where I am now, if the map knows it; else the last place the cards found. Its name: as on my card
-  const was = store.get('here', null), here = me.ll ? {id: 'here', name: 'המיקום שלי', lat: me.ll[0], lon: me.ll[1], tz: DEVICE_TZ} : was;
+  const was = store.get('here', null), here = me.ll ? {id: 'here', name: tr('המיקום שלי', 'My location'), lat: me.ll[0], lon: me.ll[1], tz: DEVICE_TZ} : was;
   if(here && here !== was){
     const near = [was, townOf].find(p => p && p.town && kmBetween(p, here) < 1);
     here.town = near ? near.town : await townAt(here.lat, here.lon).catch(() => null); townOf = here;
@@ -2359,7 +2384,7 @@ function auroraLine(){
     if(sunAltAt(point.lat, point.lon, tt) > -10) continue;
     const pp = auroraChance(point.lat, point.lon, tt); if(pp != null && (!bestN || pp > bestN.p)) bestN = {t: tt, p: pp}; }
   if(!bestN) return '';
-  return `<div class="fact"><span class="ic" style="color:#3fd68a">${ICON.aurora}</span><span>אורות הצפון <b>${Math.round(bestN.p)}%</b> · ב-${fmtTime(bestN.t)}</span></div>`;
+  return `<div class="fact"><span class="ic" style="color:#3fd68a">${ICON.aurora}</span><span>${tr('אורות הצפון', 'Northern lights')} <b>${Math.round(bestN.p)}%</b> · ${tr('ב-', 'at ')}${fmtTime(bestN.t)}</span></div>`;
 }
 const ICON = {
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 1.8a7.3 7.3 0 0 0-7.3 7.3C4.7 14.7 12 22.4 12 22.4s7.3-7.7 7.3-13.3A7.3 7.3 0 0 0 12 1.8zM12 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/></svg>',
@@ -2372,20 +2397,21 @@ const ICON = {
 // The point card: the chance at the sunrise or sunset on the bar, big; then a few short facts with icons.
 function renderPoint(){
   const el = $('pointPanel');
-  if(!point){ el.innerHTML = '<div class="empty">כדי לבחור נקודה, הקישו על המפה ואז על הסיכה האדומה, או חפשו מקום.</div>'; return; }
+  if(!point){ el.innerHTML = `<div class="empty">${tr('כדי לבחור נקודה, הקישו על המפה ואז על הסיכה האדומה, או חפשו מקום.', 'To choose a spot, tap the map and then the red pin, or search for a place.')}</div>`; return; }
   const sel = markSelected(), list = pointEvents;
   const e = sel || list.find(x => x.t > +slider.value) || list[list.length-1], bb = best(pointAll), fav = favAt(point);
-  const word = x => `${dayWord(x.t)} ב${x.mode === 'sunset' ? 'שקיעה' : 'זריחה'}`;
+  const word = x => evWord(x);
   const col = v => v >= 55 ? 'var(--good)' : v >= 30 ? 'var(--mid)' : 'var(--muted)';
   const facts = [];
-  if(e && e.v != null && e.v >= 10){ const pk = peakColour(point, e); facts.push([ICON.peak, `שיא הצבע <b>${fmtTime(pk.t)}</b>`]); }
+  const s = e ? sunChance(point, e) : null, hid = !!e && s != null && sunHidden(point, e), kindOf = e ? Evening.kind(s, e.v, e.mode === 'sunset', hid) : '';
+  if(e && e.v != null) for(const [ic, words, hour, pc] of Evening.lines(e.t, e.mode === 'sunset', s, e.v, hid, peakColour(point, e), fmtTime)) if(ic === Evening.RED ? e.v >= 10 : s != null && !hid) facts.push([ic, `${words}${hour ? ` <b>${hour}</b>` : ''}${ic === Evening.SUN && pc ? ` · <b>${pc}</b>` : ''}`]);
   const hz = horizonLine(e); if(hz) facts.push([ICON.ridge, hz]);
-  if(bb && (!e || bb.t !== e.t)) facts.push([ICON.best, `הכי טוב: ${word(bb)} <b${bb.v > 80 ? ' class="tag80"' : ''} style="color:${col(bb.v)}">${bb.v}%</b>`]);
-  el.innerHTML = `<button class="pt-share" id="shareBtn" title="שיתוף" aria-label="שיתוף">${ICON.share}</button>
+  if(bb && (!e || bb.t !== e.t)) facts.push([ICON.best, `${tr('הכי טוב', 'Best')}: ${word(bb)} <b${bb.v > 80 ? ' class="tag80"' : ''} style="color:${col(bb.v)}">${bb.v}%</b>`]);
+  el.innerHTML = `<button class="pt-share" id="shareBtn" title="${tr('שיתוף', 'Share')}" aria-label="${tr('שיתוף', 'Share')}">${ICON.share}</button>
     ${e ? `<div class="pt-head"><span class="score${e.v > 80 ? ' tag80' : ''}" style="color:${e.v == null ? 'var(--muted)' : col(e.v)}">${e.v == null ? '–' : e.v + '<small>%</small>'}</span>
-      <span class="pt-when">${chanceWord(e.v)}<br><small>${sel ? 'לשמיים אדומים' : `${word(e)}, ${fmtTime(e.t)}`}</small></span></div>`
-      : '<div class="empty" style="margin-top:10px">אין זריחה או שקיעה בטווח התחזית כאן.</div>'}
-    <div class="facts">${facts.map(([ic, t]) => `<div class="fact"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}${auroraLine()}</div>${point.kind === 'none' ? '<button class="help" id="noPlace">להצגת התחזית במיקום שלי</button>' : ''}`;
+      <span class="pt-when">${s != null ? kindOf : chanceWord(e.v)}<br><small>${sel ? (s != null ? tr('סיכוי לשמיים אדומים', 'chance of a red sky') : tr('לשמיים אדומים', 'of a red sky')) : `${word(e)}, ${fmtTime(e.t)}`}</small></span></div>`
+      : `<div class="empty" style="margin-top:10px">${tr('אין זריחה או שקיעה בטווח התחזית כאן.', 'No sunrise or sunset here within the forecast.')}</div>`}
+    <div class="facts">${facts.map(([ic, t]) => `<div class="fact"><span class="ic">${ic}</span><span>${t}</span></div>`).join('')}${auroraLine()}</div>${point.kind === 'none' ? `<button class="help" id="noPlace">${tr('להצגת התחזית במיקום שלי', 'Show the forecast at my location')}</button>` : ''}`;
   $('shareBtn').onclick = openShare;
   if(point.kind === 'none') $('noPlace').onclick = () => $('locate').click();
   if(typeT0) typeInfo();
@@ -2415,14 +2441,14 @@ function typeInfo(){
 }
 function renderFavs(){
   const el = $('favPanel');
-  if(!favs.length){ el.innerHTML = '<h3>המקומות שלי</h3><div class="empty">עוד לא שמרתם מקומות. בחרו נקודה ולחצו על הכוכב שליד שם המקום.</div>'; return; }
-  el.innerHTML = '<h3>המקומות שלי</h3>' + favs.map(f => {
+  if(!favs.length){ el.innerHTML = `<h3>${tr('המקומות שלי', 'My places')}</h3><div class="empty">${tr('עוד לא שמרתם מקומות. בחרו נקודה ולחצו על הכוכב שליד שם המקום.', 'No saved places yet. Choose a spot and tap the star beside its name.')}</div>`; return; }
+  el.innerHTML = `<h3>${tr('המקומות שלי', 'My places')}</h3>` + favs.map(f => {
     const list = eventsAt(f.lat, f.lng), bb = best(list), tz = tzAt(f.lat, f.lng), now = Date.now()/1000;
-    const strip = list.map(e => `<i title="${dayWord(e.t, tz)}, ${e.mode==='sunset'?'שקיעה':'זריחה'} ${e.v ?? '–'}%" style="${e.v>15?'background:'+rgbaOf(e.v):''}${e.t<Date.now()/1000?';opacity:.35':''}"></i>`).join('');
+    const strip = list.map(e => `<i title="${dayWord(e.t, tz)}, ${sunWord(e.mode === 'sunset')} ${e.v ?? '–'}%" style="${e.v>15?'background:'+rgbaOf(e.v):''}${e.t<Date.now()/1000?';opacity:.35':''}"></i>`).join('');
     return `<div class="fav"><button class="go" data-id="${f.id}"><span class="nm"></span><span class="strip">${strip}</span>
-      <span class="best">${bb ? `הכי טוב: ${dayWord(bb.t, tz)} ב${bb.mode==='sunset'?'שקיעה':'זריחה'} ב-${fmtTime(bb.t, tz)} <b${bb.v > 80 ? ' class="tag80"' : ''}>${bb.v}%</b>` : 'אין תחזית'}</span>
-      <span class="ftz">עכשיו שם ${fmtTime(now, tz)} · ${tzLabel(now, tz)}</span></button>
-      <button class="del" data-del="${f.id}" aria-pressed="true" aria-label="הסרה מהמקומות שלי" title="הסרה">${STAR}</button></div>`;
+      <span class="best">${bb ? `${tr('הכי טוב', 'Best')}: ${evWord(bb, tz)} ${tr('ב-', 'at ')}${fmtTime(bb.t, tz)} <b${bb.v > 80 ? ' class="tag80"' : ''}>${bb.v}%</b>` : tr('אין תחזית', 'No forecast')}</span>
+      <span class="ftz">${tr('עכשיו שם', 'Now there')} ${fmtTime(now, tz)} · ${tzLabel(now, tz)}</span></button>
+      <button class="del" data-del="${f.id}" aria-pressed="true" aria-label="${tr('הסרה מהמקומות שלי', 'Remove from My places')}" title="${tr('הסרה', 'Remove')}">${STAR}</button></div>`;
   }).join('');
   [...el.querySelectorAll('.go .nm')].forEach((n,i) => n.textContent = favs[i].name);   // user text: set safely
 }
@@ -2438,7 +2464,7 @@ async function removeFav(id, star){ const f = favs.find(x => x.id === id); if(f)
 async function takeOut(list, name, star){
   haptic(.4); star.setAttribute('aria-pressed', 'false');
   if(!await sureToRemove(name)){ star.setAttribute('aria-pressed', 'true'); return false; }
-  haptic(.6); readFavs(); favs = without(favs, list); afterFavs(); toast('הוסר מהמקומות שלי', 1800); return true;
+  haptic(.6); readFavs(); favs = without(favs, list); afterFavs(); toast(tr('הוסר מהמקומות שלי', 'Removed from My places'), 1800); return true;
 }
 function keepPlace(name, lat, lon){ readFavs(); favs.push({id: Date.now(), name, lat: +lat.toFixed(5), lng: +lon.toFixed(5)}); afterFavs(); }
 function afterFavs(){ saveFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); if(!$('pointPanel').hidden) renderPoint(); }
@@ -2450,25 +2476,26 @@ async function suggest(q, all){
   try{
     const c = map.getCenter(), at = {lat: c.lat, lon: c.lng}, fq = fold(q);
     // the search list (towns of 15,000+ and every place in Israel), plus the small places around the middle of the map
-    const [rows, local] = await Promise.all([loadSearch(), placesNear(c.lat, c.lng)]);
+    const [rows, local] = await Promise.all([searchAll(fq), placesNear(c.lat, c.lng)]);
     if(my !== sugN) return;
     const found = [], seen = new Set();
     const add = (p, sc) => { const key = p.n + '|' + p.lat.toFixed(2) + p.lon.toFixed(2); if(seen.has(key)) return; seen.add(key);
       found.push({p, sc, d: kmBetween(at, p)}); };
-    for(const p of rows){ const sc = placeScore(fq, p); if(sc) add(p, sc); }
+    for(const [sc, p] of matches(fq, rows)) add(p, sc);
     for(const r of local){ const sc = matchScore(fq, fold(r[0])); if(sc) add({n: r[0], lat: r[1], lon: r[2], cc: '', pop: 0}, sc); }
     // best match first; among equal matches, big towns and near places first
-    found.sort((x, y) => y.sc - x.sc || (Math.log10(y.p.pop + 10) - y.d/300) - (Math.log10(x.p.pop + 10) - x.d/300));
+    const rank = f => Math.log10(f.p.pop + 10) + (f.p.known || -f.d/300);      // among equal matches: large and near; the well-known far places (MORE) wherever they are
+    found.sort((x, y) => y.sc - x.sc || rank(y) - rank(x));
     const box = $('results'); box.innerHTML = '';
-    if(!found.length && all){ const n = document.createElement('div'); n.className = 'none'; n.textContent = 'לא נמצאו תוצאות'; box.append(n); }
+    if(!found.length && all){ const n = document.createElement('div'); n.className = 'none'; n.textContent = tr('לא נמצאו תוצאות', 'No results'); box.append(n); }
     for(const {p, d} of found.slice(0, 6)){
       const row = document.createElement('div'), btn = document.createElement('button'), st = document.createElement('button'); row.className = 'hr'; btn.type = st.type = 'button';
-      const at = {name: p.n, lat: p.lat, lon: p.lon}, mark = () => { const on = mineOf(favs, at).length > 0; st.setAttribute('aria-pressed', on); st.setAttribute('aria-label', on ? `הסרת ${p.n} מהמקומות שלי` : `שמירת ${p.n} במקומות שלי`); };
+      const at = {name: p.n, lat: p.lat, lon: p.lon}, mark = () => { const on = mineOf(favs, at).length > 0; st.setAttribute('aria-pressed', on); st.setAttribute('aria-label', on ? tr(`הסרת ${p.n} מהמקומות שלי`, `Remove ${p.n} from My places`) : tr(`שמירת ${p.n} במקומות שלי`, `Save ${p.n} to My places`)); };
       st.className = 'st'; st.innerHTML = STAR; mark();
       // the star saves the place, or takes it out, and the list stays open
       st.onclick = async () => { readFavs(); const l = mineOf(favs, at); if(l.length) await takeOut(l, p.n, st); else { keepPlace(p.n, p.lat, p.lon); haptic(1); } mark(); };
       const t = document.createElement('span'); t.textContent = p.n;
-      const sm = document.createElement('small'); sm.textContent = country(p.cc) || (d < 60 ? `${Math.round(d)} ק״מ ממרכז המפה` : ''); btn.append(t, sm);
+      const sm = document.createElement('small'); sm.textContent = whereIs(p) || (d < 60 ? tr(`${Math.round(d)} ק״מ ממרכז המפה`, `${Math.round(d)} km from the middle of the map`) : ''); btn.append(t, sm);
       btn.onclick = () => {
         $('searchIn').value = p.n; endSearch();
         setPoint(p.lat, p.lon, p.n); point.listed = true; showPlace();
@@ -2477,7 +2504,7 @@ async function suggest(q, all){
       row.append(btn, st); box.append(row);
     }
     box.hidden = !box.children.length;
-  }catch(err){ if(all) toast('החיפוש לא הצליח'); }
+  }catch(err){ if(all) toast(tr('החיפוש לא הצליח', 'The search didn\'t work')); }
 }
 $('searchIn').addEventListener('input', e => { const q = e.target.value.trim(); $('searchClr').hidden = !q;
   clearTimeout(sugT); if(q.length < 2){ sugN++; $('results').hidden = true; return; } sugT = setTimeout(() => suggest(q, false), 250); });
@@ -2533,11 +2560,11 @@ function watchMe(onFirst, ask = !store.get('here', null)){      // ask: permissi
     drawMe(); const f = me.first; me.first = null; if(f) f(me.ll);
     else if(point && !picked() && (point.kind === 'none' || kmBetween(point, {lat: me.ll[0], lon: me.ll[1]}) > 1)){ unpick(); update(); }      // nothing is chosen: the numbers go along with me
   }, err => { if(!NATIVE && !me.first && err && err.code !== 1) return;      // found before and lost for a moment (indoors): the watch goes on by itself
-    if(me.first && !(err && err.message === 'not asked')) toast(!NATIVE && err && err.code === 1 ? 'אין גישה למיקום. אפשר לאשר אותה בהגדרות הדפדפן, או לבחור נקודה בחיפוש או בהקשה על המפה.' : 'לא הצלחנו לאתר את המיקום', 6000); geo.clearWatch(me.watch); me.watch = null; me.first = null; },
+    if(me.first && !(err && err.message === 'not asked')) toast(!NATIVE && err && err.code === 1 ? tr('אין גישה למיקום. אפשר לאשר אותה בהגדרות הדפדפן, או לבחור נקודה בחיפוש או בהקשה על המפה.', 'No access to your location. You can allow it in your browser\'s settings, or choose a spot with the search or a tap on the map.') : tr('לא הצלחנו לאתר את המיקום', 'We couldn\'t find your location'), 6000); geo.clearWatch(me.watch); me.watch = null; me.first = null; },
   {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000, ask});
 }
 $('locate').onclick = () => {
-  if(!geo) return toast('הדפדפן לא מאפשר איתור מיקום');
+  if(!geo) return toast(tr('הדפדפן לא מאפשר איתור מיקום', 'This browser doesn\'t allow finding your location'));
   startOrientation();
   watchMe(([lat, lon]) => { unpick(); update(); map.flyTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 11), duration: 1200}); }, true);
 };
@@ -2599,7 +2626,7 @@ function parseDir(d){
   const v = one(d); return v == null ? null : [v - 45, v + 45];
 }
 const angIn = (az, [a, b]) => { const w = ((b - a) % 360 + 360) % 360 || 360, x = ((az - a) % 360 + 360) % 360; return x <= w + 20 || x >= 360 - 20; };
-const HE_DIR = ['צפון','צפון-מזרח','מזרח','דרום-מזרח','דרום','דרום-מערב','מערב','צפון-מערב'];
+const HE_DIR = EN ? ['the north', 'the north-east', 'the east', 'the south-east', 'the south', 'the south-west', 'the west', 'the north-west'] : ['צפון','צפון-מזרח','מזרח','דרום-מזרח','דרום','דרום-מערב','מערב','צפון-מערב'];
 const heDir = az => HE_DIR[Math.round((((az % 360) + 360) % 360)/45) % 8];
 let vps = null, vpHover = null, vpSel = null;
 // the chosen viewpoint stays large; choosing any other point lets it shrink back
@@ -2608,7 +2635,7 @@ function markVP(id){
   if(vpSel != null) map.setFeatureState({source: 'vp', id: vpSel}, {sel: false});
   vpSel = id; if(id != null) map.setFeatureState({source: 'vp', id}, {sel: true});
 }
-fetch('viewpoints.json').then(r => r.json()).then(j => { vps = j.v.map(([la, lo, n, d]) => ({la, lo, n: n || '', dir: parseDir(d)})); viewpointsDirty = true; colorVP(); }).catch(() => {});
+fetch('viewpoints.json').then(r => r.json()).then(j => { vps = j.v.map(([la, lo, n, d]) => ({la, lo, n: /فلسطين|פלסטינ?|alestin/.test(n) ? '' : EN && hebrew.test(n) ? ' ' : n || '', dir: parseDir(d)})); viewpointsDirty = true; colorVP(); }).catch(() => {});
 function vpSeen(v, t){
   const k = eventK(v.lo, t), te = eventTime(v.la, v.lo, k);
   const own = scoreAt(v.la, v.lo, k); let sun = {v: (own || 0)/100, d: 0, az: null}, anti = {v: 0, d: 0, az: null};
@@ -2638,9 +2665,9 @@ function colorVP(){
     if(z >= VP_ZOOM && inView(v)){
       const r = vpSeen(v, t);
       c = r.v < 0.3 ? '#2e8b57' : r.az != null ? '#8e44c9' : r.v >= 0.55 ? '#c43a1c' : '#f08a3c'; big = r.v >= 0.55 ? 1 : 0;
-      note = r.v >= 0.3 ? (r.d ? `שמיים אדומים במרחק כ-${r.d} ק״מ ${r.az == null ? 'לכיוון השמש' : 'לכיוון ' + heDir(r.az)}` : 'סיכוי לשמיים אדומים מעל הנקודה') : '';
+      note = r.v >= 0.3 ? (r.d ? tr(`שמיים אדומים במרחק כ-${r.d} ק״מ ${r.az == null ? 'לכיוון השמש' : 'לכיוון ' + heDir(r.az)}`, `A red sky about ${r.d} km away, towards ${r.az == null ? 'the sun' : heDir(r.az)}`) : tr('סיכוי לשמיים אדומים מעל הנקודה', 'A chance of a red sky above this spot')) : '';
     }
-    return {type: 'Feature', id: i, geometry: {type: 'Point', coordinates: [v.lo, v.la]}, properties: {c, big, named: v.n ? 1 : 0, name: v.n, note}};
+    return {type: 'Feature', id: i, geometry: {type: 'Point', coordinates: [v.lo, v.la]}, properties: {c, big, named: v.n ? 1 : 0, name: v.n.trim(), note}};
   })});
 }
 function addPointLayers(){
@@ -2673,32 +2700,35 @@ function favAlert(){
   const good = favs.map(f => { const b = best(eventsAt(f.lat, f.lng)); return b && b.v >= 55 ? {f, b} : null; }).filter(Boolean).sort((a, b) => a.b.t - b.b.t);
   $('favDot').hidden = !good.length;
   if(good.length){ const {f, b} = good[0];
-    toast(`סיכוי גבוה לשמיים אדומים ב${f.name}: ${dayWord(b.t, tzAt(f.lat, f.lng))} ב${b.mode === 'sunset' ? 'שקיעה' : 'זריחה'} (${b.v}%)` + (good.length === 2 ? ', ובעוד מקום אחד' : good.length > 2 ? `, ובעוד ${good.length - 1} מקומות` : ''), 7000); }
+    toast(`${tr(`סיכוי גבוה לשמיים אדומים ב${f.name}`, `High chance of a red sky in ${f.name}`)}: ${evWord(b, tzAt(f.lat, f.lng))} (${b.v}%)` + (good.length === 2 ? tr(', ובעוד מקום אחד', ', and in one more place') : good.length > 2 ? tr(`, ובעוד ${good.length - 1} מקומות`, `, and in ${good.length - 1} more places`) : ''), 7000); }
 }
 
 /* ---------- share card: an image of the forecast plus a message with a navigation link ---------- */
 const navLink = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
 const appLink = p => `${PUBLIC_URL}?at=${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
-const modeName = m => m === 'sunset' ? 'שקיעה' : 'זריחה';
+const modeName = m => sunWord(m === 'sunset');
 async function placeFor(p){
   if(!p._place) p._place = await nameOf(p.lat, p.lon).catch(() => null);
   return p._place;
 }
 const share = {p: null, e: null, place: '', blob: null};
-// When the clouds glow most: a cloud at height h stays lit until the sun is sqrt(2h/R) below the horizon; the colour is deepest near the end
-// When the colour should peak: clouds glow reddest shortly before the Earth's shadow reaches them, i.e. when the sun
-// is about sqrt(2h/R) below the horizon (less 0.2°). That depends on the height of the clouds over the spot: ~1° for
-// low clouds (a few minutes after sunset in Israel), ~1.1° for medium, ~2.8° for high ones (~15 minutes after).
-// Uses the same light heights as the globe's cloud layers; by sun angle, so it holds at any latitude.
+// when the colour should peak, by the clouds the chance is from (evening.js)
 function peakColour(p, e){
-  p = e.from || p;                                               // of the clouds the chance is from
-  const c = [0, 1, 2].map(ch => cloudAt(p.lat, p.lon, e.t, ch));
-  const layer = c[2] == null ? 'high' : c[2] >= 0.2 ? 'high' : c[1] >= 0.2 ? 'mid' : c[0] >= 0.2 ? 'low' : 'high';
-  const h = {low: 1.0, mid: 2.0, high: 10}[layer], dep = Math.sqrt(2*h/(6371*1.15))/D2R - 0.2, dir = e.mode === 'sunset' ? 1 : -1;
-  let t = e.t; for(let i = 0; i < 120 && sunAltAt(p.lat, p.lon, t) > -dep; i++) t += dir*30;
-  return {t, layer};
+  p = e.from || p; const c = [0, 1, 2].map(ch => cloudAt(p.lat, p.lon, e.t, ch));
+  return Evening.peak(p, e.t, e.mode === 'sunset', c[2] == null ? null : c);
 }
-const LAYER_HE = {low: 'עננים נמוכים', mid: 'עננים בינוניים', high: 'עננים גבוהים'};
+// the chance to see the sun itself touch the horizon, by the clouds, as the cards show it: from the region's file, or a few bytes of the world's
+let suns = null; const sunFar = new Map();
+function sunChance(p, e){
+  if(!meta.sun || e.k == null || e.v == null) return null; const R = meta.region, i = R ? Math.round((p.lat - R.lat0)/R.res) : -1, j = R ? Math.round((p.lon - R.lon0)/R.res) : -1, ok = v => v == null || v === 255 ? null : v;
+  if(i >= 0 && j >= 0 && i < R.nLat && j < R.nLon) return suns ? ok(suns[(e.k*R.nLat + i)*R.nLon + j]) : null;
+  const S = meta.sky, n = meta.events, o = (Math.round((p.lat + 90)/S.res)*S.nLon + Math.round((((p.lon + 180) % 360 + 360) % 360)/S.res) % S.nLon)*n, old = sunFar.get(o); if(old) return ok(old[e.k]);
+  sunFar.set(o, []); const c = new AbortController(); fetch(fileUrl('sun.bin'), {headers: {Range: `bytes=${o}-${o + n - 1}`}, signal: c.signal}).then(async r => { if(r.status !== 206){ c.abort(); return; } sunFar.set(o, [...new Uint8Array(await r.arrayBuffer())]); if(point && !$('pointPanel').hidden) renderPoint(); }).catch(() => sunFar.delete(o));
+  return null;
+}
+const peakHour = (p, e) => { const k = peakColour(p, e); return k.open ? '–' : fmtTime(k.t); };
+// do hills hide it at this very spot? By the horizon worked out for it; until that is ready (or where it fails) by the map of Israel
+function sunHidden(p, e){ const j = localHorizon(p, e); return j.done && !j.failed ? j.tv == null || j.horSun > 1.5 : Evening.hidden(p, e.t); }
 function shareInfo(){
   const {p, e} = share, low = cloudAt(p.lat, p.lon, e.t, 0), mid = cloudAt(p.lat, p.lon, e.t, 1), high = cloudAt(p.lat, p.lon, e.t, 2);
   const j = localHorizon(p, e);
@@ -2706,55 +2736,37 @@ function shareInfo(){
 }
 function shareMessage(){
   const {p, e} = share, {v, high} = shareInfo();
-  const head = `${dayWord(e.t)} ב${modeName(e.mode)}${share.place ? (/^ליד /.test(share.place) ? ' ' : ' מ') + share.place : ''}`;
-  const chance = v != null ? `${chanceWord(v)} לשמיים אדומים (${v}%)` : '';
-  const when = `${modeName(e.mode)} ב-${fmtTime(e.t)}${v >= 10 ? `, העננים צפויים להאדים בסביבות ${fmtTime(peakColour(p, e).t)}` : ''}`;
-  return [head, [chance, when].filter(Boolean).join(', '), `ניווט: ${navLink(p)}`, `התחזית: ${appLink(p)}`].join('\n');
+  const head = evWord(e) + (share.place ? (/^(ליד|Near) /.test(share.place) ? ' ' : tr(' מ', ' from ')) + share.place.replace(/^Near /, 'near ') : '');
+  const chance = v != null ? `${redSky(v)} (${v}%)` : '';
+  const when = `${modeName(e.mode)} ${tr('ב-', 'at ')}${fmtTime(e.t)}${v >= 10 && !peakColour(p, e).open ? `, ${tr('העננים צפויים להאדים בסביבות', 'the clouds should turn red around')} ${peakHour(p, e)}` : ''}`;
+  return [head, [chance, when].filter(Boolean).join(', '), `${tr('ניווט', 'Navigate')}: ${navLink(p)}`, `${tr('התחזית', 'Forecast')}: ${appLink(p)}`].join('\n');
 }
-const CARD_C = s => s >= 0.55 ? '#f0642e' : s >= 0.3 ? '#ffb066' : '#93a0cc';
-function wrapLines(ctx, text, maxW, max = 2){
-  const out = []; let line = '';
-  for(const w of text.split(/\s+/)){ const t = line ? line + ' ' + w : w; if(ctx.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }
-  if(line) out.push(line); if(out.length > max){ out.length = max; out[max-1] += '…'; } return out;
-}
+// the picture: the look of the one from the first screen (share.js), with the sky of this one point in the middle
+let cardTurn = 0;
 async function drawCard(){
-  const cv = $('shareCv'), c = cv.getContext('2d'), W = cv.width, H = cv.height, P = 72, R = W - P;
-  try{ await document.fonts.load('100px "Ohad Square"', 'א1'); }catch(e){}
-  const {p, e} = share, {v, low, upper, high, hz} = shareInfo(), s = (v || 0)/100, t = Math.min(1, s/0.7);
-  const mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x)*t)), rgb = a => `rgb(${a})`;
-  c.fillStyle = rgb(mix([88,104,146],[214,78,34])); c.fillRect(0, 0, W, H);
-  c.save(); c.fillStyle = rgb(mix([100,116,158],[226,92,44]));
-  for(const [x, y, w, h] of [[180,520,520,26],[560,600,420,20],[90,690,360,18],[640,450,300,16]]){ c.beginPath(); c.ellipse(x + w/2, y, w/2, h, 0, 0, 7); c.fill(); }
-  c.restore();
-  const hy = 880, sx = W/2;
-  c.fillStyle = '#ffd9a0'; c.beginPath(); c.arc(sx, hy, 128, Math.PI, 0); c.fill();
-  c.fillStyle = '#0a1424'; c.beginPath(); c.moveTo(0, H); c.lineTo(0, hy + 8);
-  for(let x = 0; x <= W; x += 20) c.lineTo(x, hy + 10 - 18*Math.sin(x/140) - 10*Math.sin(x/53 + 1) - (x < 340 ? 40*Math.sin(x/340*Math.PI) : 0));
-  c.lineTo(W, H); c.closePath(); c.fill();
-  c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff';
-  c.font = '34px "Ohad Square", sans-serif'; c.globalAlpha = .8; c.fillText('שמיים אדומים', R, 104); c.globalAlpha = 1;
-  c.font = '78px "Ohad Square", sans-serif'; c.fillText(`${dayWord(e.t)} · ${modeName(e.mode)}`, R, 214);
-  c.font = '46px "Ohad Square", sans-serif'; let y = 286;
-  for(const l of wrapLines(c, share.place || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`, W - 2*P)){ c.fillText(l, R, y); y += 58; }
-  c.font = '250px "Ohad Square", sans-serif'; c.fillText(v != null ? v + '%' : '–', R, y + 200);
-  c.font = '48px "Ohad Square", sans-serif'; c.fillText(v != null ? `${chanceWord(v)} לשמיים אדומים` : 'אין עדיין תחזית', R, y + 272);
-  const facts = [[fmtTime(e.t), `שעת ה${modeName(e.mode)}`], [v >= 10 ? fmtTime(peakColour(p, e).t) : '–', 'העננים מאדימים'],
-    [low != null ? Math.round(low*100) + '%' : '–', 'עננים נמוכים'], [upper != null ? Math.round(upper*100) + '%' : '–', 'עננים גבוהים']];
-  const cw = (W - 2*P)/facts.length; c.textAlign = 'center';
-  facts.forEach(([a, b], i) => { const cx = R - cw*(i + .5); c.fillStyle = '#fff'; c.font = '52px "Ohad Square", sans-serif'; c.fillText(a, cx, 1000); c.fillStyle = '#b9aaa0'; c.font = '28px "Ohad Square", sans-serif'; c.fillText(b, cx, 1042); });
-  if(hz){ const txt = hz.horSun < 0.4 ? 'אופק פתוח' : `אופק בגובה ${hz.horSun.toFixed(1)}°`;
-    c.fillStyle = '#dccfc5'; c.font = '30px "Ohad Square", sans-serif'; c.fillText(`${txt} לכיוון ה${modeName(e.mode)} · גובה \u200E${Math.round(hz.h0)} מ׳`, W/2, 1108); }
-  const evs = pointAll.filter(x => x.v != null), gap = 10;
-  if(evs.length){ const bw = (W - 2*P - gap*(evs.length - 1))/evs.length, top = 1170;
-    evs.forEach((x, i) => { const left = R - (i + 1)*bw - i*gap, sel = x.t === e.t, past = x.t < Date.now()/1000 - 1200;
-      c.globalAlpha = past ? .35 : 1; c.fillStyle = CARD_C(x.v/100); c.globalAlpha *= .35 + .65*Math.min(1, x.v/60);
-      c.beginPath(); c.roundRect(left, top, bw, 54, 12); c.fill(); c.globalAlpha = past ? .35 : 1;
-      if(sel){ c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke(); }
-      c.fillStyle = '#fff'; c.font = '24px "Ohad Square", sans-serif'; c.fillText(x.v + '%', left + bw/2, top + 36);
-      if(x.mode === 'sunrise'){ c.fillStyle = '#b9aaa0'; c.font = '24px "Ohad Square", sans-serif'; c.fillText(dayWord(x.t).replace(/^ב/, ''), left - gap/2, top + 90); }
+  const S = ShareCard, my = ++cardTurn; share.blob = null; await S.ready(); if(my !== cardTurn) return;
+  const c = S.start($('shareCv')), {p, e} = share, {v, low, upper, high, hz} = shareInfo(), W = S.W, hy = 372, mir = (x, w = 0) => EN ? W - x - w : x;      // drawn from right to left; mirrored in English
+  // the same three skies as in the pictures of the places: red over purple land, orange over grey, or dull blue
+  const [sky, cloud, sun, land, far] = v >= 55 ? ['#f0642e', '#c43a1c', '#ffc79c', '#2e2048', '#4b2f5e'] : v >= 30 ? ['#ffb066', '#f0642e', '#fff6ea', '#343b52', '#5a5f76'] : ['#93a0cc', '#8290c0', '#c3cbe6', '#2a3a68', '#465a92'];
+  c.fillStyle = sky; c.fillRect(0, S.HEAD, W, 330);
+  c.fillStyle = cloud; for(const [x, y, w, h] of [[-30, 150, 250, 20], [60, 166, 210, 14], [236, 196, 230, 18], [300, 210, 170, 12], [24, 246, 150, 14], [250, 286, 130, 11]]){ c.beginPath(); c.roundRect(x, y, w, h, h/2); c.fill(); }
+  c.fillStyle = sun; c.beginPath(); c.arc(W/2, hy - 6, 54, Math.PI, 0); c.fill();
+  const hills = (color, y0, a, b, q) => { c.fillStyle = color; c.beginPath(); c.moveTo(0, 430); for(let x = 0; x <= W; x += 6) c.lineTo(x, y0 - a*Math.sin(x/66 + q) - b*Math.sin(x/25 + 2*q)); c.lineTo(W, 430); c.closePath(); c.fill(); };
+  hills(far, hy + 2, 9, 3, 2.2); hills(land, hy + 26, 10, 4, .4); c.fillStyle = S.NIGHT; c.fillRect(0, 422, W, S.H - 422);
+  const sc = sunHidden(p, e) ? null : sunChance(p, e), facts = [[fmtTime(e.t), tr(`שעת ה${modeName(e.mode)}`, modeName(e.mode))], [v >= 10 ? peakHour(p, e) : '–', tr('העננים מאדימים', 'clouds redden')],
+    [sc != null ? sc + '%' : '–', tr('סיכוי לשמש', 'sun seen')], ...(sc != null ? [] : [[low != null ? Math.round(low*100) + '%' : '–', tr('עננים נמוכים', 'low clouds')]]), [upper != null ? Math.round(upper*100) + '%' : '–', tr('עננים גבוהים', 'high clouds')]].filter(x => x[0] !== '–'), cw = (W - 40)/facts.length;
+  facts.forEach(([a, b], i) => { const x = mir(W - 20 - cw*(i + .5)); S.text(c, a, x, 456, '500 22px ' + S.F, S.CREAM, 'center'); S.text(c, b, x, 474, '400 13px ' + S.F, S.SAND, 'center'); });
+  if(hz) S.text(c, tr(`${hz.horSun < 0.4 ? 'אופק פתוח' : `אופק בגובה ${hz.horSun.toFixed(1)}°`} לכיוון ה${modeName(e.mode)}, גובה \u200E${Math.round(hz.h0)} מ׳`, `${hz.horSun < 0.4 ? 'Open horizon' : `Horizon ${hz.horSun.toFixed(1)}° high`} towards the ${modeName(e.mode)}, height ${Math.round(hz.h0)} m`), W/2, 502, '400 14px ' + S.F, S.CREAM, 'center');
+  const evs = pointAll.filter(x => x.v != null), gap = 4;
+  if(evs.length){ const bw = (W - 40 - gap*(evs.length - 1))/evs.length, top = 520;
+    evs.forEach((x, i) => { const left = mir(W - 20 - (i + 1)*bw - i*gap, bw), on = x.t === e.t, red = x.v > 80; c.globalAlpha = x.t < Date.now()/1000 - 1200 && !on ? .4 : 1;
+      c.fillStyle = on ? S.CREAM : red ? S.RED : '#182540'; c.beginPath(); c.roundRect(left, top, bw, 32, 8); c.fill();
+      S.text(c, x.v + '%', left + bw/2, top + 21, `500 ${Math.min(14, bw*(x.v > 99 ? .33 : .4))}px ` + S.F, on ? red ? S.RED : S.NIGHT : red ? S.CREAM : x.v >= 55 ? '#ff8a4c' : x.v >= 30 ? '#ffb066' : '#b3bcd9', 'center');
+      if(x.mode === 'sunrise' && i < evs.length - 1) S.text(c, EN ? dayWord(x.t).slice(0, bw < 40 && !/^To/.test(dayWord(x.t)) ? 3 : 9) : dayWord(x.t).replace(/^ביום |^ב/, ''), EN ? left + bw + gap/2 : left - gap/2, top + 50, '400 13px ' + S.F, S.SAND, 'center');
       c.globalAlpha = 1; }); }
-  c.fillStyle = '#9c8f87'; c.font = '26px "Ohad Square", sans-serif'; c.fillText(PUBLIC_URL.replace(/^https?:\/\//, '').replace(/\/(map\.html)?$/, ''), W/2, H - 40);
-  share.blob = null; cv.toBlob(b => { share.blob = b; }, 'image/png');
+  S.head(c, evWord(e).replace(/^ב/, ''), `${fmtOf(ptTz(), {day: 'numeric', month: 'long'}).format(e.t*1000)}${tr(', בשעה', ',')} ${fmtTime(e.t)}`);
+  S.foot(c, {v, name: share.place || `\u200E${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`, word: v != null ? redSky(v) : tr('אין עדיין תחזית', 'No forecast yet')});
+  $('shareCv').toBlob(b => { if(my === cardTurn) share.blob = b; }, 'image/png');
   $('shareText').textContent = shareMessage();
 }
 async function openShare(){
@@ -2775,12 +2787,12 @@ $('shareGo').onclick = async () => {
     if(file && navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({files: [file], text});
     else if(navigator.share) await navigator.share({text});
     else { $('shareSave').click(); $('shareCopy').click(); return; }
-  }catch(e){ if(e.name !== 'AbortError') toast('השיתוף לא הצליח. אפשר להעתיק את הטקסט ולשמור את התמונה'); }
+  }catch(e){ if(e.name !== 'AbortError') toast(tr('השיתוף לא הצליח. אפשר להעתיק את הטקסט ולשמור את התמונה', 'Sharing didn\'t work. You can copy the text and save the picture')); }
 };
 let copyT;
 $('shareCopy').onclick = async () => { try{ await navigator.clipboard.writeText(shareMessage());
-    const b = $('shareCopy'); b.style.minWidth = b.offsetWidth + 'px'; b.textContent = 'הועתק ✓'; pop(b); haptic(1);
-    clearTimeout(copyT); copyT = setTimeout(() => { b.textContent = 'העתקת טקסט'; }, 1800); }catch(e){ toast('לא הצלחנו להעתיק'); } };
+    const b = $('shareCopy'); b.style.minWidth = b.offsetWidth + 'px'; b.textContent = tr('הועתק ✓', 'Copied ✓'); pop(b); haptic(1);
+    clearTimeout(copyT); copyT = setTimeout(() => { b.textContent = tr('העתקת טקסט', 'Copy text'); }, 1800); }catch(e){ toast(tr('לא הצלחנו להעתיק', 'We couldn\'t copy it')); } };
 $('shareSave').onclick = () => { if(!share.blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(share.blob); a.download = 'red-sky.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 
 /* ---------- install as an app, and keep it current ---------- */
@@ -2795,8 +2807,8 @@ if(NATIVE) $('shareSave').hidden = true;      // no downloads inside the app: it
 $('installBtn').onclick = async () => {
   if(installEvt){ installEvt.prompt(); await installEvt.userChoice; installEvt = null; return; }
   $('installText').textContent = isIOS
-    ? 'פתחו את הדף ב-Safari, הקישו על כפתור השיתוף (ריבוע עם חץ למעלה) ובחרו "הוספה למסך הבית". ודאו שהמתג "פתיחה כאפליקציית רשת" דלוק. האפליקציה תופיע עם סמל ותיפתח במסך מלא.'
-    : 'בתפריט הדפדפן בחרו "התקנת אפליקציה" או "הוספה למסך הבית".';
+    ? tr('פתחו את הדף ב-Safari, הקישו על כפתור השיתוף (ריבוע עם חץ למעלה) ובחרו "הוספה למסך הבית". ודאו שהמתג "פתיחה כאפליקציית רשת" דלוק. האפליקציה תופיע עם סמל ותיפתח במסך מלא.', 'Open this page in Safari, tap the share button (a square with an arrow up) and choose "Add to Home Screen". Make sure "Open as Web App" is on. The app will appear with an icon and open in full screen.')
+    : tr('בתפריט הדפדפן בחרו "התקנת אפליקציה" או "הוספה למסך הבית".', 'In the browser menu choose "Install app" or "Add to Home screen".');
   openSheet('installSheet', $('installBtn'));
 };
 $('installOk').onclick = () => { $('installSheet').hidden = true; };
@@ -2825,14 +2837,17 @@ function checkVersion(){
   }).catch(() => {});
 }
 checkVersion();
+// the language was changed: the saved places by their names in it
+renameSaved().then(changed => { if(!changed) return; readFavs(); const p = store.get('globePoint', null); if(p && point && picked() && point.lat === p.lat && point.lon === p.lon) point.name = p.name;
+  showPlace(); if(!$('favPanel').hidden) renderFavs(); if(!$('pointPanel').hidden) renderPoint(); tellWidget(); }).catch(() => {});
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkVersion(); });
 window.addEventListener('pageshow', e => { if(e.persisted){ checkVersion(); readFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); freshen(); } });
 
 // scroll the timeline so an event's icon is in the middle of it
 function eventIntoView(e){
   const sc = $('tlscroll'), w = $('tlwrap').clientWidth; if(w <= sc.clientWidth || !e.el) return;
-  const fromRight = parseFloat(e.el.style.right) || 0;
-  sc.scrollLeft = -Math.max(0, Math.min(w - sc.clientWidth, fromRight - sc.clientWidth/2));
+  const from = parseFloat(e.el.style[SIDE]) || 0;
+  sc.scrollLeft = DIR*Math.max(0, Math.min(w - sc.clientWidth, from - sc.clientWidth/2));
 }
 // Opening hint, in steps: it points at tomorrow's sunset, then (after a tap on it) tomorrow's sunrise, then today's
 // sunset, then it's gone. It runs at the very first opening only, finished or not; HINT_ALWAYS = true shows it at every opening.
@@ -2856,7 +2871,7 @@ function hintStep(){
 function showHint(){
   if((!HINT_ALWAYS && store.get('hintDone', false)) || !pointEvents.length) return;
   const now = Date.now()/1000, on = (word, mode) => pointEvents.find(e => e.mode === mode && dayWord(e.t) === word && e.t > now - 1800);
-  hintSteps = [[on('מחר', 'sunset'), 'השקיעה של מחר'], [on('מחר', 'sunrise'), 'הזריחה של מחר'], [on('היום', 'sunset'), 'השקיעה של היום']]
+  hintSteps = [[on(tr('מחר', 'Tomorrow'), 'sunset'), tr('השקיעה של מחר', "Tomorrow's sunset")], [on(tr('מחר', 'Tomorrow'), 'sunrise'), tr('הזריחה של מחר', "Tomorrow's sunrise")], [on(tr('היום', 'Today'), 'sunset'), tr('השקיעה של היום', "Today's sunset")]]
     .filter(([e]) => e).map(([e, text]) => ({e, text}));
   if(!hintSteps.length) return;
   store.set('hintDone', true);
@@ -2870,20 +2885,20 @@ function showHint(){
 
 /* ---------- guided tour: one feature at a time, an arrow from a short note to the control ---------- */
 const TOUR = [
-  ['#searchBtn', 'חיפוש מקום.'],
-  ['#pointBtn', 'המקום שהתחזית מתייחסת אליו. הקשה עליו פותחת את הסיכוי באחוזים, שיא הצבע, האופק המקומי ושיתוף.'],
-  ['#favStar', 'שמירת הנקודה שנבחרה במקומות שלכם.'],
-  ['#clock', 'הרגע שמוצג על המפה.'],
-  ['#evs', 'הזריחות והשקיעות. הריבוע מתמלא לפי הסיכוי; הקשה קופצת לרגע הזה.'],
-  ['#knob', 'ראש הזמן: הקשה מפעילה ועוצרת, גרירה מזיזה בזמן, והחזקה בלי לזוז מתקרבת לגרירה מדויקת.'],
-  ['#compass', 'מצפן: הקשה מחזירה את הצפון למעלה.'],
-  ['#homeBtn', 'חזרה לתצוגה הפשוטה, עם התחזית לכמה ערים.'],
-  ['#favBtn', 'המקומות ששמרתם, והסיכוי בכל אחד מהם בימים הקרובים.'],
-  ['#locate', 'המיקום שלכם. הנקודה הכחולה מראה גם לאן הטלפון מכוון.'],
-  ['#viewBtn', 'שדה הראייה: מחשיך את מה שלא רואים מהנקודה.'],
-  ['#fullBtn', 'מסך מלא: רק המפה וראש הזמן. הקשה על המפה מחזירה את הכול.'],
-  ['#layersBtn', 'סוג המפה והשכבות: צבעי השקיעה, עננים לפי גובה, אורות הצפון, צללי הרים, נקודות תצפית, יום ולילה.'],
-  ['#menuBtn', 'ההסבר המלא ושיתוף התחזית. מכאן אפשר לחזור לסיור הזה.']
+  ['#searchBtn', tr('חיפוש מקום.', 'Search for a place.')],
+  ['#pointBtn', tr('המקום שהתחזית מתייחסת אליו. הקשה עליו פותחת את הסיכוי באחוזים, שיא הצבע, האופק המקומי ושיתוף.', 'The place this forecast is for. Tap it for the chance in percent, the peak of the colour, the local horizon and sharing.')],
+  ['#favStar', tr('שמירת הנקודה שנבחרה במקומות שלכם.', 'Saves the chosen spot to your places.')],
+  ['#clock', tr('הרגע שמוצג על המפה.', 'The moment shown on the map.')],
+  ['#evs', tr('הזריחות והשקיעות. הריבוע מתמלא לפי הסיכוי; הקשה קופצת לרגע הזה.', 'The sunrises and sunsets. The square fills up with the chance; tap to jump to that moment.')],
+  ['#knob', tr('ראש הזמן: הקשה מפעילה ועוצרת, גרירה מזיזה בזמן, והחזקה בלי לזוז מתקרבת לגרירה מדויקת.', 'The time handle: tap to play and stop, drag to move in time, and hold still to zoom in for a fine drag.')],
+  ['#compass', tr('מצפן: הקשה מחזירה את הצפון למעלה.', 'Compass: tap to turn north up again.')],
+  ['#homeBtn', tr('חזרה לתצוגה הפשוטה, עם התחזית לכמה ערים.', 'Back to the simple view, with the forecast for a few cities.')],
+  ['#favBtn', tr('המקומות ששמרתם, והסיכוי בכל אחד מהם בימים הקרובים.', 'Your saved places, and the chance in each of them over the coming days.')],
+  ['#locate', tr('המיקום שלכם. הנקודה הכחולה מראה גם לאן הטלפון מכוון.', 'Your location. The blue dot also shows where your phone is pointing.')],
+  ['#viewBtn', tr('שדה הראייה: מחשיך את מה שלא רואים מהנקודה.', 'Field of view: darkens what can\'t be seen from the spot.')],
+  ['#fullBtn', tr('מסך מלא: רק המפה וראש הזמן. הקשה על המפה מחזירה את הכול.', 'Full screen: only the map and the time handle. Tap the map to bring everything back.')],
+  ['#layersBtn', tr('סוג המפה והשכבות: צבעי השקיעה, עננים לפי גובה, אורות הצפון, צללי הרים, נקודות תצפית, יום ולילה.', 'The map type and layers: sunset colours, clouds by height, northern lights, mountain shadows, viewpoints, day and night.')],
+  ['#menuBtn', tr('ההסבר המלא ושיתוף התחזית. מכאן אפשר לחזור לסיור הזה.', 'The full guide and sharing the forecast. You can return to this tour from here.')]
 ];
 let tourAt = -1;
 function startTour(){ closeCards(); tourAt = -1; tourNext(); }
@@ -2894,14 +2909,14 @@ function tourNext(){
   if(tourAt >= TOUR.length) return endTour();
   let ring = $('tourRing'), box = $('tourBox');
   if(!ring){ ring = document.createElement('div'); ring.id = 'tourRing'; document.body.appendChild(ring);
-    box = document.createElement('div'); box.id = 'tourBox'; box.innerHTML = '<p></p><div class="tb"><span class="n"></span><button class="skip">סיום</button><button class="next ok">הבא</button></div>';
+    box = document.createElement('div'); box.id = 'tourBox'; box.innerHTML = `<p></p><div class="tb"><span class="n"></span><button class="skip">${tr('סיום', 'End')}</button><button class="next ok">${tr('הבא', 'Next')}</button></div>`;
     document.body.appendChild(box);
     box.querySelector('.next').onclick = tourNext; box.querySelector('.skip').onclick = endTour; }
   const [sel, text] = TOUR[tourAt], el = document.querySelector(sel), r = el.getBoundingClientRect(), pad = 6;
   Object.assign(ring.style, {left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + 2*pad) + 'px', height: (r.height + 2*pad) + 'px'});
   box.querySelector('p').textContent = text;
   box.querySelector('.n').textContent = `${tourAt + 1}/${TOUR.length}`;
-  box.querySelector('.next').textContent = tourAt === TOUR.length - 1 ? 'סיום' : 'הבא';
+  box.querySelector('.next').textContent = tourAt === TOUR.length - 1 ? tr('סיום', 'Done') : tr('הבא', 'Next');
   // the note goes below the control if there's room, else above; its arrow points at the control's middle
   const bw = Math.min(300, innerWidth - 24); box.style.width = bw + 'px';
   const below = r.bottom + 16 + 140 < innerHeight;
@@ -2947,6 +2962,8 @@ async function loadMeta(){
 loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).then(buf => [m, buf])).then(([m, buf]) => {
   if(buf.byteLength !== m.nLat * m.nLon * m.events) throw new Error('size');
   meta = m; data = new Uint8Array(buf);
+  if(meta.sun) fetch(fileUrl('region-sun.bin')).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if(b && b.byteLength === meta.region.nLat*meta.region.nLon*meta.events){ suns = new Uint8Array(b); if(point && !$('pointPanel').hidden) renderPoint(); } }).catch(() => {});
+  Evening.ground();
   if(meta.region) fetch(fileUrl('region.bin')).then(r => r.ok ? r.arrayBuffer() : null).then(b => {
     if(!b || b.byteLength !== meta.region.nLat * meta.region.nLon * meta.events) return; region = new Uint8Array(b);
     if(point) setPoint(point.lat, point.lon, point.name, point.kind);           // the chosen point gets the finer numbers
@@ -2954,7 +2971,8 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
   }).catch(() => {});
   slider.step = 60; setSpan();
   slider.value = Math.min(slider.max, Math.max(slider.min, Math.round(Date.now()/1000/300)*300));
-  $('runInfo').textContent = 'תחזית ECMWF ברזולוציה של 0.25° בעולם ו-0.1° בישראל ובסביבתה, מהרצה של ' + new Date(meta.from*1000).toLocaleString('he-IL', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'}) + '.';
+  $('runInfo').textContent = tr('תחזית ECMWF ברזולוציה של 0.25° בעולם ו-0.1° בישראל ובסביבתה', 'ECMWF forecast at a resolution of 0.25° worldwide and 0.1° in and around Israel')
+    + ((meta.icon || []).includes('world') ? tr(', בשילוב תחזית ICON של שירות מזג האוויר הגרמני', ', combined with the ICON forecast of the German weather service') : (meta.icon || []).length ? tr(', באירופה ובישראל בשילוב ICON-EU', ', combined with ICON-EU in Europe and Israel') : '') + tr(', מהרצה של ', ', from the run of ') + new Date(meta.from*1000).toLocaleString(LOCALE, {day:'numeric', month:tr('numeric', 'short'), hour:'2-digit', minute:'2-digit'}) + '.';
   const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);
   const deep = at.length === 2 && at.every(isFinite) && Math.abs(at[0]) <= 90 && Math.abs(at[1]) <= 180 ? at : null;
   // The first screen: no place chosen, zoom 6 over where you are (or where the cards last found you, until the location
@@ -2984,7 +3002,7 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
     startAt();
     if(geo) gateOpen.then(() => watchMe(([lat, lon]) => { if(tapped || picked()) return; if(point.kind === 'none' || kmBetween(point, {lat, lon}) > 1) startAt(); else { unpick(); update(); } }));
   }
-  if(savedRun) gateOpen.then(() => toast('אין חיבור, זו התחזית האחרונה שנשמרה', 5000));
+  if(savedRun) gateOpen.then(() => toast(tr('אין חיבור, זו התחזית האחרונה שנשמרה', 'Offline. This is the last saved forecast'), 5000));
   else if(favs.length) gateOpen.then(() => setTimeout(favAlert, 800));
   if(!back) gateOpen.then(() => setTimeout(popTools, 700));
   if(back) setTimeout(fillTiles, 300); else gateOpen.then(() => setTimeout(fillTiles, 900));
@@ -2994,8 +3012,8 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
   if(godGate){ const t0 = Date.now(), iv = setInterval(() => { const [a, b] = cloudPair(+slider.value); if(!(a >= 0 && b - a <= 1 && map.isStyleLoaded() && map.areTilesLoaded()) && Date.now() - t0 < 8000) return; clearInterval(iv); godGate.ready(); }, 120); }
   loadProgress(1); setTimeout(() => $('loading').remove(), 250);
   update();
-}).catch(e => { console.error(e); const why = 'לא הצלחנו לטעון את הנתונים. בדקו את החיבור לאינטרנט.', el = $('loading'); if(godGate) godGate.fail(why); if(!el) return;
-  el.removeAttribute('role'); el.className = 'failed'; el.textContent = why; const b = document.createElement('button'); b.className = 'again'; b.textContent = 'ניסיון נוסף'; b.onclick = () => location.reload(); el.append(b); });
+}).catch(e => { console.error(e); const why = tr('לא הצלחנו לטעון את הנתונים. בדקו את החיבור לאינטרנט.', 'We couldn\'t load the data. Check your internet connection.'), el = $('loading'); if(godGate) godGate.fail(why); if(!el) return;
+  el.removeAttribute('role'); el.className = 'failed'; el.textContent = why; const b = document.createElement('button'); b.className = 'again'; b.textContent = tr('ניסיון נוסף', 'Try again'); b.onclick = () => location.reload(); el.append(b); });
 
 // the bar at the next sunrise or sunset of the chosen point, and in view
 function toNext(){
@@ -3013,7 +3031,7 @@ function reopen(){
 }
 function reopened(){ try{ const v = JSON.parse(sessionStorage.getItem('redsky.view')); sessionStorage.removeItem('redsky.view'); return v && v.p && isFinite(v.p.lat) && isFinite(v.z) ? v : null; }catch(e){ return null; } }
 const whenSeen = act => { if(document.visibilityState === 'visible') return act(); document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') act(); }, {once: true}); };
-map.on('webglcontextlost', () => whenSeen(() => { if(!reopen()) toast('התצוגה נעצרה. סגרו את הדף ופתחו אותו שוב.', 10000); }));
+map.on('webglcontextlost', () => whenSeen(() => { if(!reopen()) toast(tr('התצוגה נעצרה. סגרו את הדף ופתחו אותו שוב.', 'The view has stopped. Close the page and open it again.'), 10000); }));
 // Back after a while: a newer forecast, if there is one, and the bar not left at a sunset that has passed
 let runChecked = Date.now(), hiddenAt = Date.now();
 async function freshen(){
@@ -3032,7 +3050,7 @@ let playing = null, playHead = 0, playSet = 0;
 // It runs to the end of the bar and starts again from now.
 function startPlay(){
   if(playing) return;
-  const k = $('knob'); k.setAttribute('aria-pressed', 'true'); k.setAttribute('aria-label', 'עצירה');
+  const k = $('knob'); k.setAttribute('aria-pressed', 'true'); k.setAttribute('aria-label', tr('עצירה', 'Stop'));
   let last = performance.now(); playHead = playSet = +slider.value;
   const tick = now => {
     const dt = Math.min(0.25, (now - last)/1000); last = now;
@@ -3047,7 +3065,7 @@ function startPlay(){
 function stopPlay(){
   if(!playing) return;
   cancelAnimationFrame(playing); playing = null; $('tlscroll').firstElementChild.style.transform = '';
-  const k = $('knob'); k.setAttribute('aria-pressed', 'false'); k.setAttribute('aria-label', 'הפעלה'); renderHead(markSelected());
+  const k = $('knob'); k.setAttribute('aria-pressed', 'false'); k.setAttribute('aria-label', tr('הפעלה', 'Play')); renderHead(markSelected());
 }
 const togglePlay = () => playing ? stopPlay() : startPlay();
 // The knob: a tap plays or pauses; a drag moves in time and leaves it where it was let go. Keeping the finger still
@@ -3059,8 +3077,8 @@ let drag = null;
 const tlSpanPerPx = () => (+slider.max - +slider.min)/($('tlwrap').clientWidth - 16);
 // scroll the timeline so the knob (at time v) sits under screen x
 function knobUnder(v, x){
-  const sc = $('tlscroll'), w = $('tlwrap').clientWidth, fromRight = TL_PAD + 8 + at(v)*(w - 16);
-  sc.scrollLeft = Math.max(sc.clientWidth - sc.scrollWidth, Math.min(0, sc.getBoundingClientRect().right - fromRight - x));
+  const sc = $('tlscroll'), w = $('tlwrap').clientWidth, from = TL_PAD + 8 + at(v)*(w - 16), r = sc.getBoundingClientRect();
+  sc.scrollLeft = EN ? Math.min(sc.scrollWidth - sc.clientWidth, Math.max(0, r.left + from - x)) : Math.max(sc.clientWidth - sc.scrollWidth, Math.min(0, r.right - from - x));
 }
 // a short vibration: the iOS app's own (HapticsPlugin.swift); Android's vibrate(); on iPhone's browser (no vibrate)
 // the system haptic of a hidden switch being toggled
@@ -3086,10 +3104,11 @@ function updateFineArrow(){
   if(!e){ ar.hidden = true; return; }
   const sc = $('tlscroll').getBoundingClientRect(), r = e.el.getBoundingClientRect();
   if(r.right > sc.left && r.left < sc.right){ ar.hidden = true; return; }      // in view: no arrow needed
-  const later = e.t > t;                                           // later is to the left (the bar runs right to left)
-  ar.hidden = false; ar.className = later ? 'fineArrow toL' : 'fineArrow toR';
-  const m = Math.round(Math.abs(e.t - t)/60), dur = m >= 60 ? `${Math.floor(m/60)}:${String(m % 60).padStart(2, '0')} ש׳` : `${m} דק׳`;
-  ar.textContent = later ? `← ${e.mode === 'sunset' ? 'שקיעה' : 'זריחה'} ${fmtTime(e.t)} · עוד ${dur}` : `${e.mode === 'sunset' ? 'שקיעה' : 'זריחה'} ${fmtTime(e.t)} · לפני ${dur} →`;
+  const later = e.t > t;                                           // later is to the left (the bar runs right to left); in English to the right
+  ar.hidden = false; ar.className = later !== EN ? 'fineArrow toL' : 'fineArrow toR';
+  const m = Math.round(Math.abs(e.t - t)/60), dur = m >= 60 ? `${Math.floor(m/60)}:${String(m % 60).padStart(2, '0')} ${tr('ש׳', 'h')}` : `${m} ${tr('דק׳', 'min')}`;
+  const w = `${sunWordUp(e.mode === 'sunset')} ${fmtTime(e.t)} · ${later ? tr(`עוד ${dur}`, `in ${dur}`) : tr(`לפני ${dur}`, `${dur} ago`)}`;
+  ar.textContent = later !== EN ? `← ${w}` : `${w} →`;
 }
 // The zoom: the bar stretches around the knob, which stays under the finger, and shrinks back when it is let go. Seen also with Reduce Motion:
 // it is short, small and tells where the bar went (without it the bar jumped, and the hours seemed to be other ones).
@@ -3163,17 +3182,17 @@ $('knob').addEventListener('pointermove', e => {
   if(Math.abs(e.clientX - drag.stillX) > STILL_PX){ drag.switched = false; armStill(e.clientX); }   // moving again: a later stop can switch
   const dx = e.clientX - drag.x0;
   if(!drag.moved){ if(Math.abs(dx) < 6) return; drag.moved = true; stopPlay(); showExact(true); }
-  // the bar runs right to left: moving left is later
-  const v = Math.max(+slider.min, Math.min(+slider.max, drag.v0 - dx*tlSpanPerPx()));
+  // the bar runs right to left: moving left is later (in English, right)
+  const v = Math.max(+slider.min, Math.min(+slider.max, drag.v0 + DIR*dx*tlSpanPerPx()));
   slider.value = drag.fine ? v : Math.round(v/300)*300; update();      // by five minutes; zoomed in, to the minute
-  squash((drag.v0 - dx*tlSpanPerPx() - v)/tlSpanPerPx());
+  squash((drag.v0 + DIR*dx*tlSpanPerPx() - v)/tlSpanPerPx());
   if(drag.fine) knobUnder(+slider.value, e.clientX);             // zoomed in: the timeline slides under the finger
   placeExact(); updateFineArrow();
 });
 // pulled past the end of the bar, the knob presses against it, less and less the further it is pulled; let go, it springs back
 function squash(over){
   const k = $('knob'), p = 1 - Math.exp(-Math.abs(over)/70);
-  k.style.transformOrigin = over > 0 ? 'left' : 'right';            // past the last moment is on the left
+  k.style.transformOrigin = over > 0 ? OTHER : SIDE;            // past the last moment is on the left (in English, on the right)
   k.style.setProperty('--sx', 1 - 0.38*p); k.style.setProperty('--sy', 1 + 0.16*p);
 }
 const endDrag = e => {

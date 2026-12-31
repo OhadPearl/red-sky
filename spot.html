@@ -25,7 +25,7 @@ p{margin:3px 0 0;font-size:16px}
 .pct{flex:none;direction:ltr;font-size:42px;line-height:1;padding:7px 0}.pct i{font-style:normal;font-size:.5em}
 .red .pct{padding:7px 10px;border-radius:12px;background:#c43a1c;color:#fff6ea}
 .low{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:0 18px}
-.days{display:flex;gap:18px}.days span{display:block;color:#b9bfd2;font-size:13px;white-space:nowrap}.days b{display:block;font-weight:500;font-size:16px;color:#fff6ea;direction:ltr;text-align:right}
+.days{display:flex;gap:18px}.days span{display:block;color:#b9bfd2;font-size:13px;white-space:nowrap}.days b{display:block;font-weight:500;font-size:16px;color:#fff6ea;direction:ltr;text-align:right}[dir=ltr] .days b{text-align:left}
 .app{color:#ffb066;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 @media(max-width:300px){.top,.low{padding:0 12px}h1{font-size:17px}p{font-size:14px}.pct{font-size:32px}.days{gap:12px}.days span:nth-child(3){display:none}}
 </style>
@@ -33,14 +33,19 @@ p{margin:3px 0 0;font-size:16px}
 <body>
 <a id="card" href="https://sky.travel-il.com/" target="_blank" rel="noopener"><div class="top"><div><h1 id="when">שמיים אדומים</h1><p id="word">טוען את התחזית…</p></div><div class="pct" id="pct"></div></div><div class="low"><div class="days" id="days"></div><span class="app">שמיים אדומים</span></div></a>
 <script src="vendor/suncalc@1.9.0/suncalc.js"></script>
+<script>
+// The language is the page's that holds the window: Hebrew, or English with &lang=en in the address. (Not lang.js, which goes by the visitor and saves a choice.)
+const EN = /[?&]lang=en\b/.test(location.search), LANG = EN ? 'en' : 'he', LOCALE = EN ? 'en-GB' : 'he-IL', tr = (he, en) => EN ? en : he;
+if(EN){ Object.assign(document.documentElement, {lang: 'en', dir: 'ltr'}); document.title = 'The chance of a red sunset'; document.getElementById('when').textContent = document.querySelector('.app').textContent = 'Red Sky'; document.getElementById('word').textContent = 'Loading the forecast…'; }
+</script>
 <script src="places.js?redsky-v99"></script>
 <script>
 const $ = id => document.getElementById(id), HOME = 'https://sky.travel-il.com/', DATA = (location.hostname === 'localhost' ? HOME : '') + 'globe/';      // at home the forecast is the site's too
 const at = (new URLSearchParams(location.search).get('at') || '').split(',').map(x => x.trim() ? Number(x) : NaN), [lat, lon] = at, ok = at.length === 2 && at.every(isFinite) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
-const f = o => new Intl.DateTimeFormat(o.year ? 'en-CA' : 'he-IL', {...o, timeZone: 'Asia/Jerusalem'}), dayOf = t => Date.parse(f({year: 'numeric', month: '2-digit', day: '2-digit'}).format(t*1000));
-const day = t => { const d = Math.round((dayOf(t) - dayOf(Date.now()/1000))/864e5); return d === 0 ? 'היום' : d === 1 ? 'מחר' : f({weekday: 'long'}).format(t*1000); };
+const f = o => new Intl.DateTimeFormat(o.year ? 'en-CA' : LOCALE, {...o, timeZone: 'Asia/Jerusalem'}), dayOf = t => Date.parse(f({year: 'numeric', month: '2-digit', day: '2-digit'}).format(t*1000));
+const day = t => { const d = Math.round((dayOf(t) - dayOf(Date.now()/1000))/864e5); return d === 0 ? tr('היום', 'Today') : d === 1 ? tr('מחר', 'Tomorrow') : f({weekday: 'long'}).format(t*1000); };
 let meta = null, region = null, loadedAt = 0;
-function say(text){ $('card').className = ''; $('when').textContent = 'שמיים אדומים'; $('word').textContent = text; $('pct').textContent = ''; $('days').textContent = ''; }
+function say(text){ $('card').className = ''; $('when').textContent = tr('שמיים אדומים', 'Red Sky'); $('word').textContent = text; $('pct').textContent = ''; $('days').textContent = ''; }
 // the coming sunsets, the present one until half an hour after it, like the cards of the app
 function sunsets(){
   const R = meta.region, cells = cellsNear(R, lat, lon), now = Date.now()/1000, out = [];
@@ -51,27 +56,27 @@ function sunsets(){
   return out;
 }
 function draw(){
-  const [e, ...next] = sunsets(); if(!e) return say('אין כרגע תחזית לימים הקרובים');
+  const [e, ...next] = sunsets(); if(!e) return say(tr('אין כרגע תחזית לימים הקרובים', 'No forecast for the coming days right now'));
   const v = e.v, hm = f({hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(e.t*1000);
   $('card').className = v == null ? '' : (v >= 55 ? 'hi' : v >= 30 ? 'md' : 'lo') + (v > 80 ? ' red' : '');
-  $('when').textContent = `השקיעה ${day(e.t)}, ${hm}`; $('word').textContent = chanceWord(v) + (v == null ? '' : ' לשמיים אדומים');
+  $('when').textContent = tr(`השקיעה ${day(e.t)}, ${hm}`, `${day(e.t)} sunset, ${hm}`); $('word').textContent = redSky(v);
   $('pct').innerHTML = v == null ? '' : `${v}<i>%</i>`;
-  $('days').innerHTML = next.slice(0, 3).map(x => `<span>${day(x.t).replace('יום ', '')}<b>${x.v == null ? '–' : x.v + '%'}</b></span>`).join('');
+  $('days').innerHTML = next.slice(0, 3).map(x => `<span>${EN ? day(x.t).replace(/^([A-Z]..)[a-z]*day$/, '$1') : day(x.t).replace('יום ', '')}<b>${x.v == null ? '–' : x.v + '%'}</b></span>`).join('');
 }
 async function load(){
   try{
     const get = async n => { const r = await fetch(DATA + n); if(!r.ok) throw new Error(r.status); return r; };
     const m = await (await get('globe.json')).json(), R = m.region, i = Math.round((lat - R.lat0)/R.res), j = Math.round((lon - R.lon0)/R.res);
-    if(i < 0 || j < 0 || i >= R.nLat || j >= R.nLon) return say('התחזית כאן היא רק לישראל ולסביבתה');
+    if(i < 0 || j < 0 || i >= R.nLat || j >= R.nLon) return say(tr('התחזית כאן היא רק לישראל ולסביבתה', 'This forecast covers only Israel and its surroundings'));
     const b = new Uint8Array(await (await get('region.bin?run=' + m.run)).arrayBuffer()); if(b.length !== R.nLat*R.nLon*m.events) throw new Error('size');
     meta = m; region = b; loadedAt = Date.now(); draw();
-  }catch(e){ if(meta) draw(); else say('לא הצלחנו לטעון את התחזית'); }
+  }catch(e){ if(meta) draw(); else say(tr('לא הצלחנו לטעון את התחזית', 'We couldn\'t load the forecast')); }
 }
 if(ok){
-  $('card').href = `${HOME}?at=${lat},${lon}`; load();
+  $('card').href = `${HOME}?at=${lat},${lon}${EN ? '&lang=en' : ''}`; load();
   const again = () => { if(document.hidden) return; if(Date.now() - loadedAt > 36e5) load(); else if(meta) draw(); };      // a page that stays open
   setInterval(again, 6e5); document.addEventListener('visibilitychange', again);
-}else say('חסר מיקום בקישור');
+}else say(tr('חסר מיקום בקישור', 'The link has no location'));
 </script>
 </body>
 </html>

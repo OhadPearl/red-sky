@@ -9,6 +9,7 @@ function sampleGrid(g, layer, lat, lon){
 }
 const SLAB = {low:[0.5,2], mid:[3,6], high:[8,11]};   // km
 const OPAC = {low:0.95, mid:0.9, high:0.5};            // chance a cloud stops the light; cirrus is thin
+const GAPS = {low:1.5, mid:1, high:1};                 // broken low cloud lets light through its gaps
 const RUN_KM = 40;     // a ray running sideways through a slab meets a new, independent cloud every ~40 km
 const HIGH_H = SLAB.high[0], RAY_STEP = 20, RAYS = 5;
 // Sunlight reaching the base of a cloud at height h (km) while the sun is δ below the horizon: the ray leaves the
@@ -25,7 +26,7 @@ function pathLight(h, cloudAt){
       for(const L in SLAB){
         const [a,b]=SLAB[L], ov=Math.min(hi,b)-Math.max(lo,a);
         if(ov<=0){ inside[L]=false; continue; }
-        const c=OPAC[L]*cloudAt(L, x+RAY_STEP/2);
+        const c=OPAC[L]*Math.max(0, cloudAt(L, x+RAY_STEP/2))**GAPS[L];
         if(!inside[L]) T*=1-c;                            // entering the slab
         T*=Math.pow(1-c, ov/(hi-lo)*RAY_STEP/RUN_KM);     // running inside it
         inside[L]=true;

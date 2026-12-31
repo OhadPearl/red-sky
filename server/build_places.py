@@ -73,6 +73,8 @@ def main():
                 kind = 2
             else:
                 continue
+            if cc == 'PS' and re.search('filas|filis|alestin|diocese', latin.lower()):      # only names of towns and villages there
+                continue
             he = hebrew(alts)
             if kind == 2 and not he:                                 # spots only where they have a Hebrew name
                 continue
@@ -90,7 +92,7 @@ def main():
         (OUT / 'cells' / f'{key}.json').write_text(json.dumps(rows, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
     search.sort(key=lambda r: -r[5])
     (OUT / 'search.json').write_text(json.dumps(search, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
-    (OUT / 'cells.json').write_text(json.dumps(sorted(cells)), encoding='utf8')   # which squares have any places
+    (OUT / 'cells.json').write_text(json.dumps(sorted(cells)), encoding='utf8')   # which squares have any places; then run build_find.py
     print(f'{sum(map(len, cells.values()))} places in {len(cells)} squares, {len(search)} in search')
     if tmp:
         shutil.rmtree(tmp)

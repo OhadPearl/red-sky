@@ -106,11 +106,11 @@ void main(){
     if(c < .008) return 9; if(c > .985) return -9; const h = H[k]; let left = c*h.reduce((a, b) => a + b, 0), j = 255;
     while(j > 0 && left > h[j]) left -= h[j--]; return (j + .5 - (h[j] ? left/h[j] : 0))/255;
   }
-  /* paints canvas el: {pic, v: the chance in percent, clouds: [low, medium, high] 0-1 or null, seed, strip} */
+  /* paints canvas el: {pic, v: the chance in percent, clouds: [low, medium, high] 0-1 or null, seed, strip, scale: pixels to a point, if not the screen's} */
   async function paint(el, o){
     const name = PICS[o.pic] ? o.pic : 'here', my = el._sky = {}, [im, mask] = await Promise.all([image(`skies/${name}.webp`), image(`skies/${name}-m.webp`)]);
     const w = el.clientWidth, h = el.clientHeight; if(el._sky !== my || !w || !h) return false;
-    const dpr = Math.min(3, devicePixelRatio || 1), W = Math.round(w*dpr), H = Math.round(h*dpr), [hor, top] = PICS[name], r = w/h;
+    const dpr = o.scale || Math.min(3, devicePixelRatio || 1), W = Math.round(w*dpr), H = Math.round(h*dpr), [hor, top] = PICS[name], r = w/h;
     if(el.width !== W || el.height !== H){ el.width = W; el.height = H; }
     const ctx = el.getContext('2d'), bh = Math.min(1, 1/r), bw = Math.min(1, r), y = o.strip ? Math.min(top, 1 - bh) : bh < .5 ? Math.max(0, hor - bh*.55) : r > 1 ? Math.min(top*.6, 1 - bh) : 0      // a wide, low one: around the horizon
       , x = (1 - bw)*(o.x == null ? .3 : o.x);

@@ -26,9 +26,10 @@ def _at_time(stack, times, t, lat0, lon0, res, lat, lon):
     return bil(i) * (1 - f) + bil(i + 1) * f
 
 
-def score_event(stack, times, lat0, lon0, res, lat, lon, day_utc_midnight, mode):
+def score_event(stack, times, lat0, lon0, res, lat, lon, day_utc_midnight, mode, seen=None):
     """Scores (0-1) for cells lat, lon (1-D) at their sunrise or sunset on the local day that starts at that UTC date.
-    Returns (score, event_time_unix, azimuth); NaN where the sun doesn't rise or set."""
+    Returns (score, event_time_unix, azimuth); NaN where the sun doesn't rise or set.
+    seen: an array like lat that is filled with the chance (0-1) to see the sun itself touch the horizon."""
     rise, sset = sun.rise_set(sun.local_noon(day_utc_midnight, lon), lat, lon)
     t = rise if mode == 'sunrise' else sset
     ok = np.isfinite(t)
@@ -42,4 +43,6 @@ def score_event(stack, times, lat0, lon0, res, lat, lon, day_utc_midnight, mode)
         path = {L: _at_time(stack[L], times, tt[:, None], lat0, lon0, res, plat, plon) for L in score.LAYERS}
         s[ok] = score.score_from(own['low'], own['mid'], own['high'], path)
         az[ok] = a
+        if seen is not None:
+            seen[ok] = score.sun_seen(path)
     return s, t, az

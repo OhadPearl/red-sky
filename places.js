@@ -15,7 +15,8 @@ function inIsrael(lat, lon){
   return c || near && !(lat < 29.62 && lon > 34.977);
 }
 // the chance (percent) in words: the same on the cards, on the map, on a shared picture and in the widget (RedSkyWidget.swift)
-const chanceWord = v => v == null ? 'אין תחזית' : v >= 55 ? 'סיכוי גבוה' : v >= 30 ? 'יש סיכוי' : v >= 10 ? 'סיכוי נמוך' : 'כמעט אין סיכוי';
+const chanceWord = v => v == null ? tr('אין תחזית', 'No forecast') : v >= 55 ? tr('סיכוי גבוה', 'High chance') : v >= 30 ? tr('יש סיכוי', 'Fair chance') : v >= 10 ? tr('סיכוי נמוך', 'Low chance') : tr('כמעט אין סיכוי', 'Almost no chance');
+const redSky = v => v == null ? chanceWord(v) : chanceWord(v) + tr(' לשמיים אדומים', ' of a red sky');
 const DEVICE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone, tzCache = new Map();
 // Outside Israel it needs tz-lookup (tz.js); until that is there the answer is the device's clock, and isn't remembered.
 function tzAt(lat, lon){
@@ -28,8 +29,8 @@ function tzAt(lat, lon){
 
 /* ---------- the places with a card, in the order the user gave them. The widget is offered the same list from both pages: a place chosen
    for it is kept by its id, and an id that only one page knew sent the widget back to "my location" ---------- */
-const HOME_CITIES = [{id: 'haifa', name: 'חיפה', lat: 32.813, lon: 34.999}, {id: 'telaviv', name: 'תל אביב', lat: 32.08, lon: 34.78},
-  {id: 'beersheva', name: 'באר שבע', lat: 31.252, lon: 34.791}, {id: 'eilat', name: 'אילת', lat: 29.558, lon: 34.948}].map(c => ({...c, tz: 'Asia/Jerusalem'}));
+const HOME_CITIES = [{id: 'haifa', name: tr('חיפה', 'Haifa'), lat: 32.813, lon: 34.999}, {id: 'telaviv', name: tr('תל אביב', 'Tel Aviv'), lat: 32.08, lon: 34.78},
+  {id: 'beersheva', name: tr('באר שבע', 'Be\'er Sheva'), lat: 31.252, lon: 34.791}, {id: 'eilat', name: tr('אילת', 'Eilat'), lat: 29.558, lon: 34.948}].map(c => ({...c, tz: 'Asia/Jerusalem'}));
 // the cities that are there from the start, without the ones the user took out ('gone')
 const cities = () => { const gone = store.get('gone', []); return HOME_CITIES.filter(c => !gone.includes(c.id)); };
 const sameTown = (a, b) => a.name === b.name && Math.abs(a.lat - b.lat) < .1 && Math.abs(a.lon - b.lon) < .1;
@@ -63,17 +64,17 @@ function without(favs, out){
 // Asks before a place is taken out; the answer is a promise. The same on the cards and on the map.
 function sureToRemove(name){
   const d = document.createElement('dialog'); d.className = 'sure'; d.setAttribute('aria-labelledby', 'sureT');
-  d.innerHTML = `<style>.sure{width:min(360px,calc(100vw - 40px));padding:22px;border:0;border-radius:28px;background:#182540;color:#fff6ea;direction:rtl;text-align:start;box-sizing:border-box}.sure::backdrop{background:rgba(6,12,24,.6)}
+  d.innerHTML = `<style>.sure{width:min(360px,calc(100vw - 40px));padding:22px;border:0;border-radius:28px;background:#182540;color:#fff6ea;text-align:start;box-sizing:border-box}.sure::backdrop{background:rgba(6,12,24,.6)}
     .sure h2{margin:0 0 6px;font:500 22px/1.3 "Ohad Square",sans-serif;outline:none;overflow-wrap:anywhere}.sure p{margin:0 0 18px;font:400 16px/1.45 "Ohad Square",sans-serif;color:#b9bfd2}.sure div{display:flex;gap:10px}
     .sure button{flex:1;min-height:48px;border:0;border-radius:999px;font:700 17px "Ohad Square",sans-serif;cursor:pointer;background:#f0642e;color:#0a1424}.sure button+button{background:#2c3750;color:#fff6ea;font-weight:500}</style>
-    <h2 id="sureT" tabindex="-1" autofocus></h2><p>המקום ירד מהמקומות שלי. אפשר להחזיר אותו בכל זמן דרך החיפוש.</p><div><button data-yes>להסיר</button><button>להשאיר</button></div>`;
-  d.querySelector('h2').textContent = `להסיר את ${name}?`;
+    <h2 id="sureT" tabindex="-1" autofocus></h2><p>${tr('המקום ירד מהמקומות שלי. אפשר להחזיר אותו בכל זמן דרך החיפוש.', 'It will leave My places. You can add it back at any time from the search.')}</p><div><button data-yes>${tr('להסיר', 'Remove')}</button><button>${tr('להשאיר', 'Keep')}</button></div>`;
+  d.querySelector('h2').textContent = tr(`להסיר את ${name}?`, `Remove ${name}?`);
   document.body.append(d); d.showModal();
   return new Promise(ok => { let yes = false; d.onclick = e => { const b = e.target.closest('button'); if(b || e.target === d){ yes = !!b && b.hasAttribute('data-yes'); d.close(); } }; d.onclose = () => { d.remove(); ok(yes); }; });
 }
 // what the iOS app hands its widget; spot: the last point chosen on the map
-const widgetData = (favs, order, me, spot) => ({places: allPlaces(favs, order, null).filter(p => p.lat != null).map(p => ({id: p.fav ? String(p.fav) : p.id, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz})),
-  last: spot ? {id: 'last', name: spot.name ? spot.name.split(',')[0] : 'הנקודה האחרונה', lat: spot.lat, lon: spot.lon, tz: tzAt(spot.lat, spot.lon)} : null, me: me ? {...me, name: cardPlaces(favs, order, me).find(p => p.id === 'here').name} : null});      // by the same name as my card
+const widgetData = (favs, order, me, spot) => ({lang: LANG, places: allPlaces(favs, order, null).filter(p => p.lat != null).map(p => ({id: p.fav ? String(p.fav) : p.id, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz})),
+  last: spot ? {id: 'last', name: spot.name ? spot.name.split(',')[0] : tr('הנקודה האחרונה', 'The last spot'), lat: spot.lat, lon: spot.lon, tz: tzAt(spot.lat, spot.lon)} : null, me: me ? {...me, name: cardPlaces(favs, order, me).find(p => p.id === 'here').name} : null});      // by the same name as my card
 
 /* ---------- place names: our own list, built from GeoNames (server/build_places.py), no outside service ---------- */
 const kmBetween = (a, b) => { const x = (b.lon - a.lon)*Math.cos((a.lat + b.lat)/2*Math.PI/180), y = b.lat - a.lat; return Math.hypot(x, y)*111.2; };
@@ -97,8 +98,12 @@ const PCELL = 2;
 let placeIdx = null; const placeCells = new Map();
 const cellKey = (la, lo) => `${Math.floor(la/PCELL)*PCELL}_${Math.floor(lo/PCELL)*PCELL}`;
 const cellsIndex = () => placeIdx || (placeIdx = fetch('places/cells.json').then(r => r.json()).then(a => new Set(a)).catch(e => { placeIdx = null; throw e; }));   // a failed load is tried again next time
+// [name, lat, lon, kind, the name in the other language]: in English a place whose name we have only in Hebrew letters is passed over
+const inLang = l => !EN ? l : l.flatMap(r => !hebrew.test(r[0]) ? [r] : r[4] ? [[r[4], r[1], r[2], r[3], r[0]]] : []);
+const known = r => EN ? !!r[4] : hebrew.test(r[0]);      // has a Hebrew name: in Israel, the well-known one of a few
+const nearName = n => tr('ליד ', 'Near ') + n;
 function placeCell(key){
-  if(!placeCells.has(key)) placeCells.set(key, cellsIndex().then(idx => idx.has(key) ? fetch(`places/cells/${key}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }) : [])
+  if(!placeCells.has(key)) placeCells.set(key, cellsIndex().then(idx => idx.has(key) ? fetch(`places/cells/${key}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(inLang) : [])
     .catch(() => { placeCells.delete(key); return []; }));
   return placeCells.get(key);
 }
@@ -106,12 +111,15 @@ function placeCell(key){
 async function placesNear(lat, lon){
   const k = new Set(), dl = 0.32, dn = dl/Math.max(0.2, Math.cos(lat*Math.PI/180));
   for(const y of [-dl, 0, dl]) for(const x of [-dn, 0, dn]) k.add(cellKey(Math.max(-89.9, Math.min(89.9, lat + y)), ((lon + x + 540) % 360) - 180));
-  return (await Promise.all([...k].map(placeCell))).flat();
+  const ours = MORE.filter(m => m[3] !== 'IL' && Math.abs(m[1] - lat) < dl && Math.abs(m[2] - lon) < dn).map(m => EN ? [m[4], m[1], m[2], 0, m[0]] : [m[0], m[1], m[2], 0, m[4]]);      // first, so that at the same spot it is the Hebrew name
+  return ours.concat((await Promise.all([...k].map(placeCell))).flat());
 }
 // The name of the town or village a location is in. In Israel by the outlines of the cities and towns (towns-il.json, from OpenStreetMap,
 // server/build_towns.py); in between them the nearest village. Abroad the nearest town of the search list, a large one reaching further.
 let ilTowns = null;
 const townLines = () => ilTowns || (ilTowns = fetch('places/towns-il.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { ilTowns = null; throw e; }));
+let enTowns = null;
+const townName = async he => EN ? (await (enTowns || (enTowns = fetch('places/towns-en.json').then(r => r.json()).catch(() => { enTowns = null; return {}; }))))[he] || null : he;
 function insideLine(r, lat, lon){
   const y = lat*1e4, x = lon*1e4; let c = false, py = r[1], px = r[2];
   const cross = (ay, ax, by, bx) => { if((ay > y) !== (by > y) && x < (bx - ax)*(y - ay)/(by - ay) + ax) c = !c; };
@@ -120,36 +128,93 @@ function insideLine(r, lat, lon){
 }
 async function townAt(lat, lon){
   const at = {lat, lon}, near = (a, b) => a.d - b.d, il = inIsrael(lat, lon);
-  if(lat > 29.4 && lat < 33.4 && lon > 34.2 && lon < 35.95){ const t = (await townLines()).find(r => insideLine(r, lat, lon)); if(t) return t[0]; }
-  const all = (await placesNear(lat, lon)).filter(r => r[3] === 0).map(r => ({n: r[0], d: kmBetween(at, {lat: r[1], lon: r[2]})})).sort(near);
+  if(lat > 29.4 && lat < 33.4 && lon > 34.2 && lon < 35.95){ const t = (await townLines()).find(r => insideLine(r, lat, lon)); const n = t && await townName(t[0]); if(n) return n; }
+  const all = (await placesNear(lat, lon)).filter(r => r[3] === 0).map(r => ({n: r[0], he: known(r), d: kmBetween(at, {lat: r[1], lon: r[2]})})).sort(near);
   if(!il){ const big = (await loadSearch()).map(p => ({n: p.n, d: kmBetween(at, p), r: .2*Math.sqrt(p.pop/1000)})).filter(p => p.d < 40).sort((a, b) => a.d/a.r - b.d/b.r)[0];
     if(big && big.d < 1.6*big.r) return big.n; if(big) all.push(big); all.sort(near); }
   // in open country in Israel: near a town, if its outline is close, rather than near the closest farm
   if(il && all.length && all[0].d >= 1.5){ let best = null; for(const t of await townLines()){ let y = t[1], x = t[2]; for(let i = 3; i < t.length; i += 2){ y += t[i]; x += t[i+1]; const d = kmBetween(at, {lat: y/1e4, lon: x/1e4}); if(!best || d < best.d) best = {n: t[0], d}; } }
-    if(best && best.d < 10) return 'ליד ' + best.n; }
+    const n = best && best.d < 10 && await townName(best.n); if(n) return nearName(n); }
   // outside the towns' outlines: a village by its Hebrew name, when there is one about as near
-  const first = all[0]; if(!first) return null; const he = !il ? first : all.find(p => hebrew.test(p.n) && p.d < first.d + 1.5) || first;
-  return he.d < 1.5 ? he.n : he.d < 40 ? 'ליד ' + he.n : null;
+  const first = all[0]; if(!first) return null; const he = !il ? first : all.find(p => p.he && p.d < first.d + 1.5) || first;
+  return he.d < 1.5 ? he.n : he.d < 40 ? nearName(he.n) : null;
 }
 
 /* ---------- the search list: towns of 15,000+ and every place in Israel (GeoNames), read the first time someone searches ---------- */
-let searchRows = null;
+let searchRows = null, searchRowsNow = [];
 const fold = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7]/g, m => m === '\u05be' ? ' ' : '').replace(/['"`’‘׳״.]/g, '').replace(/[-–,]/g, ' ').replace(/\s+/g, ' ').trim();
 // GeoNames gives some well-known places an ancient or a Yiddish name: the usual one instead, by the name in English (the largest of that name)
 const USUAL = {"Budapest": "בודפשט", "Copenhagen": "קופנהגן", "Stockholm": "שטוקהולם", "Krakow": "קרקוב", "Bucharest": "בוקרשט", "Batumi": "באטומי", "Irakleion": "הרקליון, כרתים", "Warsaw": "ורשה", "Sofia": "סופיה", "Amsterdam": "אמסטרדם", "Geneva": "ז'נבה", "Thessaloniki": "סלוניקי", "Tromso": "טרומסו", "Rhodes": "רודוס", "Paphos": "פאפוס", "Petah Tiqva": "פתח תקווה", "Lod": "לוד", "Jerusalem": "ירושלים", "Tel Aviv": "תל אביב", "West Jerusalem": "מערב ירושלים", "Et Taiyiba": "טייבה", "Istanbul": "איסטנבול", "London": "לונדון", "Paris": "פריז", "Berlin": "ברלין", "Madrid": "מדריד", "Barcelona": "ברצלונה", "Moscow": "מוסקבה", "New York City": "ניו יורק", "Los Angeles": "לוס אנג'לס", "Chicago": "שיקגו", "Hamburg": "המבורג", "Philadelphia": "פילדלפיה", "San Antonio": "סן אנטוניו", "San Diego": "סן דייגו", "San Francisco": "סן פרנסיסקו", "Dallas": "דאלאס", "Amman": "עמאן", "Birmingham": "ברמינגהאם", "Koeln": "קלן", "Naples": "נאפולי", "Marseille": "מרסיי", "Rotterdam": "רוטרדם", "Valencia": "ולנסיה", "Zaragoza": "סרגוסה", "Boston": "בוסטון", "Glasgow": "גלאזגו", "Malaga": "מלאגה", "Baltimore": "בולטימור", "Manchester": "מנצ'סטר", "Sheffield": "שפילד", "Lyon": "ליון", "Lisbon": "ליסבון", "Nuremberg": "נירנברג", "Hannover": "הנובר", "Edinburgh": "אדינבורו", "Atlanta": "אטלנטה", "Bristol": "בריסטול", "Sacramento": "סקרמנטו", "Columbus": "קולומבוס", "Indianapolis": "אינדיאנפוליס", "Cardiff": "קארדיף", "Bradford": "ברדפורד", "Honolulu": "הונולולו", "Cordoba": "קורדובה", "Bonn": "בון", "Florence": "פירנצה", "Nantes": "נאנט", "Nottingham": "נוטינגהאם", "Washington": "וושינגטון", "Las Palmas de Gran Canaria": "לאס פלמאס", "Shanghai": "שנגחאי", "Kinshasa": "קינשאסה", "Lagos": "לאגוס", "Karachi": "קראצ'י", "Dhaka": "דאקה", "Seoul": "סיאול", "Johannesburg": "יוהנסבורג", "Lima": "לימה", "Bogota": "בוגוטה", "Hong Kong": "הונג קונג", "Tehran": "טהרן", "Rio de Janeiro": "ריו דה ז'נירו", "Bangkok": "בנגקוק", "Cape Town": "קייפטאון", "Nairobi": "ניירובי", "Ankara": "אנקרה", "Giza": "גיזה", "Sao Paulo": "סאו פאולו", "Guangzhou": "גואנגג'ואו", "Hyderabad": "היידראבאד"};
 // places the list does not have: name, lat, lon, country, name in English
-const MORE = [["סנטוריני", 36.4167, 25.4324, "GR", "Santorini"], ["מלטה", 35.8997, 14.5147, "MT", "Malta"], ["עוספיה", 32.7211, 35.0631, "IL", "Isfiya"], ["מצדה", 31.3156, 35.3536, "IL", "Masada"], ["תמנע", 29.7878, 34.9889, "IL", "Timna"]];
+const MORE = [["סנטוריני", 36.4167, 25.4324, "GR", "Santorini"], ["מלטה", 35.8997, 14.5147, "MT", "Malta"], ["עוספיה", 32.7211, 35.0631, "IL", "Isfiya"], ["מצדה", 31.3156, 35.3536, "IL", "Masada"], ["תמנע", 29.7878, 34.9889, "IL", "Timna"],
+  ["שאמוני", 45.9237, 6.8693, "FR", "Chamonix"], ["זרמט", 46.02, 7.7486, "CH", "Zermatt"], ["סנטה תרזה", 9.6444, -85.1679, "CR", "Santa Teresa"], ["מל פאיס", 9.601, -85.1428, "CR", "Mal Pais"], ["קובאנו", 9.6922, -85.1022, "CR", "Cobano"], ["נוסארה", 9.9764, -85.6528, "CR", "Nosara"], ["פוארטו ויחו", 9.6583, -82.7528, "CR", "Puerto Viejo de Talamanca"], ["מונטזומה", 9.65, -85.067, "CR", "Montezuma"], ["מונטוורדה", 10.315, -84.825, "CR", "Monteverde"], ["סאפה", 22.3402, 103.8441, "VN", "Sa Pa"], ["דומיניקל", 9.2535, -83.8643, "CR", "Dominical"], ["מנואל אנטוניו", 9.3756, -84.1358, "CR", "Manuel Antonio"], ["טמרינדו", 10.2991, -85.8411, "CR", "Tamarindo"], ["לה פורטונה", 10.4709, -84.6453, "CR", "La Fortuna"], ["אוביטה", 9.1704, -83.7395, "CR", "Uvita"], ["חאקו", 9.615, -84.6298, "CR", "Jaco"], ["קפוס", 9.4306, -84.1623, "CR", "Quepos"], ["סמארה", 9.8815, -85.5281, "CR", "Samara"], ["פאי", 19.3617, 98.4397, "TH", "Pai"], ["קופנגן", 9.7578, 100.0291, "TH", "Ko Pha Ngan"], ["קו טאו", 10.0981, 99.8381, "TH", "Koh Tao"], ["ארמבול", 15.6868, 73.7045, "IN", "Arambol"], ["אנג'ונה", 15.58, 73.7449, "IN", "Anjuna"], ["היקדואה", 6.1407, 80.1012, "LK", "Hikkaduwa"], ["אלה", 6.8756, 81.0463, "LK", "Ella Town"], ["גילי טרוואנגן", -8.349, 116.037, "ID", "Gili Trawangan"], ["סיארגאו", 9.7837, 126.1566, "PH", "General Luna"], ["סן פדרו לה לגונה", 14.693, -91.272, "GT", "San Pedro La Laguna"], ["סן מרקוס לה לגונה", 14.725, -91.2584, "GT", "San Marcos La Laguna"], ["מזונטה", 15.6675, -96.5542, "MX", "Mazunte"], ["בוקאס דל טורו", 9.3403, -82.242, "PA", "Bocas del Toro"], ["אל צ'אלטן", -49.3299, -72.886, "AR", "El Chalten"], ["ביירון ביי", -28.6499, 153.6125, "AU", "Byron Bay"], ["קוטור", 42.4207, 18.7682, "ME", "Kotor"], ["מסטיה", 43.0438, 42.7237, "GE", "Mestia"], ["קזבגי", 42.6569, 44.6431, "GE", "Stepantsminda"], ["פטרה", 30.321, 35.4789, "JO", "Wadi Musa"], ["אויה, סנטוריני", 36.4626, 25.3764, "GR", "Oia"], ["פארגה", 39.2857, 20.4004, "GR", "Parga"], ["מיקונוס", 37.4453, 25.3287, "GR", "Mykonos"], ["נקסוס", 37.1056, 25.3764, "GR", "Naxos"]];
 const loadSearch = () => searchRows || (searchRows = fetch('places/search.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
   .then(rows => { const done = new Set(); return rows.map(r => { const en = r[1] || r[0], he = !done.has(en) && USUAL[en]; if(he) done.add(en);
-    return {n: he || r[0], lat: r[2], lon: r[3], cc: r[4], pop: r[5], a: fold(he || r[0]), b: fold(r[1]), c: he ? fold(r[0]) : ''}; }).concat(MORE.map(([n, lat, lon, cc, en]) => ({n, lat, lon, cc, pop: 5000, a: fold(n), b: fold(en), c: ''}))); })
+    const own = he || r[0], heb = hebrew.test(own), eng = r[6] || (hebrew.test(r[0]) ? r[1] : r[0]), n = EN ? eng : own;      // o: the name in the other language
+    return {n, o: EN ? (heb ? own : '') : heb ? eng : '', lat: r[2], lon: r[3], cc: r[4], pop: r[5], a: fold(n), b: fold(r[1]), c: EN ? fold(own) : he ? fold(r[0]) : r[6] ? fold(r[6]) : ''}; }).filter(p => p.n).concat(MORE.map(([he, lat, lon, cc, en]) => ({n: tr(he, en), o: tr(en, he), lat, lon, cc, pop: 5000, known: 2, a: fold(tr(he, en)), b: fold(en), c: EN ? fold(he) : ''}))); }).then(l => searchRowsNow = l)
   .catch(e => { searchRows = null; throw e; }));
-let countryHe = null; try{ countryHe = new Intl.DisplayNames(['he'], {type: 'region'}); }catch(e){}
-const country = cc => { try{ return cc && countryHe ? countryHe.of(cc) : ''; }catch(e){ return ''; } };
+let countryHe = null; try{ countryHe = new Intl.DisplayNames([LANG], {type: 'region'}); }catch(e){}
+// (only the name for the places GeoNames files under PS: no name of a country or a territory there)
+const country = cc => { try{ return cc && cc !== 'PS' && countryHe ? countryHe.of(cc) : ''; }catch(e){ return ''; } };
 const matchScore = (q, s) => !s ? 0 : s === q ? 4 : s.startsWith(q) ? 3 : (' ' + s).includes(' ' + q) ? 2 : s.includes(q) ? 1 : 0;
 // Hebrew is written with and without yod and vav (קרית/קריית, רמון/רימון): a match without them counts a little less
 const bare = s => s.replace(/[יו]/g, ''), hebrew = /[א-ת]/;
+// How a name sounds, by its consonants: a place whose name we have only in its own letters is found in Hebrew too, however it is
+// spelled (סנטה תרזה, סנתה תרזה: Santa Teresa). The same as sound() in server/build_find.py, which files the places by it.
+const HE_SOUND = {ב: 'b', ג: 'g', ד: 'd', ז: 's', ח: 'k', ט: 't', כ: 'k', ך: 'k', ל: 'l', מ: 'm', ם: 'm', נ: 'n', ן: 'n', ס: 's', פ: 'p', ף: 'p', צ: 's', ץ: 's', ק: 'k', ר: 'r', ש: 's', ת: 't'};
+const LA_SOUND = {b: 'b', v: 'b', c: 'k', d: 'd', f: 'p', g: 'g', j: 'g', k: 'k', l: 'l', m: 'm', n: 'n', p: 'p', q: 'k', r: 'r', s: 's', t: 't', z: 's'};
+const sound = s => { const by = hebrew.test(s) ? HE_SOUND : LA_SOUND;
+  s = by === HE_SOUND ? s.replace(/וו/g, 'ב') : s.replace(/sch|sh|ch|tz|ts/g, 's').replace(/ph/g, 'p').replace(/x/g, 'ks').replace(/c(?=[eiy])/g, 's');
+  return [...s].map(c => c === ' ' ? c : by[c] || '').join('').replace(/([a-z])\1+/g, '$1').replace(/ +/g, ' ').trim(); };
+const vowelFirst = s => /^[אעהיוaeiouyhw]/.test(s);
+let soundOf = ['', ''];
+function soundScore(q, p){      // q in Hebrew letters; exactly the same sound, or the beginning of it
+  if(soundOf[0] !== q) soundOf = [q, sound(q)]; const s = soundOf[1], n = s.replace(/ /g, '').length; if(n < 3 || vowelFirst(q) !== vowelFirst(p.a)) return 0;
+  if(p.s == null) p.s = sound(p.a);
+  if(hebrew.test(p.a)) return p.s === s && n > 3 ? 1.95 : 0;      // another Hebrew spelling of a name we do have in Hebrew
+  return p.s === s ? 1.9 : n > 3 && p.s.startsWith(s) ? 1.2 : 0;
+}
+// The small towns and villages of the whole world, by the first two consonants (places/find/): only the file that is asked for
+const finds = new Map();
+function smallOnes(q){
+  const k = sound(q).replace(/ /g, '').slice(0, 2); if(!k || q.length < 3) return Promise.resolve([]);
+  if(!finds.has(k)) finds.set(k, fetch(`places/find/${k}.json`).then(r => r.status === 404 ? [] : r.ok ? r.json() : Promise.reject(new Error(r.status))).then(l => l.filter(r => !EN || r[3] || !hebrew.test(r[0])).map(([n, lat, lon, en]) => ({n: EN && en || n, lat, lon, cc: '', pop: 0, small: true, a: fold(EN && en || n), b: fold(en), c: EN && en ? fold(n) : ''}))).catch(() => { finds.delete(k); return []; }));
+  return finds.get(k);
+}
+// all that may match: the list, and the small ones that it doesn't have
+const searchAll = async q => { const [big, small] = await Promise.all([loadSearch(), smallOnes(q)]); return big.concat(small); };
+// what stands under a name in the results: its country, or for a small place how far it is from a larger one
+function whereIs(p){
+  if(p.cc || !p.small) return country(p.cc); let b = null;
+  for(const x of searchRowsNow){ if(x.pop < 15000 || Math.abs(x.lat - p.lat) > 3) continue; const d = kmBetween(p, x)/Math.log10(x.pop); if(!b || d < b.d) b = {d, x}; }
+  const km = b && Math.round(kmBetween(p, b.x)); return b && km < 400 ? EN ? `${km} km from ${b.x.n}${country(b.x.cc) ? ', ' + country(b.x.cc) : ''}` : `${km} ק״מ מ${hebrew.test(b.x.n) ? '' : '־'}${b.x.n}${country(b.x.cc) ? ', ' + country(b.x.cc) : ''}` : '';
+}
 function placeScore(q, p){
+  const sc0 = wordScore(q, p); return sc0 >= 1.95 || !hebrew.test(q) ? sc0 : Math.max(sc0, soundScore(q, p));
+}
+// [score, place] of all that match. When a place has just this name, those that only sound like it stay out, unless the name is
+// long enough for the likeness to mean something.
+function matches(q, rows){
+  const l = []; for(const p of rows){ const sc = placeScore(q, p); if(sc) l.push([sc, p]); }
+  if(!hebrew.test(q) || !l.some(([sc]) => sc >= 3.5)) return l;
+  const long = sound(q).replace(/ /g, '').length > 4; return l.filter(([sc]) => sc >= 1.95 || sc === 1 || sc === 1.5 || (long && sc === 1.9));
+}
+function wordScore(q, p){
   const sc = Math.max(matchScore(q, p.a), matchScore(q, p.b), matchScore(q, p.c)); if(sc >= 2 || !hebrew.test(q)) return sc;
   const qb = bare(q); if(qb.length < 3) return sc; if(p.k == null) p.k = bare(p.a);
   return Math.max(sc, matchScore(qb, p.k) - .5);
+}
+
+/* ---------- after the language was changed: the saved places by their names in it. Only a name that is the list's own is changed, never one the
+   user gave ---------- */
+async function renameSaved(){
+  if(store.get('namesIn', 'he') === LANG) return false;
+  const other = n => !!n && hebrew.test(n) === EN, rows = await loadSearch(), HOME = {'המיקום שלי': 'My location'};
+  const turn = async (n, lat, lon) => { if(!other(n)) return n; const near = /^(ליד|Near) /.exec(n), k = fold(near ? n.slice(near[0].length) : n), at = {lat, lon}, far = near ? 45 : 6;
+    let b = null; for(const p of [...rows.filter(p => p.o && Math.abs(p.lat - lat) < .5), ...(await placesNear(lat, lon)).filter(r => r[4]).map(r => ({n: r[0], o: r[4], lat: r[1], lon: r[2]}))]) if(fold(p.o) === k){ const d = kmBetween(at, p); if(d < far && (!b || d < b.d)) b = {n: p.n, d}; }
+    return b ? near ? nearName(b.n) : b.n : n; };
+  const favs = store.get('favs', []); for(const x of favs) x.name = await turn(x.name, x.lat, x.lng); store.set('favs', favs);
+  const me = store.get('here', null); if(me){ me.name = tr('המיקום שלי', HOME['המיקום שלי']); me.town = null; store.set('here', me); }      // the town is looked up again
+  const pt = store.get('globePoint', null); if(pt){ pt.name = pt.name && await turn(pt.name, pt.lat, pt.lon); store.set('globePoint', pt); }
+  store.set('namesIn', LANG); return true;
 }
