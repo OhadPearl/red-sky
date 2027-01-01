@@ -1,6 +1,7 @@
 /* Sending us a photo of the sky: taken now or chosen from the gallery, with the exact place and time it was taken, so that the forecast
    can be checked against it. Shown only where there is a server to receive it (PHOTOS). Uses index.html's helpers. */
-const PHOTOS = 'https://script.google.com/macros/s/AKfycbxwfg4p6o_VweDy3i2GU783oPzmbG-kGxagmuT5M6B318T86kPlCCTpZCXTX6oD3_0v/exec';      // the address of the script that keeps them in our Drive (photos-server/Code.gs); to try without it: node photos-server/dev.mjs and http://localhost:8791; empty: nothing about photos shows
+const PHOTOS_FIRST = 'https://script.google.com/macros/s/AKfycbxwfg4p6o_VweDy3i2GU783oPzmbG-kGxagmuT5M6B318T86kPlCCTpZCXTX6oD3_0v/exec';      // the script of the first account: app 1.1 sends to it, and photos that were sent to it can be deleted only there, so it has to stay up
+const PHOTOS = 'https://script.google.com/macros/s/AKfycbyOnBV_sVqa6iEZtRwDf-szq52N667b0DPQQQhIQiTCefbFZelkRRL0GMGVyRYB2TVvcA/exec';      // the address of the script that keeps them in our Drive (photos-server/Code.gs); to try without it: node photos-server/dev.mjs and http://localhost:8791; empty: nothing about photos shows
 const Photo = (() => {
   const MAX = 1600, NEAR = 75*60, SINCE = Date.UTC(2022, 0, 1)/1000;
   /* the time and the place written in a JPEG (EXIF): {local: "2026:12:31 16:50:00", offset: minutes or null, gps: seconds or null, lat, lon, heading} */
@@ -64,7 +65,7 @@ const Photo = (() => {
     return {blob: f, camera: false, ...await where(x)};
   }
   // plain text, so that the browser sends it to Google's script without asking first
-  async function call(o){ const c = new AbortController(), stop = setTimeout(() => c.abort(), 60000); try{ const r = await fetch(PHOTOS, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(o), signal: c.signal}); if(!r.ok) throw new Error('server'); return await r.json(); }finally{ clearTimeout(stop); } }
+  async function call(o, to = PHOTOS){ const c = new AbortController(), stop = setTimeout(() => c.abort(), 60000); try{ const r = await fetch(to, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(o), signal: c.signal}); if(!r.ok) throw new Error('server'); return await r.json(); }finally{ clearTimeout(stop); } }
   const base64 = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = () => no(new Error('server')); f.readAsDataURL(b); });
   // the clock of a place abroad has to be fetched first (clocks in index.html)
   const abroad = async (lat, lon) => { if(lat == null || inIsrael(lat, lon)) return; clocks(true); await tzWait; };
@@ -102,14 +103,14 @@ const Photo = (() => {
   async function send(){
     const s = shot; if(!s || busy) return; busy = 'send'; const b = box().querySelector('[data-shot="send"]'); b.disabled = true; b.textContent = tr('שולח…', 'Sending…');
     const info = {t: Math.round(s.t), lat: +s.lat.toFixed(5), lon: +s.lon.toFixed(5), event: Math.round(s.e.t), sunset: s.e.sunset, camera: !!s.camera, heading: s.heading == null ? undefined : s.heading, said: s.said || undefined, app: NATIVE ? 'ios' : 'web'};
-    try{ const a = await call({do: 'send', info, photo: await base64(s.blob)}); if(!a.id) throw new Error(a.error === 'many' ? 'many' : 'server'); store.set('shots', [...sent(), {id: a.id, key: a.key, t: info.t}]); }
+    try{ const a = await call({do: 'send', info, photo: await base64(s.blob)}); if(!a.id) throw new Error(a.error === 'many' ? 'many' : 'server'); store.set('shots', [...sent(), {id: a.id, key: a.key, t: info.t, at: PHOTOS}]); }
     catch(e){ busy = false; b.disabled = false; b.textContent = tr('לנסות שוב', 'Try again'); let w = box().querySelector('.why'); if(!w){ w = document.createElement('p'); w.className = 'why'; w.setAttribute('role', 'alert'); b.parentElement.before(w); }
       w.textContent = e.message === 'many' ? tr('קיבלנו היום הרבה צילומים. אפשר לנסות שוב מחר.', 'We received many photos today. You can try again tomorrow.') : tr('הצילום לא נשלח. כדאי לבדוק את החיבור ולנסות שוב.', "The photo wasn't sent. Check your connection and try again."); if(!box().open) note(w.textContent, 5000); return; }
     busy = false; shot = null; haptic(.4); if(!box().open) note(tr('תודה, הצילום הגיע', 'Thank you, we got your photo')); const v = s.said && s.said.v;
     show(`<h2>${tr('תודה, הצילום הגיע', 'Thank you, we got your photo')}</h2><img src="${url}" alt=""><p>${v == null ? tr('נשווה אותו לתחזית של אותו יום.', 'We will compare it with the forecast of that day.') : tr(`חזינו ${v}% סיכוי לעננים אדומים. עכשיו נוכל לבדוק אם צדקנו.`, `We forecast a ${v}% chance of red clouds. Now we can check if we were right.`)}</p><div class="row"><button class="ok" data-close>${tr('סיום', 'Done')}</button><button class="plain" data-shot="again">${tr('לשלוח עוד', 'Send another')}</button></div>`); mark();
   }
   async function forget(){
-    if(busy) return; busy = 'forget'; work(tr('מוחק…', 'Deleting…')); const left = [], gone = []; for(const x of sent()) try{ const a = await call({do: 'delete', id: x.id, key: x.key}); (a.ok || a.error === 'none' ? gone : left).push(x.id); }catch(e){ left.push(x.id); }
+    if(busy) return; busy = 'forget'; work(tr('מוחק…', 'Deleting…')); const left = [], gone = []; for(const x of sent()) try{ const a = await call({do: 'delete', id: x.id, key: x.key}, x.at || PHOTOS_FIRST); (a.ok || a.error === 'none' ? gone : left).push(x.id); }catch(e){ left.push(x.id); }
     busy = false; box().classList.remove('working'); store.set('shots', sent().filter(x => !gone.includes(x.id))); first(left.length ? tr('לא הצלחנו למחוק את הכול. כדאי לנסות שוב כשיש חיבור.', "We couldn't delete everything. Try again when you are connected.") : tr('הצילומים ששלחת נמחקו.', 'The photos you sent were deleted.'));
   }
   // closed while a photo is on its way (or was not sent), it opens again as it was
