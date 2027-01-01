@@ -5,7 +5,7 @@ Output (in places/ at the repo root):
   cells/<la>_<lo>.json  places in each 2-degree square, for naming a spot: [name, lat, lon, kind]
                         kind 0 = town or village, 1 = neighbourhood, 2 = a named spot (hill, park, beach, ruin...)
   search.json           what the search box looks in: [name, latin name, lat, lon, country code, population]
-                        towns of 15,000+ worldwide, and every place and spot in Israel and the Palestinian territories
+                        towns of 15,000+ worldwide, and every place and spot in Israel (GeoNames keeps it in two files, IL and PS)
 
 Names are in Hebrew where GeoNames has one, else its own (latin) name.
 Run: python3 server/build_places.py [folder with cities500.txt, IL.txt, PS.txt; downloaded if missing]
@@ -73,7 +73,7 @@ def main():
                 kind = 2
             else:
                 continue
-            if cc == 'PS' and re.search('filas|filis|alestin|diocese', latin.lower()):      # only names of towns and villages there
+            if re.search('alestin', (name + latin).lower()) or cc == 'PS' and re.search('filas|filis|diocese', latin.lower()):      # a name that isn't to appear in the app, anywhere in the world
                 continue
             he = hebrew(alts)
             if kind == 2 and not he:                                 # spots only where they have a Hebrew name
@@ -85,8 +85,8 @@ def main():
             cells.setdefault(key, []).append([shown, la, lo, kind])
             if local or pop >= SEARCH_POP:
                 search.append([shown, latin if latin != shown else '', la, lo, cc, pop])
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    for old in ('cells', 'find'):                                    # the maps of the countries (lands/, build_lands.py) stay
+        shutil.rmtree(OUT / old, ignore_errors=True)
     (OUT / 'cells').mkdir(parents=True)
     for key, rows in cells.items():
         (OUT / 'cells' / f'{key}.json').write_text(json.dumps(rows, ensure_ascii=False, separators=(',', ':')), encoding='utf8')

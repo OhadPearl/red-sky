@@ -5,6 +5,8 @@ sky.bin holds the cloud cover at those moments for the pictures of the places: u
 0.5°, so that one place is one short read; region-sky.bin the same as [event, lat, lon, layer] on the region's grid.
 sun.bin and region-sun.bin: the chance to see the sun itself touch the horizon, uint8 percent, [lat, lon, event] at 0.5° and
 [event, lat, lon] on the region's grid.
+snow.bin and region-snow.bin: the days on which snow lies there, a bit for each day, uint8 [lat, lon] at 0.1° and on the region's grid
+(redsky/snow.py).
 Every chance is the mean of two models, ECMWF and ICON (redsky/icon.py), each scored by itself; the clouds in the picture files
 are the mean of the two. globe.json says which ICON grids were used.
 Event k is local solar day (day0 + k//2), sunrise when k is even, sunset when odd.
@@ -18,7 +20,7 @@ import time
 
 import numpy as np
 
-from redsky import ecmwf, events, icon
+from redsky import ecmwf, events, icon, snow
 
 RES = 0.25
 OUT = pathlib.Path(os.environ.get('REDSKY_OUT', pathlib.Path(__file__).resolve().parent.parent / 'globe'))
@@ -153,7 +155,22 @@ for d in range(n_days):
         rout[d * 2 + m].ravel()[ok] = np.round(sb[ok] * 100).astype(np.uint8)
 print(f'fine region {len(flats)}x{len(flons)} at {src_res}° in {time.time()-t2:.0f}s')
 
+# the snow on the ground, for the pictures only: without it they are drawn without snow
+try:
+    white = snow.days(run, day0, n_days)
+    if white.shape != (g['Nj'], g['Ni']):
+        raise RuntimeError(f'another grid: {white.shape}')
+    white = np.roll(white, int(round((lon_left + 180) % 360 / src_res)), axis=1)[::-1]      # from 90°S up and from 180°W, as the others
+    near = white[np.ix_(np.round((flats + 90) / src_res).astype(int), np.round((flons + 180) / src_res).astype(int))]
+    print(f'snow on {np.mean(white > 0)*100:.0f}% of the cells')
+except Exception as x:
+    white = None
+    print('no snow:', repr(x)[:200])
+
 OUT.mkdir(parents=True, exist_ok=True)
+if white is not None:
+    (OUT / 'snow.bin').write_bytes(white.tobytes())
+    (OUT / 'region-snow.bin').write_bytes(near.tobytes())
 (OUT / 'region.bin').write_bytes(rout.tobytes())
 (OUT / 'globe.bin').write_bytes(out.tobytes())
 (OUT / 'region-sky.bin').write_bytes(rsky.tobytes())
@@ -164,5 +181,6 @@ OUT.mkdir(parents=True, exist_ok=True)
     'run': f'{run:%Y-%m-%dT%H:%MZ}', 'res': RES, 'nLat': len(lats), 'nLon': len(lons), 'lat0': -90, 'lon0': -180,
     'day0': day0.timestamp(), 'events': n_days * 2, 'from': times[0], 'to': times[-1],
     'region': {'res': src_res, 'lat0': float(flats[0]), 'lon0': float(flons[0]), 'nLat': len(flats), 'nLon': len(flons)},
-    'sky': {'res': 2 * RES, 'nLat': len(lats[::2]), 'nLon': len(lons[::2])}, 'sun': True, 'icon': [g for g, x in (('world', ico), ('europe', eu)) if x]}))
+    'sky': {'res': 2 * RES, 'nLat': len(lats[::2]), 'nLon': len(lons[::2])}, 'sun': True,
+    **({'snow': {'res': src_res, 'nLat': white.shape[0], 'nLon': white.shape[1]}} if white is not None else {}), 'icon': [g for g, x in (('world', ico), ('europe', eu)) if x]}))
 print('wrote', OUT / 'globe.bin', f'{out.nbytes/1e6:.1f} MB')

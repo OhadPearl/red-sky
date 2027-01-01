@@ -11,6 +11,7 @@
 const FOLDER = 'שמיים אדומים - צילומים שנשלחו';
 const MAX = 1.2e6;         // bytes in one photo
 const A_DAY = 300;         // photos in one day, from everyone together
+const AN_AREA = 40;        // of them, from one area of about 10 km, so that one sender in one place cannot use up the whole day
 const ROOM = 3e9;          // bytes in all, so that nobody can fill the Drive
 
 const hex = b => b.map(x => ((x + 256) % 256).toString(16).padStart(2, '0')).join('');
@@ -48,13 +49,15 @@ function folder(props) {
 }
 
 // counts the photo before it is written, so that many at once cannot pass the limits
-function reserve(size) {
+function reserve(size, area) {
   return locked(props => {
     const today = new Date().toISOString().slice(0, 10), [day, n] = (props.getProperty('day') || '').split(' '), count = day === today ? +n : 0;
-    if (count >= A_DAY) return {error: 'many'};
+    const areas = day === today ? JSON.parse(props.getProperty('areas') || '{}') : {};          // kept for the day only
+    if (count >= A_DAY || (areas[area] || 0) >= AN_AREA) return {error: 'many'};
+    areas[area] = (areas[area] || 0) + 1;
     const at = folder(props), bytes = day === today ? +props.getProperty('bytes') || 0 : weigh(at);
     if (bytes + size > ROOM) return {error: 'full'};
-    props.setProperties({day: today + ' ' + (count + 1), bytes: String(bytes + size)});
+    props.setProperties({day: today + ' ' + (count + 1), bytes: String(bytes + size), areas: JSON.stringify(areas)});
     return {at};
   });
 }
@@ -86,7 +89,7 @@ function send(x) {
   const n = b.length, u = i => b[i] & 255;
   if (n > MAX) return {error: 'size'};
   if (n < 2000 || u(0) !== 0xFF || u(1) !== 0xD8 || u(n - 2) !== 0xFF || u(n - 1) !== 0xD9) return {error: 'jpeg'};
-  const whole = noted(b, info), size = whole.length, r = reserve(size);
+  const whole = noted(b, info), size = whole.length, r = reserve(size, info.lat.toFixed(1) + ',' + info.lon.toFixed(1));
   if (r.error) return r;
   const key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
   const name = `${new Date(info.t * 1000).toISOString().slice(0, 16).replace('T', ' ').replace(':', '-')} UTC ${info.sunset ? 'שקיעה' : 'זריחה'} ${info.lat}, ${info.lon}.jpg`;

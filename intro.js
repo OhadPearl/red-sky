@@ -47,9 +47,9 @@ void main(){
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:1000;background:#0a1424;touch-action:none';
   document.body.append(cv);
   // who made it, in the sky above the globe; it appears once its font is there
-  const by = document.createElement('div'); by.textContent = tr('נוצר ע״י אהד פרל', 'Made by Ohad Pearl'); by.setAttribute('aria-hidden', 'true');
-  by.style.cssText = 'position:fixed;left:0;right:0;top:40%;z-index:1001;text-align:center;font:400 21px/1.3 "Shmul","Ohad Square",sans-serif;color:#fff6ea;opacity:0;pointer-events:none';
-  document.body.append(by); let ready = 0, seen = 0; document.fonts.load('21px Shmul', tr('נוצר', 'Made')).then(() => ready = 1, () => ready = 1);
+  const by = document.createElement('div'); by.textContent = tr('נוצר ע״י מטיילים בארץ', 'Made by travel-il.com'); by.setAttribute('aria-hidden', 'true');
+  by.style.cssText = 'position:fixed;left:0;right:0;top:40%;z-index:1001;text-align:center;font:400 21px/1.3 "' + HEADING + '","Ohad Square",sans-serif;color:#fff6ea;opacity:0;pointer-events:none';
+  document.body.append(by); let ready = 0, seen = 0; document.fonts.load(`21px "${HEADING}"`, tr('נוצר', 'Made')).then(() => ready = 1, () => ready = 1);
   let fine = 2; const size = () => { const k = Math.min(devicePixelRatio || 1, fine); cv.width = Math.round(innerWidth*k); cv.height = Math.round(innerHeight*k); g.viewport(0, 0, cv.width, cv.height); };
   size(); addEventListener('resize', size);
 

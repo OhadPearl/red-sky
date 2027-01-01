@@ -101,7 +101,7 @@ const cellsIndex = () => placeIdx || (placeIdx = fetch('places/cells.json').then
 // [name, lat, lon, kind, the name in the other language]: in English a place whose name we have only in Hebrew letters is passed over
 const inLang = l => !EN ? l : l.flatMap(r => !hebrew.test(r[0]) ? [r] : r[4] ? [[r[4], r[1], r[2], r[3], r[0]]] : []);
 const known = r => EN ? !!r[4] : hebrew.test(r[0]);      // has a Hebrew name: in Israel, the well-known one of a few
-const nearName = n => tr('ליד ', 'Near ') + n;
+const nearName = n => tr('ליד ', 'Near ') + n, NEAR = /^(ליד|Near|Cerca de|Près de|Bei|Vicino a|Perto de|Рядом с) /;      // in every language: names are kept as they were written
 function placeCell(key){
   if(!placeCells.has(key)) placeCells.set(key, cellsIndex().then(idx => idx.has(key) ? fetch(`places/cells/${key}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(inLang) : [])
     .catch(() => { placeCells.delete(key); return []; }));
@@ -187,7 +187,7 @@ const searchAll = async q => { const [big, small] = await Promise.all([loadSearc
 function whereIs(p){
   if(p.cc || !p.small) return country(p.cc); let b = null;
   for(const x of searchRowsNow){ if(x.pop < 15000 || Math.abs(x.lat - p.lat) > 3) continue; const d = kmBetween(p, x)/Math.log10(x.pop); if(!b || d < b.d) b = {d, x}; }
-  const km = b && Math.round(kmBetween(p, b.x)); return b && km < 400 ? EN ? `${km} km from ${b.x.n}${country(b.x.cc) ? ', ' + country(b.x.cc) : ''}` : `${km} ק״מ מ${hebrew.test(b.x.n) ? '' : '־'}${b.x.n}${country(b.x.cc) ? ', ' + country(b.x.cc) : ''}` : '';
+  const km = b && Math.round(kmBetween(p, b.x)); return b && km < 400 ? EN ? tr('', `${km} km from ${b.x.n}`) + (country(b.x.cc) ? ', ' + country(b.x.cc) : '') : `${km} ק״מ מ${hebrew.test(b.x.n) ? '' : '־'}${b.x.n}${country(b.x.cc) ? ', ' + country(b.x.cc) : ''}` : '';
 }
 function placeScore(q, p){
   const sc0 = wordScore(q, p); return sc0 >= 1.95 || !hebrew.test(q) ? sc0 : Math.max(sc0, soundScore(q, p));
@@ -210,11 +210,14 @@ function wordScore(q, p){
 async function renameSaved(){
   if(store.get('namesIn', 'he') === LANG) return false;
   const other = n => !!n && hebrew.test(n) === EN, rows = await loadSearch(), HOME = {'המיקום שלי': 'My location'};
-  const turn = async (n, lat, lon) => { if(!other(n)) return n; const near = /^(ליד|Near) /.exec(n), k = fold(near ? n.slice(near[0].length) : n), at = {lat, lon}, far = near ? 45 : 6;
+  const turn = async (n, lat, lon) => { if(!other(n)) return n; const near = NEAR.exec(n), k = fold(near ? n.slice(near[0].length) : n), at = {lat, lon}, far = near ? 45 : 6;
     let b = null; for(const p of [...rows.filter(p => p.o && Math.abs(p.lat - lat) < .5), ...(await placesNear(lat, lon)).filter(r => r[4]).map(r => ({n: r[0], o: r[4], lat: r[1], lon: r[2]}))]) if(fold(p.o) === k){ const d = kmBetween(at, p); if(d < far && (!b || d < b.d)) b = {n: p.n, d}; }
     return b ? near ? nearName(b.n) : b.n : n; };
-  const favs = store.get('favs', []); for(const x of favs) x.name = await turn(x.name, x.lat, x.lng); store.set('favs', favs);
+  // the names first, and only then the list as it is by now: a place may have been saved meanwhile
+  const names = new Map(); for(const x of store.get('favs', [])) names.set(x.id + x.name, await turn(x.name, x.lat, x.lng));
+  const pt0 = store.get('globePoint', null), ptName = pt0 && pt0.name && await turn(pt0.name, pt0.lat, pt0.lon);
+  store.set('favs', store.get('favs', []).map(x => ({...x, name: names.get(x.id + x.name) || x.name})));
   const me = store.get('here', null); if(me){ me.name = tr('המיקום שלי', HOME['המיקום שלי']); me.town = null; store.set('here', me); }      // the town is looked up again
-  const pt = store.get('globePoint', null); if(pt){ pt.name = pt.name && await turn(pt.name, pt.lat, pt.lon); store.set('globePoint', pt); }
+  const pt = store.get('globePoint', null); if(pt && pt0 && pt.name === pt0.name && pt.lat === pt0.lat && pt.lon === pt0.lon){ pt.name = ptName; store.set('globePoint', pt); }
   store.set('namesIn', LANG); return true;
 }

@@ -39,6 +39,9 @@
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Ohad Square";src:url("fonts/ohad-square-bold.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Shmul";src:url("fonts/shmul.woff2") format("woff2"),url("fonts/shmul.ttf") format("truetype");font-display:swap}      /* Ohad's own hand, for the big headings */
+@font-face{font-family:"Ohad Heading";src:url("fonts/ohad-square-bold.woff2") format("woff2");font-display:swap}      /* and where Shmul has no letters: in other languages */
+@font-face{font-family:"Heading Ru";src:local("HelveticaNeue-Bold"),local("Helvetica Neue Bold"),local("Roboto Bold"),local("Roboto-Bold"),local("Arial Bold"),local("Arial-BoldMT");unicode-range:U+400-52F}
+:root:not(:lang(he),:lang(en)){--h:"Ohad Heading","Heading Ru",system-ui,sans-serif!important}
 /* Layout: full-screen globe. The screen darkens towards its top and bottom and the text stands right on that: the place on top, and in the
    deck at the bottom the chance and the time bar; the tools float at the side. Only what opens (panels, search, sheets) has a surface: night glass. */
 :root{color-scheme:dark;--accent:#f0642e;--night:#0a1424;--red:#f0642e;
@@ -261,7 +264,7 @@ a.tog{color:inherit;text-decoration:none}
 .deck>*{pointer-events:auto;transition:transform .35s cubic-bezier(.3,.8,.3,1),opacity .2s}
 /* full screen (.full, setFull): the map alone, and the knob on its line to move the time with. Hidden and not removed, so that the bar keeps its measures */
 .top,.deck,.days,.hours,.evs,.later{transition:opacity .25s,visibility .25s,background .25s}
-.full :is(.top,.tools,.days,.hours,.evs,.later,.fineArrow,.hint,#compass,.maplibregl-marker,.maplibregl-popup){opacity:0!important;visibility:hidden;pointer-events:none!important}
+.full :is(.top,.tools,#cross,.days,.hours,.evs,.later,.fineArrow,.hint,#compass,.maplibregl-marker,.maplibregl-popup){opacity:0!important;visibility:hidden;pointer-events:none!important}
 .full .shadeT{transform:translateY(-101%)}
 .full .deck{background:none;pointer-events:none}
 .full .deck *{pointer-events:none}
@@ -389,34 +392,29 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
   background:conic-gradient(from -32deg, rgba(26,115,232,.45) 64deg, transparent 0);transition:transform .2s linear}
 .me .cone[hidden]{display:none}
 
-.toast{position:fixed;top:calc(var(--sat) + 90px);left:50%;transform:translateX(-50%);z-index:30;box-sizing:border-box;width:max-content;padding:8px 14px;border-radius:14px;font-size:15px;max-width:calc(100% - 32px)}
+.toast{position:fixed;top:calc(var(--sat) + 150px);left:50%;transform:translateX(-50%);z-index:30;box-sizing:border-box;width:max-content;padding:8px 14px;border-radius:14px;font-size:15px;max-width:calc(100% - 32px)}
 /* the opening loader (by id: the side buttons use a "loading" class of their own) */
 #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);pointer-events:none;z-index:5;text-align:center;padding:0 24px}
 #loading svg{width:min(42vw,190px);height:auto;}
 #ldFill{transition:y .25s linear}
 #loading .pct{font-size:17px;font-variant-numeric:tabular-nums;color:var(--fg)}
 
-/* the way in from the cards (#god): a drawn globe, and a finger once around it, while the forecast and clouds load behind */
-#god{position:fixed;inset:0;z-index:60;background:#05060a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;transition:opacity .55s ease-in}
-#god canvas{position:absolute;inset:0;width:100%;height:100%;outline:none;transition:transform .6s cubic-bezier(.5,0,.9,.5)}
-#god.out{opacity:0;pointer-events:none}
-#god.out canvas{transform:scale(2.6)}
-#god .gt{position:absolute;left:24px;right:24px;text-align:center;pointer-events:none}
-#god h1{margin:0;font:400 42px/1.2 var(--h)}
+/* the way in from the simple view (#god, cross.js): its globe goes on turning while the forecast and the clouds load behind it, and then opens onto the real one */
+#god{position:fixed;inset:0;z-index:60;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}#god.dark{background:#05070e}
+#god>canvas,#god>img,#way{position:absolute;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none}#way{position:fixed;z-index:5}
+#god .gt{position:absolute;left:24px;right:24px;bottom:max(7vh,calc(max(env(safe-area-inset-bottom,0px),var(--in-b,0px)) + 26px));text-align:center;opacity:0}#god.slow .gt{opacity:1}
 #god p{margin:0;font-size:18px;text-wrap:balance}
-#god .ld{margin-top:8px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
-#god a{position:absolute;top:calc(var(--sat) + 8px);left:6px;min-height:44px;padding-right:4px;display:flex;align-items:center;color:var(--sand,#ffc79c);text-decoration:none;font-size:15px}
+#god .ld{margin-top:6px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+#god a{position:absolute;top:calc(var(--sat) + 8px);left:6px;min-height:44px;padding-right:4px;display:flex;align-items:center;color:var(--sand,#ffc79c);text-decoration:none;font-size:15px;visibility:hidden}#god.slow a{visibility:visible}
 #god a svg{width:27px;height:27px}
 #god .again,#loading .again{min-height:46px;padding:0 22px;border-radius:999px;background:var(--accent);color:var(--night);font:600 16px var(--f-body);pointer-events:auto}
 #god .again{margin-top:14px}
 #loading .again{margin-top:12px}
 #loading.failed{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(290px,calc(100vw - 156px));padding:20px;border-radius:28px;color:var(--fg)}
-.first{position:absolute;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--in-b,0px)) + 18px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--fg);font-size:16px;white-space:nowrap}
-.first[aria-checked="true"] .sw{background:var(--accent)}
-.first[aria-checked="true"] .sw::after{right:16px;left:2px;transition:left .13s ease-out,right .28s ease-out}
-.first:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (max-height:520px){.first{left:16px;transform:none}}      /* a phone on its side: beside the globe, not under it */
-#god:has(canvas:focus-visible) h1{text-decoration:underline var(--accent) 3px;text-underline-offset:8px}
+/* the button to the simple view, in the corner of the map */
+#cross{z-index:14;top:calc(var(--sat) + 88px + var(--info-h,0px))}
+.nameless .maplibregl-marker{opacity:0!important}
+.crossing :is(.top,.shadeT,.deck,.deck *,.tools,#cross,#cross *,#compass,#loading,.hint,.toast,.maplibregl-control-container,.maplibregl-control-container *){visibility:hidden!important}
 
 /* ---------- motion: short, and only where it says something. What is tapped all the time (layer buttons) doesn't move ---------- */
 /* panels, sheets and messages grow out of the button that opened them (--ox, --oy from growFrom) and shrink back */
@@ -478,7 +476,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
   .rotate{display:flex;position:fixed;inset:0;z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:#0a1424;color:#fff6ea;text-align:center;font:400 17px/1.4 "Ohad Square",system-ui,sans-serif}
   .rotate svg{width:64px;height:64px;margin-bottom:6px}
-  .rotate b{font:400 30px/1.15 "Shmul","Ohad Square",sans-serif}
+  .rotate b{font:400 30px/1.15 var(--h)}
   .rotate span{color:#c9c7d0}
 }
 </style>
@@ -486,102 +484,36 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 <body>
 <div class="rotate" id="rotate"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="10" width="20" height="36" rx="4" stroke="#fff6ea" stroke-width="3"/><path d="M29 41h6" stroke="#fff6ea" stroke-width="3"/><path d="M12 30a20 20 0 0 1 8-16" stroke="#f0642e" stroke-width="3"/><path d="M14 13l6 1-1 6" stroke="#f0642e" stroke-width="3"/><path d="M52 34a20 20 0 0 1-8 16" stroke="#f0642e" stroke-width="3"/><path d="M50 51l-6-1 1-6" stroke="#f0642e" stroke-width="3"/></svg><b>סובבו את הטלפון לאורך</b><span>התצוגה בנויה למסך עומד</span></div>
 <script src="intro.js?redsky-v99"></script>
-<!-- the only icon of several colours: the globe, from day to night -->
+<script src="cross.js?redsky-v99"></script>
+<!-- the icons of the two modes, in several colours: the globe with the line of sunset for God Mode, the small sky of the day buttons for the simple one -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="iB" gradientUnits="userSpaceOnUse" x1="7.5" y1="7" x2="16.5" y2="17.5"><stop offset="0" stop-color="#ffe0ae"/><stop offset=".5" stop-color="#f0642e"/><stop offset="1" stop-color="#2c4a7c"/></linearGradient>
+<symbol id="iGod" viewBox="0 0 48 48"><clipPath id="iGodA"><circle cx="24" cy="24" r="19.500"/></clipPath><clipPath id="iGodB"><path d="M29.500 2C38.500 14 38 33 25.500 47L60 52 60-4z"/></clipPath><g clip-path="url(#iGodA)"><rect width="48" height="48" fill="#dfe7ff"/><path transform="translate(-2.500 1.500)" d="M14.500 17.200c1.600-2.200 4-3.300 6.600-3.500 2.400-.2 4.200 1 6.600 1.100 1.300 0 2.300.4 2.800 1.600.8 2 1.800 3.900 3.300 5.400 1 .3 2.300-.2 2.900.4-.2 2.500-2.800 4.200-4 6.300-.8 1.500.1 3-.5 4.700-.9 2.400-2.300 5.300-4.700 5.900-2-.2-2.500-3.200-3-5-.5-2-1.500-3.700-1.200-5.800.1-1.300-.5-2.300-1.800-2.300-2.200 0-4.800.7-6.400-1.100-1.800-2.200-1.700-5.400-.6-7.700zM19 11.400c-.4-1.800.9-2.900 2.300-3.500.3-1.400 1-2.700 2.600-2.900 1.200.4.9 1.700 1.700 2.400 2.100-.9 4.700-.9 6.600.5 1.500 1.100 2.800 2.600 3.600 4.200-1.700.7-3.400-.3-5.100-.1-1.300.2-2.300 1.100-3.700.9-2.600-.6-5.300.1-8-1.500z" fill="#8299e4"/><g clip-path="url(#iGodB)"><rect width="48" height="48" fill="#16233f"/><path transform="translate(-2.500 1.500)" d="M14.500 17.200c1.600-2.200 4-3.300 6.600-3.500 2.400-.2 4.200 1 6.600 1.100 1.300 0 2.300.4 2.800 1.600.8 2 1.800 3.900 3.300 5.400 1 .3 2.300-.2 2.900.4-.2 2.500-2.800 4.200-4 6.300-.8 1.500.1 3-.5 4.700-.9 2.400-2.300 5.300-4.700 5.900-2-.2-2.500-3.200-3-5-.5-2-1.500-3.700-1.200-5.800.1-1.300-.5-2.300-1.800-2.300-2.200 0-4.800.7-6.400-1.100-1.800-2.200-1.700-5.400-.6-7.700zM19 11.400c-.4-1.800.9-2.900 2.300-3.500.3-1.400 1-2.700 2.600-2.900 1.200.4.9 1.700 1.700 2.400 2.100-.9 4.700-.9 6.600.5 1.500 1.100 2.800 2.600 3.600 4.200-1.700.7-3.400-.3-5.100-.1-1.300.2-2.300 1.100-3.700.9-2.600-.6-5.300.1-8-1.500zM35 13l8-4 4 10-6 6-4-4z" fill="#34497c"/></g><path d="M29.500 2C38.500 14 38 33 25.500 47" transform="translate(-2.300 0)" fill="none" stroke="#ffb066" stroke-width="3.600"/><path d="M29.500 2C38.500 14 38 33 25.500 47" transform="translate(.700 0)" fill="none" stroke="#f0642e" stroke-width="4.400"/></g></symbol>
+<symbol id="iSky" viewBox="0 0 48 48"><clipPath id="iSkyA"><rect x="5" y="5" width="38" height="38" rx="10"/></clipPath><g clip-path="url(#iSkyA)"><rect width="48" height="48" fill="#f0642e"/><circle cx="24" cy="33" r="9.500" fill="#fff6ea"/><rect y="33" width="48" height="15" fill="#33204d"/><g><rect x="8.500" y="11.500" width="18" height="4.600" rx="2.300" fill="#ffb066"/><rect x="21" y="18.500" width="18" height="4.600" rx="2.300" fill="#ffb066"/></g></g></symbol>
 </defs></svg>
-<div id="god" hidden>
-  <canvas tabindex="0" role="slider" aria-label="סיבוב סביב כדור הארץ, לפתיחת God Mode" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
-  <div class="gt" id="godTop"><h1 dir="ltr">God Mode</h1></div>
-  <div class="gt" id="godLow" aria-live="polite"><p>סובבו את האצבע סביב כדור הארץ</p><div class="ld" aria-live="off"></div><button class="again" id="godAgain" hidden>ניסיון נוסף</button></div>
-  <button class="first" id="godFirst" role="switch" aria-checked="false"><span>לפתוח תמיד ב־<span dir="ltr">God Mode</span></span><span class="sw"></span></button>
+<div id="god" hidden><img alt=""><canvas></canvas>
+  <div class="gt" aria-live="polite"><p></p><div class="ld" aria-live="off"></div><button class="again" hidden>ניסיון נוסף</button></div>
   <a href="./">חזרה<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.2" d="m15.4 5-7 7 7 7"/></svg></a>
 </div>
 <script>trPage(document.getElementById('god'))</script>
 <script>
-// Stands before the libraries, so that it is there at once. null when the page was opened some other way (a shared link, a widget).
-// .load(0..1), .ready() and .fail(text) are told by the page as it loads; .opened resolves when the finger has come around and the map is ready.
+// Stands before the libraries, so that it is there at once: the globe of the simple view turns (in a worker, so evenly) until God Mode can be seen. null when the page was
+// opened some other way (a shared link, a widget). .load(0..1) and .fail(text) are told by the page as it loads; comeDown, further on, ends it, and then .opened resolves.
 const godGate = (() => {
   try{ sessionStorage.setItem('redsky.opened', 1); }catch(e){}      // from here on the way home leads to the cards, also for those who open on God Mode (index.html)
-  const box = document.getElementById('god'); if(location.hash !== '#god'){ box.remove(); return null; }
-  box.hidden = false;
-  const cv = box.querySelector('canvas'), c = cv.getContext('2d'), tip = box.querySelector('p'), ld = box.querySelector('.ld'), first = document.getElementById('godFirst'), again = document.getElementById('godAgain'), T = Math.PI*2, R2D = 180/Math.PI;
-  // coastlines, "lon,lat lon,lat;..." (Natural Earth, simplified)
-  const LAND = '-37,84 -26,84 -22,83 -21,82 -13,82 -12,81 -19,79 -18,77 -19,76 -18,75 -22,73 -22,70 -32,68 -35,66 -39,66 -43,60 -48,60 -52,64 -54,67 -53,69 -55,70 -56,73 -59,76 -69,76 -72,78 -72,79 -66,79 -66,80 -69,80 -73,80 -78,78 -80,74 -85,74 -85,74 -77,74 -74,72 -68,71 -67,68 -62,67 -63,65 -65,65 -64,64 -65,62 -71,62 -74,64 -76,64 -77,63 -74,63 -70,61 -70,60 -68,58 -64,60 -60,56 -56,53 -56,50 -54,50 -52,48 -53,46 -59,48 -59,49 -58,51 -62,50 -62,49 -66,50 -66,49 -64,49 -64,47 -60,47 -60,46 -65,44 -66,44 -70,44 -70,43 -70,41 -74,40 -76,37 -76,35 -79,34 -81,31 -80,28 -80,25 -82,26 -84,30 -86,30 -88,30 -89,29 -94,30 -97,27 -98,22 -96,19 -92,19 -90,22 -87,22 -88,16 -84,16 -83,15 -84,10 -82,10 -79,10 -77,9 -75,11 -72,12 -71,12 -70,12 -68,11 -61,11 -61,9 -57,6 -54,6 -51,4 -50,0 -44,-2 -40,-3 -35,-6 -35,-8 -39,-14 -39,-18 -41,-22 -48,-25 -48,-28 -52,-33 -54,-35 -57,-35 -57,-37 -58,-38 -61,-39 -62,-41 -65,-41 -64,-43 -67,-46 -66,-48 -69,-51 -68,-54 -66,-55 -69,-56 -74,-54 -76,-50 -74,-37 -72,-34 -70,-20 -72,-17 -76,-14 -79,-8 -81,-6 -81,-1 -78,4 -78,8 -80,8 -80,7 -82,7 -85,10 -88,13 -92,14 -94,16 -97,16 -104,18 -106,20 -106,23 -112,28 -112,28 -110,24 -110,23 -112,24 -112,26 -115,28 -115,29 -118,33 -120,34 -124,39 -125,48 -128,50 -128,52 -131,54 -132,54 -132,52 -132,53 -136,58 -142,60 -147,60 -151,59 -152,60 -153,59 -152,59 -152,58 -154,56 -156,58 -160,55 -165,54 -159,57 -158,58 -162,58 -162,60 -165,60 -167,60 -165,63 -161,64 -166,64 -168,66 -164,67 -166,68 -166,69 -157,72 -147,70 -137,69 -128,71 -126,70 -121,70 -117,69 -119,72 -122,71 -126,72 -124,74 -122,75 -109,73 -105,74 -104,71 -101,70 -102,68 -104,68 -100,68 -99,70 -97,70 -97,72 -99,71 -102,73 -98,75 -104,75 -106,78 -103,76 -98,77 -96,72 -96,74 -97,75 -96,76 -98,79 -95,79 -93,77 -91,77 -91,78 -96,80 -94,82 -78,83 -63,83 -60,82 -48,83;95,82 100,79 105,79 105,78 108,77 113,77 114,76 114,74 120,73 124,74 128,74 130,73 130,71 132,72 139,72 140,73 140,74 138,74 137,76 142,76 145,75 142,75 142,74 152,71 158,71 160,70 169,70 170,69 170,70 180,70 180,65 179,64 180,62 176,62 170,60 164,60 163,58 163,56 162,55 156,50 156,57 163,61 160,60 159,62 157,62 155,59 153,59 143,59 138,55 141,54 143,54 144,50 144,49 143,48 144,46 142,46 142,51 141,52 140,48 135,43 132,43 128,40 130,35 127,34 126,37 125,38 124,40 122,39 121,40 118,39 120,38 122,38 120,35 122,30 120,25 116,22 111,21 110,18 108,18 109,21 106,20 106,18 110,14 110,12 108,11 105,9 102,12 100,13 100,10 100,8 104,5 105,2 104,-1 107,-3 106,-4 106,-6 114,-7 116,-8 127,-8 127,-8 125,-10 124,-10 124,-9 121,-9 120,-10 119,-9 108,-8 102,-4 95,5 97,6 101,2 100,6 98,8 98,16 94,16 94,18 92,22 88,22 80,15 80,10 82,7 80,6 80,9 78,8 76,8 73,16 72,21 70,21 66,25 61,25 56,26 56,25 60,23 58,19 52,15 44,12 44,10 51,12 51,10 47,3 44,2 40,-4 41,-15 35,-20 35,-25 33,-26 32,-29 28,-34 19,-34 17,-30 15,-27 14,-22 12,-18 12,-16 14,-11 12,-5 9,-2 10,4 8,4 6,4 4,6 -8,4 -13,7 -14,10 -16,11 -17,12 -16,17 -17,22 -14,28 -10,30 -9,33 -6,35 -7,37 -9,37 -9,43 -2,44 -2,46 -5,48 1,50 -5,50 -4,54 -6,54 -6,52 -10,51 -10,54 -7,56 -7,58 -2,59 -3,58 -2,58 -2,56 2,53 2,51 3,51 5,54 8,54 8,57 11,58 11,56 12,56 11,59 6,58 5,62 12,65 15,69 24,71 28,71 40,68 42,66 44,66 44,69 46,69 46,67 47,67 53,69 58,69 59,70 67,69 66,71 70,74 72,74 73,72 73,69 74,69 72,67 74,67 74,69 73,72 75,73 76,72 80,73 81,74 92,76 96,77 98,76 102,78 99,79 92,79 91,80;-57,-63 -56,-63 -57,-64 -61,-65 -61,-66 -65,-68 -61,-71 -60,-73 -61,-75 -66,-76 -74,-77 -74,-78 -78,-79 -75,-81 -64,-82 -60,-83 -51,-82 -44,-82 -40,-81 -33,-80 -33,-79 -37,-79 -34,-77 -20,-76 -16,-73 -7,-70 -4,-71 -3,-70 0,-72 3,-70 12,-70 16,-70 20,-71 26,-71 32,-70 33,-68 39,-70 40,-68 55,-66 59,-67 70,-68 70,-69 68,-72 79,-68 85,-67 100,-66 101,-65 108,-67 114,-66 116,-67 126,-66 136,-66 144,-67 148,-68 154,-68 161,-70 170,-72 170,-74 163,-75 163,-77 164,-78 166,-78 166,-77 168,-78 167,-79 162,-79 162,-81 169,-83 180,-84 180,-90 171,-90 162,-90 153,-90 144,-90 135,-90 126,-90 117,-90 108,-90 99,-90 90,-90 81,-90 72,-90 63,-90 54,-90 45,-90 36,-90 27,-90 18,-90 9,-90 0,-90 -9,-90 -18,-90 -27,-90 -36,-90 -45,-90 -54,-90 -63,-90 -72,-90 -81,-90 -90,-90 -99,-90 -108,-90 -117,-90 -126,-90 -135,-90 -144,-90 -153,-90 -162,-90 -171,-90 -180,-90 -180,-84 -167,-85 -166,-84 -170,-83 -162,-83 -159,-84 -155,-83 -155,-81 -151,-81 -151,-80 -156,-79 -158,-78 -158,-77 -152,-77 -149,-76 -136,-74 -128,-75 -126,-74 -126,-73 -124,-74 -123,-74 -114,-74 -113,-75 -111,-74 -108,-75 -102,-75 -103,-73 -101,-73 -100,-72 -96,-72 -93,-73 -76,-74 -75,-72 -76,-71 -75,-70 -72,-71 -72,-69 -68,-69 -68,-68 -69,-67 -64,-66 -64,-64;13,45 14,42 18,40 17,40 15,36 12,38 15,38 16,40 9,44 7,43 4,43 3,42 0,40 0,38 -2,36 -4,36 -4,35 -2,35 1,37 10,38 12,33 19,30 21,33 29,31 34,32 36,34 36,36 34,36 34,34 32,36 28,36 24,40 24,39 26,37 24,37 22,36 20,38 19,42;142,-10 144,-14 146,-15 146,-18 149,-20 154,-25 153,-31 150,-38 147,-39 141,-38 139,-36 137,-36 137,-34 136,-35 134,-32 132,-32 126,-32 124,-34 120,-34 118,-35 115,-34 116,-32 113,-26 114,-22 121,-20 122,-17 126,-14 129,-15 130,-11 137,-12 136,-15 141,-17;-81,70 -82,67 -83,65 -80,64 -86,63 -87,65 -93,62 -94,59 -92,57 -82,55 -80,52 -79,52 -80,55 -77,56 -78,58 -78,60 -78,65 -75,66 -73,68 -77,67 -77,69 -79,68 -80,70;130,0 134,-1 135,-3 136,-2 136,-1 138,-2 144,-4 146,-6 151,-5 152,-3 153,-4 152,-6 148,-7 148,-8 151,-9 151,-10 148,-10 146,-8 143,-10 138,-8 138,-6 133,-4 130,-2;22,66 21,64 18,62 18,61 19,60 19,59 17,58 17,56 13,55 16,54 21,55 23,59 20,60 21,61 21,63 24,65;142,46 146,44 144,42 141,42 142,40 141,36 132,32 130,31 129,33 130,34 133,36 136,36 140,38 140,43 141,44;173,-35 176,-36 176,-38 178,-38 178,-38 170,-46 168,-47 166,-46 167,-45 170,-43 172,-41 175,-41 174,-40 174,-37;121,2 125,2 122,0 124,-1 122,-2 123,-6 122,-6 121,-4 120,-4 120,-6 119,-6 119,-2;50,47 47,44 50,41 49,38 53,37 54,37 53,41 54,42 52,42 50,44 53,46;121,19 122,18 122,15 126,12 127,8 126,6 124,6 124,7 122,6 123,9 120,15;36,46 36,45 34,44 31,46 28,43 28,42 41,41 41,43 37,45 38,46;34,28 34,26 38,21 38,19 42,14 42,16 41,19 39,20 38,24 36,27;117,8 120,5 118,4 119,1 118,0 116,-4 110,-3 109,-1 109,2 113,3;20,81 26,80 26,79 22,79 24,77 19,78 16,76 11,78 11,80;66,77 68,77 68,76 62,76 56,73 57,70 52,72 56,75;-16,67 -15,66 -14,65 -18,63 -22,64 -24,65 -23,66 -21,66;49,-12 50,-13 50,-16 47,-25 45,-26 43,-23 44,-17 47,-15;-117,78 -111,76 -108,77 -106,75 -114,74 -122,76 -122,76;-90,74 -91,73 -94,72 -87,68 -86,70 -90,72 -88,74;-83,23 -78,23 -74,20 -77,20 -81,22 -84,22;-49,-78 -44,-78 -43,-80 -54,-81 -54,-80 -52,-80;58,82 62,81 62,80 54,80 54,81;-180,69 -170,66 -172,64 -176,66 -180,65;49,30 48,28 52,24 54,24 56,26;148,-40 148,-42 146,-44 144,-41 147,-41;-73,20 -70,20 -68,18 -74,18'.split(';');
-  // the land as a flat map, once; each frame the globe's pixels are read from it (the tilt is fixed, so only the longitude moves)
-  const FW = 1440, FH = 720, flat = (() => { const f = document.createElement('canvas'); f.width = FW; f.height = FH; const g = f.getContext('2d'); g.fillStyle = '#fff';
-    for(const q of LAND){ g.beginPath(); for(const z of q.split(' ')){ const [x, y] = z.split(','); g.lineTo((+x + 180)*4, (90 - y)*4); } g.closePath(); g.fill(); }
-    const d = g.getImageData(0, 0, FW, FH).data, o = new Uint8Array(FW*FH); for(let i = 0; i < o.length; i++) o[i] = d[i*4 + 3]; return o; })();
-  const ball = document.createElement('canvas'), bc = ball.getContext('2d'); let N = 0, img, row, col;
-  function shape(){
-    N = ball.width = ball.height = Math.round(Math.min(560, 2*R*Math.min(2, devicePixelRatio || 1))); img = bc.createImageData(N, N); row = new Int32Array(N*N).fill(-1); col = new Float32Array(N*N);
-    const S = Math.sin(.42), C = Math.cos(.42);
-    for(let j = 0; j < N; j++) for(let i = 0; i < N; i++){ const x = (i + .5)*2/N - 1, y = 1 - (j + .5)*2/N, q = 1 - x*x - y*y; if(q < 0) continue; const z = Math.sqrt(q), la = Math.asin(y*C + z*S), l = Math.atan2(x, z*C - y*S);
-      row[j*N + i] = Math.min(FH - 1, Math.floor((90 - la*R2D)*4))*FW; col[j*N + i] = (l*R2D + 180)*4; }
-  }
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let w, h, X, Y, R, stars = [], acc = 0, from = -Math.PI/2, last = null, touched = false, tick = 0, ready = false, done = false, gone = false, failed = false, open, t0 = performance.now();
-  const opened = new Promise(res => { open = res; });
-  // God Mode first (redsky.godFirst): the app opens here, and the globe turns by itself as the world loads, with nothing to do
-  let auto = false, part = 0; const TURN = tip.textContent;
-  const prefers = on => { try{ if(on == null) return localStorage.getItem('redsky.godFirst') === 'true'; localStorage.setItem('redsky.godFirst', on); }catch(e){} return !!on; };
-  const byItself = on => { auto = on; touched = on; acc = 0; from = -Math.PI/2; last = null; tip.textContent = on ? tr('רגע, העולם בדרך', 'One moment, the world is on its way') : TURN; };
-  first.setAttribute('aria-checked', prefers()); if(prefers()) byItself(true);
-  first.onclick = () => { if(done) return; const on = first.getAttribute('aria-checked') !== 'true'; prefers(on); first.setAttribute('aria-checked', on); if(!on && auto && !failed) byItself(false); };      // switched on: from the next opening
-  again.onclick = () => location.reload();
-  function size(){
-    const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w*d; cv.height = h*d; c.setTransform(d, 0, 0, d, 0, 0);
-    R = Math.min(w*.31, h*.23, 210); X = w/2; Y = h*.48; let a = 7; const rnd = () => (a = a*16807 % 2147483647)/2147483647;
-    stars = Array.from({length: 130}, () => [rnd()*w, rnd()*h, .4 + rnd()*1.1, .25 + rnd()*.6]);
-    shape();
-    document.getElementById('godTop').style.top = Math.max(60, Y - R*1.42 - 84) + 'px'; document.getElementById('godLow').style.top = Math.min(h - (h < 520 ? 92 : 170), Y + R*1.42 + 34) + 'px';
-  }
-  const mixc = (a, b, k) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x)*k)).join()})`;
-  function draw(now){
-    if(gone) return; requestAnimationFrame(draw);
-    if(auto && !done && !failed) acc += (T*Math.min(.97, part) - acc)*.07;
-    const t = (now - t0)/1000, k = Math.min(1, Math.abs(acc)/T), hot = mixc([255, 190, 110], [255, 52, 38], k), lon0 = (34 + (still ? 0 : t*2) - acc*R2D*.5)/R2D, S = Math.sin(.42), C = Math.cos(.42);
-    c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; for(const [x, y, q, o] of stars){ c.globalAlpha = o; c.fillRect(x, y, q, q); } c.globalAlpha = 1;
-    // flat: the sea and the land
-    c.save(); c.beginPath(); c.arc(X, Y, R, 0, T); c.clip();
-    c.fillStyle = '#3f74b5'; c.fillRect(X - R, Y - R, 2*R, 2*R);
-    const px = img.data, sh = (((lon0*R2D*4) % FW) + FW) % FW + FW;
-    for(let n = 0; n < row.length; n++){ if(row[n] < 0) continue; const m = n*4; px[m] = 111; px[m + 1] = 174; px[m + 2] = 116; px[m + 3] = flat[row[n] + ((col[n] + sh) | 0) % FW]; }
-    bc.putImageData(img, 0, 0); c.drawImage(ball, X - R, Y - R, 2*R, 2*R);
-    // bands of cloud drifting over it; they redden on the way around
-    for(let i = 0; i < 13; i++){ const la = ((i*47) % 130 - 62)/R2D, l = ((i*101) % 360)/R2D - lon0*1.15, z = Math.sin(la)*S + Math.cos(la)*Math.cos(l)*C; if(z < .12) continue;
-      const x = Math.cos(la)*Math.sin(l), y = Math.sin(la)*C - Math.cos(la)*Math.cos(l)*S, near = k;
-      c.fillStyle = mixc([255, 255, 255], [255, 70, 45], near); c.globalAlpha = Math.min(1, z*5); for(let j = 0; j < 4; j++){ c.beginPath(); c.ellipse(X + (x + (j - 1.5)*.085)*R, Y - (y + (j % 2)*.035)*R, R*(.11 + .03*(j % 3)), R*.035*(1 + z), -x*.4, 0, T); c.fill(); } }
-    c.globalAlpha = 1;
-    c.restore();
-    // the way around, how much of it is done, and the handle
-    const q = R*1.36; let end = from + acc; c.lineCap = 'round'; c.lineWidth = 10; c.strokeStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.arc(X, Y, q, 0, T); c.stroke();
-    if(!touched && !still){ const u = (t % 2.6)/2.6, e = u < .7 ? 1 - Math.pow(1 - u/.7, 3) : 1; end = from + e*1.5; c.globalAlpha = u < .7 ? 1 : 1 - (u - .7)/.3; }      // until it is touched, it shows how
-    if(end !== from){ c.strokeStyle = hot; c.beginPath(); c.arc(X, Y, q, from, end, end < from); c.stroke(); }
-    const hx = X + Math.cos(end)*q, hy = Y + Math.sin(end)*q, pulse = done && !still ? 1 + .15*Math.sin(t*6) : 1; c.fillStyle = '#fff'; c.beginPath(); c.arc(hx, hy, (last == null ? 15 : 18)*pulse, 0, T); c.fill(); c.globalAlpha = 1;
-  }
-  // What an opening downloads in all, also after the map is open: the chances (4 MB), the clouds of the bar's days (17 to 20) and the map itself (2 to 3)
-  const SIZE = tr('(הורדה של כ־25 מגה)', '(a download of about 25 MB)'); ld.textContent = tr('טוען ', 'Loading ') + SIZE;
-  const buzz = n => { try{ haptic(n); }catch(e){} };      // the page's own; not there yet in the first moments
-  function turn(d){
-    if(done || failed || auto) return; touched = true; acc = Math.max(-T, Math.min(T, acc + d)); const k = Math.abs(acc)/T; cv.setAttribute('aria-valuenow', Math.round(k*100));
-    const n = Math.floor(k*12); if(n > tick) buzz(1); tick = n;
-    if(k >= .985){ done = true; acc = Math.sign(acc)*T; buzz(2); if(!ready) tip.textContent = tr('עוד רגע, העולם בדרך', 'Just a moment, the world is on its way'); leave(); }
-  }
-  function leave(){
-    if(!done || !ready || box.classList.contains('out')) return;
-    history.replaceState(null, '', location.pathname + location.search); box.classList.add('out'); open(); setTimeout(() => { gone = true; box.remove(); }, still ? 50 : 620);
-  }
-  const ang = e => Math.hypot(e.clientX - X, e.clientY - Y) < R*.25 ? null : Math.atan2(e.clientY - Y, e.clientX - X);      // too near the middle to tell
-  cv.addEventListener('pointerdown', e => { if(done || failed || auto || !e.isPrimary) return; const a = ang(e); if(a == null) return; cv.setPointerCapture(e.pointerId); touched = true; last = a; from = a - acc; });
-  // While the page loads a frame can be late, and many moves arrive as one: each of them counts, or a whole round could be lost.
-  cv.addEventListener('pointermove', e => { if(last == null || !e.isPrimary) return; const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-    for(const m of all.length ? all : [e]){ const a = ang(m); if(a == null) continue; let d = a - last; if(d > Math.PI) d -= T; if(d < -Math.PI) d += T; last = a; turn(d); } });
-  for(const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if(e.isPrimary) last = null; });
-  cv.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if(d){ e.preventDefault(); turn(d*T/12); } });
-  cv.addEventListener('click', e => { if(e.detail === 0) turn(T); });      // a screen reader's tap
-  addEventListener('resize', () => { if(!gone) size(); }); size(); requestAnimationFrame(draw);
-  return {opened, load(f){ part = f; if(!ready && !failed) ld.textContent = `${tr('טוען', 'Loading')} ${Math.min(99, Math.round(f*100))}% ${SIZE}`; }, ready(){ ready = true; ld.textContent = tr('מוכן ', 'Ready ') + SIZE; if(auto){ done = true; acc = T; } leave(); }, fail(x){ failed = true; tip.textContent = x; ld.textContent = ''; again.hidden = false; }};
+  const s = Cross.arrive('god'), box = document.getElementById('god'); if(location.hash !== '#god'){ box.remove(); return null; }
+  box.hidden = false; box.classList.add('dark'); document.documentElement.classList.add('crossing');
+  const [img, cv] = box.children, say = box.querySelector('p'), ld = box.querySelector('.ld'), again = box.querySelector('.again'); img.decoding = 'sync'; if(s && s.shot) img.src = s.shot; else img.remove();
+  let open, over = false; const opened = new Promise(res => { open = res; }), SPEED = 105, TAU = .8;      // degrees a second, while it waits. It stood still as the pages changed, and sets off again from there
+  const g = {opened, crossed: !!s, globe: null, failed: false, lat: s ? s.lat : 10, a: {t0: Cross.clock(), wait: true, th: s ? s.th : 0, B: SPEED, C: -SPEED*TAU, tau: TAU, lon: s ? s.lon - s.th : 34, rise: !s}};
+  try{ g.globe = Cross.ball(cv, true, t0 => { g.a.t0 = t0; g.a.wait = false; setTimeout(() => img.remove(), 60); }); g.heated = !!(s && s.heat); if(g.heated) g.globe.send({do: 'heat', ...s.heat}); g.a.v = {...Cross.round, lat: g.lat, R: Cross.size()}; g.globe.send({do: 'auto', a: g.a}); }catch(e){ console.error(e); }
+  again.onclick = () => location.reload(); addEventListener('resize', () => { if(!over && g.globe) g.globe.size(); });
+  // What an opening downloads in all, also after the map is open: the chances (4 MB), the clouds of the bar's days (17 to 20) and the map itself (2 to 3). Said only to those who wait
+  const SIZE = tr('(הורדה של כ־25 מגה)', '(a download of about 25 MB)'); ld.textContent = tr('טוען ', 'Loading ') + SIZE; setTimeout(() => { if(!over) box.classList.add('slow'); }, s ? 3500 : 1200);
+  g.load = f => { if(!g.failed) ld.textContent = `${tr('טוען', 'Loading')} ${Math.min(99, Math.round(f*100))}% ${SIZE}`; };
+  g.fail = x => { g.failed = true; say.textContent = x; ld.textContent = ''; again.hidden = false; box.classList.add('slow'); };
+  g.clear = () => { over = true; box.classList.remove('slow', 'dark'); };      // what stands beneath shows through the globe from here on
+  g.gone = () => { box.remove(); if(g.globe) g.globe.end(); }; g.done = () => { history.replaceState(null, '', location.pathname + location.search); open(); };
+  return g;
 })();
 </script>
 <canvas id="space" aria-hidden="true"></canvas>
@@ -625,8 +557,8 @@ const godGate = (() => {
   <button class="tog" id="menuTour"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 1.8a7.3 7.3 0 0 0-7.3 7.3C4.7 14.7 12 22.4 12 22.4s7.3-7.7 7.3-13.3A7.3 7.3 0 0 0 12 1.8zM12 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/></svg></span><span class="nm">סיור מודרך</span></button>
   <button class="tog" id="menuShare"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.9" d="M12 14.6V3M8 6.6 12 2.6l4 4M8.4 9.8H6.4a1.8 1.8 0 0 0-1.8 1.8v7.6A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.8-1.8v-7.6a1.8 1.8 0 0 0-1.8-1.8h-2"/></svg></span><span class="nm">שיתוף התחזית</span></button>
   <a class="tog" id="menuGive" href="https://pay.grow.link/OTQ5ODc~66db581766da1b5d9f17e2fd050e1c4c-NDQ3OTM3OA" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 21S2.8 15.4 2.8 8.9A5 5 0 0 1 12 6.2a5 5 0 0 1 9.2 2.7C21.2 15.4 12 21 12 21z"/></svg></span><span class="nm">תמיכה בפרויקט</span></a>
-  <button class="tog" id="menuLang"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="9"/><path class="is" stroke-width="1.8" d="M3 12h18M12 3c-6 5.500-6 12.500 0 18M12 3c6 5.500 6 12.500 0 18"/></svg></span><span class="nm" lang="en"></span></button>
-  <button class="tog" id="menuFirst" role="switch" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-.6 8.6) scale(.5)"/><path fill="#fff" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.6) scale(.54)"/><circle cx="12" cy="12.4" r="6.4" fill="url(#iB)"/></svg></span><span class="nm">לפתוח תמיד ב־<span dir="ltr">God Mode</span></span><span class="sw"></span></button>
+  <button class="tog" id="menuLang"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="9"/><path class="is" stroke-width="1.8" d="M3 12h18M12 3c-6 5.500-6 12.500 0 18M12 3c6 5.500 6 12.500 0 18"/></svg></span><span class="nm"></span></button>
+  <button class="tog" id="menuFirst" role="switch" aria-checked="false"><span class="ic"><svg viewBox="3 3 42 42" aria-hidden="true"><use href="#iGod" width="48" height="48"/></svg></span><span class="nm">לפתוח תמיד ב־<span dir="ltr">God Mode</span></span><span class="sw"></span></button>
 </div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
@@ -637,7 +569,7 @@ const godGate = (() => {
       <p>בזמן שמזיזים את המפה הטקסט והכלים נעלמים, וחוזרים כשעוצרים. הקשה על שם המקום פותחת את הסיכוי והפרטים שלו.</p>
       <p>הקשה כפולה מתקרבת. כדי להתרחק באגודל אחד, הקישו פעמיים, השאירו את האצבע על המסך וגררו.</p>
       <p>כשהמפה מסובבת מופיע מצפן. הקשה עליו מחזירה את הצפון למעלה.</p></div></details>
-    <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg><span>המקומות שלי ושיתוף</span></summary><div><p>הכוכב שליד שם המקום שומר את הנקודה, והיא מסומנת בכוכב על המפה. הקשה על הכוכב מראה את התחזית שם. בכל פתיחה נבדקים המקומות ששמרתם, ומופיעה הודעה כשיש סיכוי גבוה באחד מהם.</p>
+    <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg><span>המקומות שלי ושיתוף</span></summary><div><p>הכוכב שליד שם המקום שומר את הנקודה, והיא מסומנת בכוכב על המפה. הקשה על הכוכב מראה את התחזית שם. נקודה על כפתור הכוכב שבצד אומרת שיש סיכוי גבוה באחד מהמקומות ששמרתם.</p>
       <p>להסרת מקום, נוגעים בכוכב המלא שלו.</p><p>כפתור השיתוף בנתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p></div></details>
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.8" d="M1.9 12S5.6 5.6 12 5.6 22.1 12 22.1 12 18.4 18.4 12 18.4 1.9 12 1.9 12z"/><path class="ig" d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM13.5 9.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill-rule="evenodd"/></svg><span>שדה ראייה, הרים ונקודות תצפית</span></summary><div><p>כפתור העין מחשיך את כל מה שלא רואים מהנקודה שבחרתם. בזמן החישוב רואים סריקה סביב הנקודה.</p>
       <p>בזום קרוב רואים את צל ההרים, והקו המקווקו מראה את כיוון השמש בזריחה או בשקיעה. בנתוני הנקודה כתוב מתי השמש באמת נעלמת מאחורי הרכס.</p>
@@ -657,7 +589,7 @@ const godGate = (() => {
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 2.7a9.3 9.3 0 1 0 0 18.6 9.3 9.3 0 0 0 0-18.6zM12 6a1.4 1.4 0 1 1 0 2.8A1.4 1.4 0 0 1 12 6zM10.75 11.4a1.25 1.25 0 0 1 2.5 0v5.2a1.25 1.25 0 0 1-2.5 0z" fill-rule="evenodd"/></svg><span>מקורות, תנאים ויצירת קשר</span></summary><div><p id="runInfo">הדגמה.</p>
       <p>תחזית עננים: ECMWF ו־Deutscher Wetterdienst ‏(נתונים פתוחים, CC BY 4.0), בעיבוד שלנו. אורות הצפון: NOAA SWPC (OVATION ותחזית Kp). מפות: Mapbox, OpenFreeMap, OpenMapTiles, OpenStreetMap. גבהים: Mapterhorn (לפי המקורות שלו). שמות מקומות: GeoNames (CC BY 4.0) ו־OpenStreetMap (ODbL). נקודות תצפית: OpenStreetMap (ODbL).</p>
       <p>זו הערכה מבוססת תחזית, לא הבטחה.</p>
-      <p><a href="terms.html" target="_blank">תנאי שימוש</a> · <a href="privacy.html" target="_blank">מדיניות פרטיות</a> · <a href="mailto:ohadsai3@gmail.com">יצירת קשר</a></p></div></details>
+      <p><a href="terms.html" target="_blank">תנאי שימוש</a> · <a href="privacy.html" target="_blank">מדיניות פרטיות</a> · <a href="mailto:appredsky@gmail.com">יצירת קשר</a></p></div></details>
     <button class="help" id="installBtn">התקנה בטלפון</button>
   </div>
 </div>
@@ -678,8 +610,8 @@ const godGate = (() => {
   </div>
 </div>
 
+<div class="cx" id="cross"><button title="חזרה לתצוגה הפשוטה" aria-label="חזרה לתצוגה הפשוטה"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#iSky" width="48" height="48"/></svg></button></div>
 <nav class="tools" aria-label="כלים">
-  <a id="homeBtn" href="./" title="חזרה לתצוגה הפשוטה" aria-label="חזרה לתצוגה הפשוטה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M11.2 3a1.2 1.2 0 0 1 1.6 0l9 8.1c.6.6.2 1.6-.6 1.6H19.2v7.1a1 1 0 0 1-1 1h-3.4v-5a1 1 0 0 0-1-1h-3.6a1 1 0 0 0-1 1v5H5.8a1 1 0 0 1-1-1v-7.1H2.8c-.8 0-1.2-1-.6-1.6z"/></svg></a>
   <button id="favBtn" aria-expanded="false" aria-controls="favPanel" title="המקומות שלי" aria-label="המקומות שלי"><span class="dot" id="favDot" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
   <button id="locate" title="המיקום שלי" aria-label="המיקום שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="6.9"/><circle class="ig" cx="12" cy="12" r="2.7"/><path class="is" stroke-width="1.8" d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg></button>
   <button id="viewBtn" aria-pressed="false" title="שדה הראייה מהנקודה" aria-label="שדה הראייה מהנקודה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.8" d="M1.9 12S5.6 5.6 12 5.6 22.1 12 22.1 12 18.4 18.4 12 18.4 1.9 12 1.9 12z"/><path class="ig" d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM13.5 9.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill-rule="evenodd"/></svg></button>
@@ -712,10 +644,12 @@ const godGate = (() => {
 <script src="vendor/suncalc@1.9.0/suncalc.js"></script>
 <script src="vendor/tz-lookup@6.1.25/tz.js"></script>
 <script src="places.js?redsky-v99"></script>
+<script src="scenes.js?redsky-v99"></script>
 <script src="evening.js?redsky-v99"></script>
 <script src="share.js?redsky-v99"></script>
 <script>
 const $ = id => document.getElementById(id);
+let crossing = false, named = true;      // the globe is on its way between the two modes (cross.js); whether the map shows its names
 const gateOpen = godGate ? godGate.opened : Promise.resolve();       // messages, hints and the location question wait for it
 const D2R = Math.PI/180, W = 1024, H = 1024, MERC_MAX = 85.0511;
 // The iOS app carries these same files inside it (native/build-www.mjs puts window.REDSKY_NATIVE in the page); the
@@ -1412,7 +1346,7 @@ function setBasemap(k){
     map.addSource('base-regions', {type: 'geojson', data: {type: 'FeatureCollection', features: REGIONS.map(([name, lat, lon, from, to]) => ({type: 'Feature', properties: {name, from, to}, geometry: {type: 'Point', coordinates: [lon, lat]}}))}});
     const layers = vectorLayers(st, b.topo, rename);
     for(const l of layers) map.addLayer(l, before());
-    baseLayers = layers.map(l => l.id); baseTries = 0;
+    baseLayers = layers.map(l => l.id); baseTries = 0; if(crossing) names(named); seaIn();
   }).catch(() => {                                                // no answer: said once, and tried again while this map is still the chosen one
     if(basemap !== k || baseLayers.length) return;
     if(!baseTries++) toast(tr('המפה לא נטענה. מנסים שוב…', 'The map didn\'t load. Trying again…')); if(baseTries < 10) setTimeout(() => { if(basemap === k && !baseLayers.length) setBasemap(k); }, 5000);
@@ -1434,8 +1368,8 @@ function vectorStyle(){
 const REGIONS = [[tr('הגליל', 'Galilee'), 32.93, 35.36, 6, 8.6], [tr('הגולן', 'Golan'), 33, 35.77, 6.6, 12], [tr('השומרון', 'Samaria'), 32.27, 35.3, 6, 12], [tr('יהודה', 'Judea'), 31.52, 35.07, 6, 12], [tr('הנגב', 'Negev'), 30.85, 34.78, 6, 9.4],
   [tr('השרון', 'Sharon'), 32.31, 34.92, 7.4, 12], [tr('השפלה', 'Shephelah'), 31.67, 34.88, 7.4, 12], [tr('הכרמל', 'Carmel'), 32.7, 35.04, 8, 12], [tr('עמק יזרעאל', 'Jezreel Valley'), 32.61, 35.27, 8, 12], [tr('בקעת הירדן', 'Jordan Valley'), 32.08, 35.47, 7.8, 12], [tr('מדבר יהודה', 'Judaean Desert'), 31.47, 35.31, 7.8, 12],
   [tr('הערבה', 'Arava'), 30.4, 35.13, 7, 12], [tr('הגליל העליון', 'Upper Galilee'), 33.02, 35.4, 8.6, 12], [tr('הגליל התחתון', 'Lower Galilee'), 32.79, 35.38, 8.6, 12], [tr('הנגב המערבי', 'Western Negev'), 31.3, 34.5, 8, 12], [tr('הר הנגב', 'Negev Highlands'), 30.5, 34.68, 7.8, 12]];
-const HE_NAME = EN ? ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']] : ['coalesce', ['get', 'name:he'], ['get', 'name']];      // in the app's language
-const NO_TERRITORY = ['!', ['any', ...['alestin', 'פלסטינ', 'פלסטין', 'פלשתינ', 'فلسطين'].flatMap(w => ['name', 'name:he', 'name:en', 'name_en', 'name:latin'].map(k => ['in', w, ['coalesce', ['get', k], '']]))]];
+const HE_NAME = EN ? ['coalesce', ...(LANG === 'en' || LANG === 'ru' ? [] : [['get', 'name:' + LANG]]), ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']] : ['coalesce', ['get', 'name:he'], ['get', 'name']];      // in the app's language
+const NO_TERRITORY = ['!', ['any', ...['alestin', 'alästin', 'алестин', 'פלסטינ', 'פלסטין', 'פלשתינ', 'فلسطين'].flatMap(w => [...new Set(['name', 'name:he', 'name:en', 'name_en', 'name:latin', 'name:' + LANG])].map(k => ['in', w, ['coalesce', ['get', k], '']]))]];
 function vectorLayers(st, topo, rename){
   const ls = st.layers.map(l => {
     const o = {...l, id: 'base-' + l.id};
@@ -1852,7 +1786,7 @@ function drawSpace(){
   g.globalCompositeOperation = 'source-in'; g.fillStyle = con; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
 }
 map.on('move', drawSpace); addEventListener('resize', drawSpace);
-map.on('moveend', updateSky); map.on('load', updateSky);
+map.on('moveend', () => { if(!crossing) updateSky(); }); map.on('load', updateSky);
 // The map credits: OpenStreetMap asks that they be in sight at first, and lets them fold at the first touch of the map or after five
 // seconds. They then wait in their (i) button, which opens them again.
 map.on('load', async () => {
@@ -1889,7 +1823,7 @@ function renderHead(sel){
 // The pixels are copied aside by the GPU and fetched a moment later, so that the drawing never waits for them
 let toneT = 0, toneTimer = 0, toneOld = true;
 function toneTools(){
-  if(!toneTimer) toneTimer = setTimeout(() => { map.once('render', readTone); map.triggerRepaint(); }, Math.max(0, toneT + 350 - performance.now()));
+  if(!toneTimer && !crossing) toneTimer = setTimeout(() => { map.once('render', readTone); map.triggerRepaint(); }, Math.max(0, toneT + 350 - performance.now()));
 }
 function readTone(){
   toneT = performance.now();
@@ -2013,11 +1947,11 @@ function eventsAt(lat, lon, all){      // all: also those before and after the f
   }
   return out;
 }
-const evWord = (e, tz) => `${dayWord(e.t, tz)} ${tr('ב', '')}${sunWord(e.mode === 'sunset')}`;      // "מחר בשקיעה"
+const evWord = (e, tz) => { const d = dayWord(e.t, tz); return e.mode === 'sunset' ? tr(`${d} בשקיעה`, `${d} sunset`) : tr(`${d} בזריחה`, `${d} sunrise`); };      // "מחר בשקיעה"
 const best = evs => evs.filter(e => e.v != null && e.t > Date.now()/1000).sort((a,b) => b.v - a.v)[0];
 // "היום", "מחר", "ביום שישי": by the calendar of the place (tz), not of the phone
 const dayWord = (t, tz = ptTz()) => { const diff = Math.round((Date.parse(dayKey(t, tz)) - Date.parse(dayKey(Date.now()/1000, tz)))/864e5);
-  return diff === 0 ? tr('היום', 'Today') : diff === 1 ? tr('מחר', 'Tomorrow') : tr('ב', '') + fmtOf(tz, {weekday: 'long'}).format(t*1000); };
+  return diff === 0 ? tr('היום', 'Today') : diff === 1 ? tr('מחר', 'Tomorrow') : EN ? cap(fmtOf(tz, {weekday: 'long'}).format(t*1000)) : 'ב' + fmtOf(tz, {weekday: 'long'}).format(t*1000); };
 
 // What the bar and the card are about. kind: 'pick' – a place someone chose, the only one with a pin; 'me' – nothing is chosen, so it is
 // where I am (the blue dot marks it); 'none' – nothing is chosen and I am nowhere to be found: Jerusalem, without a mark.
@@ -2072,7 +2006,7 @@ function buildBar(){
       // "היום, 3.12", then "שישי, 4.12", "שבת, 5.12"… (the place's solar day; "today" by the place's calendar)
       const dd = new Date((noon + lon*240)*1000), dm = EN ? dd.toLocaleDateString(LOCALE, {day: 'numeric', month: 'short', timeZone: 'UTC'}) : `${dd.getUTCDate()}.${dd.getUTCMonth() + 1}`;
       const isToday = dd.toISOString().slice(0, 10) === dayKey(Date.now()/1000);
-      s.textContent = (isToday ? tr('היום', 'Today') : dd.toLocaleDateString(LOCALE, {weekday: 'long', timeZone: 'UTC'}).replace(/^יום /, '')) + ', ' + dm;
+      s.textContent = (isToday ? tr('היום', 'Today') : cap(dd.toLocaleDateString(LOCALE, {weekday: 'long', timeZone: 'UTC'}).replace(/^יום /, ''))) + ', ' + dm;
       place(s, whole ? noon : (from + to)/2); days.appendChild(s);
     }
     if(mid > +slider.min && mid < +slider.max){ const sep = document.createElement('i'); sep.className = 'sep'; place(sep, mid); evs.appendChild(sep); }
@@ -2292,7 +2226,7 @@ function growFrom(box, btn){
 function openSheet(id, btn){ const s = $(id), r = btn.getClientRects().length; s.hidden = false; if(r) growFrom(s.querySelector('.box'), btn); }
 $('layersBtn').onclick = () => openPanel('layers');
 $('menuBtn').onclick = () => openPanel('menu');
-$('menuLang').lastElementChild.textContent = tr('English', 'עברית'); $('menuLang').onclick = otherLang;
+$('menuLang').lastElementChild.textContent = tr('שפה · Language', 'Language'); $('menuLang').onclick = chooseLang;
 $('menuTour').onclick = () => startTour();
 // the same choice as on the entry screen: which screen the app opens on from now on
 $('menuFirst').setAttribute('aria-checked', String(store.get('godFirst', false) === true));
@@ -2307,7 +2241,7 @@ map.on('rotate', syncNav); map.on('pitch', syncNav); map.on('load', syncNav);
 // it is there only while the map is turned: with north up there is nothing for it to do
 const turned = () => Math.abs(map.getBearing()) > 0.5 || map.getPitch() > 0.5;
 map.on('rotate', () => { if(turned()) $('compass').hidden = false; });
-map.on('moveend', () => { $('compass').hidden = !turned(); });
+map.on('moveend', () => { if(!crossing) $('compass').hidden = !turned(); });
 $('compass').onclick = () => map.easeTo({bearing: 0, duration: 600});
 // one-tap switches on the main view: sunset colours, clouds, field of view
 function sideToggle(id, k, after){
@@ -2403,8 +2337,10 @@ function renderPoint(){
   const word = x => evWord(x);
   const col = v => v >= 55 ? 'var(--good)' : v >= 30 ? 'var(--mid)' : 'var(--muted)';
   const facts = [];
-  const s = e ? sunChance(point, e) : null, hid = !!e && s != null && sunHidden(point, e), kindOf = e ? Evening.kind(s, e.v, e.mode === 'sunset', hid) : '';
-  if(e && e.v != null) for(const [ic, words, hour, pc] of Evening.lines(e.t, e.mode === 'sunset', s, e.v, hid, peakColour(point, e), fmtTime)) if(ic === Evening.RED ? e.v >= 10 : s != null && !hid) facts.push([ic, `${words}${hour ? ` <b>${hour}</b>` : ''}${ic === Evening.SUN && pc ? ` · <b>${pc}</b>` : ''}`]);
+  const s = e ? sunChance(point, e) : null, hid = !!e && s != null && sunHidden(point, e), over = e && e.v != null && !hid ? sunOver(point, e) : null, sunT = e && over != null && s >= 30 ? over : e && e.t, pk0 = e && e.v != null ? peakColour(point, e) : null, kindOf = e ? Evening.kind(s, e.v, e.mode === 'sunset', hid, {sun: fmtTime(sunT), red: pk0 && !pk0.open ? fmtTime(pk0.t) : ''}) : '';
+  const told = /\d/.test(kindOf);      // the heading gives the hours: the facts under it do not repeat them
+  if(e && e.v != null) for(const [ic, words, hour, pc, , why] of Evening.lines(sunT, e.mode === 'sunset', s, e.v, hid, peakColour(point, e), fmtTime)) if(ic === Evening.SUN && over != null && pc) facts.push([ic, `${tr('סיכוי לראות את השמש באופק', 'Chance to see the sun on the horizon')} <b>${pc}</b>`]);      // its hour over the hills is the next fact
+    else if(ic === Evening.RED ? e.v >= 10 && !told : s != null && !hid) facts.push([ic, `${words}${hour && !told ? ` <b>${hour}</b>` : ''}${why ? ', ' + (EN ? why[0].toLowerCase() + why.slice(1) : why) : ''}${ic === Evening.SUN && pc ? ` · <b>${pc}</b>` : ''}`]);
   const hz = horizonLine(e); if(hz) facts.push([ICON.ridge, hz]);
   if(bb && (!e || bb.t !== e.t)) facts.push([ICON.best, `${tr('הכי טוב', 'Best')}: ${word(bb)} <b${bb.v > 80 ? ' class="tag80"' : ''} style="color:${col(bb.v)}">${bb.v}%</b>`]);
   el.innerHTML = `<button class="pt-share" id="shareBtn" title="${tr('שיתוף', 'Share')}" aria-label="${tr('שיתוף', 'Share')}">${ICON.share}</button>
@@ -2626,7 +2562,7 @@ function parseDir(d){
   const v = one(d); return v == null ? null : [v - 45, v + 45];
 }
 const angIn = (az, [a, b]) => { const w = ((b - a) % 360 + 360) % 360 || 360, x = ((az - a) % 360 + 360) % 360; return x <= w + 20 || x >= 360 - 20; };
-const HE_DIR = EN ? ['the north', 'the north-east', 'the east', 'the south-east', 'the south', 'the south-west', 'the west', 'the north-west'] : ['צפון','צפון-מזרח','מזרח','דרום-מזרח','דרום','דרום-מערב','מערב','צפון-מערב'];
+const HE_DIR = [tr('צפון', 'the north'), tr('צפון-מזרח', 'the north-east'), tr('מזרח', 'the east'), tr('דרום-מזרח', 'the south-east'), tr('דרום', 'the south'), tr('דרום-מערב', 'the south-west'), tr('מערב', 'the west'), tr('צפון-מערב', 'the north-west')];
 const heDir = az => HE_DIR[Math.round((((az % 360) + 360) % 360)/45) % 8];
 let vps = null, vpHover = null, vpSel = null;
 // the chosen viewpoint stays large; choosing any other point lets it shrink back
@@ -2690,18 +2626,12 @@ function addPointLayers(){
       if(f.id !== vpHover) hover(f.id); });
     map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; hover(null); });
   }
-  map.on('moveend', () => { viewpointsDirty = true; colorVPSoon(); });
+  map.on('moveend', () => { if(crossing) return; viewpointsDirty = true; colorVPSoon(); });
   drawSunLine(); colorVP();
 }
 
-/* ---------- saved places: on opening, say where a good chance is coming ---------- */
-function favAlert(){
-  const now = Date.now()/1000;
-  const good = favs.map(f => { const b = best(eventsAt(f.lat, f.lng)); return b && b.v >= 55 ? {f, b} : null; }).filter(Boolean).sort((a, b) => a.b.t - b.b.t);
-  $('favDot').hidden = !good.length;
-  if(good.length){ const {f, b} = good[0];
-    toast(`${tr(`סיכוי גבוה לשמיים אדומים ב${f.name}`, `High chance of a red sky in ${f.name}`)}: ${evWord(b, tzAt(f.lat, f.lng))} (${b.v}%)` + (good.length === 2 ? tr(', ובעוד מקום אחד', ', and in one more place') : good.length > 2 ? tr(`, ובעוד ${good.length - 1} מקומות`, `, and in ${good.length - 1} more places`) : ''), 7000); }
-}
+/* ---------- saved places: on opening, a dot on their button where a good chance is coming ---------- */
+function favAlert(){ $('favDot').hidden = !favs.some(f => { const b = best(eventsAt(f.lat, f.lng)); return b && b.v >= 55; }); }
 
 /* ---------- share card: an image of the forecast plus a message with a navigation link ---------- */
 const navLink = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
@@ -2723,12 +2653,16 @@ function sunChance(p, e){
   if(!meta.sun || e.k == null || e.v == null) return null; const R = meta.region, i = R ? Math.round((p.lat - R.lat0)/R.res) : -1, j = R ? Math.round((p.lon - R.lon0)/R.res) : -1, ok = v => v == null || v === 255 ? null : v;
   if(i >= 0 && j >= 0 && i < R.nLat && j < R.nLon) return suns ? ok(suns[(e.k*R.nLat + i)*R.nLon + j]) : null;
   const S = meta.sky, n = meta.events, o = (Math.round((p.lat + 90)/S.res)*S.nLon + Math.round((((p.lon + 180) % 360 + 360) % 360)/S.res) % S.nLon)*n, old = sunFar.get(o); if(old) return ok(old[e.k]);
-  sunFar.set(o, []); const c = new AbortController(); fetch(fileUrl('sun.bin'), {headers: {Range: `bytes=${o}-${o + n - 1}`}, signal: c.signal}).then(async r => { if(r.status !== 206){ c.abort(); return; } sunFar.set(o, [...new Uint8Array(await r.arrayBuffer())]); if(point && !$('pointPanel').hidden) renderPoint(); }).catch(() => sunFar.delete(o));
+  sunFar.set(o, []); const c = new AbortController(); fetch(fileUrl('sun.bin'), {headers: {Range: `bytes=${o}-${o + n - 1}`}, signal: c.signal}).then(async r => { if(r.status !== 206){ c.abort(); return; }
+    // a newer run was published meanwhile: its days are others. The page takes it when it is next returned to (freshen)
+    if((await fetch(SITE + 'globe/globe.json?map', {cache: 'no-cache'}).then(x => x.json())).run !== meta.run){ runChecked = 0; return; } sunFar.set(o, [...new Uint8Array(await r.arrayBuffer())]); if(point && !$('pointPanel').hidden) renderPoint(); }).catch(() => sunFar.delete(o));
   return null;
 }
 const peakHour = (p, e) => { const k = peakColour(p, e); return k.open ? '–' : fmtTime(k.t); };
 // do hills hide it at this very spot? By the horizon worked out for it; until that is ready (or where it fails) by the map of Israel
-function sunHidden(p, e){ const j = localHorizon(p, e); return j.done && !j.failed ? j.tv == null || j.horSun > 1.5 : Evening.hidden(p, e.t); }
+// Far and low hills are the horizon there, and the sun comes up over them (evening.js). By the hour worked out for this very spot, once it is ready
+function sunOver(p, e){ const up = e.mode === 'sunset' ? null : Evening.over(p, e.t), j = up != null && localHorizon(p, e); return !j || !j.done || j.failed ? up : j.tv == null || j.horSun > 6 ? null : j.tv; }
+function sunHidden(p, e){ if(sunOver(p, e) != null) return false; const j = localHorizon(p, e); return j.done && !j.failed ? j.tv == null || j.horSun > 1.5 : Evening.hidden(p, e.t); }
 function shareInfo(){
   const {p, e} = share, low = cloudAt(p.lat, p.lon, e.t, 0), mid = cloudAt(p.lat, p.lon, e.t, 1), high = cloudAt(p.lat, p.lon, e.t, 2);
   const j = localHorizon(p, e);
@@ -2736,7 +2670,7 @@ function shareInfo(){
 }
 function shareMessage(){
   const {p, e} = share, {v, high} = shareInfo();
-  const head = evWord(e) + (share.place ? (/^(ליד|Near) /.test(share.place) ? ' ' : tr(' מ', ' from ')) + share.place.replace(/^Near /, 'near ') : '');
+  const head = evWord(e) + (share.place ? (NEAR.test(share.place) ? ' ' : tr(' מ', ' from ')) + (NEAR.test(share.place) ? share.place[0].toLowerCase() + share.place.slice(1) : share.place) : '');
   const chance = v != null ? `${redSky(v)} (${v}%)` : '';
   const when = `${modeName(e.mode)} ${tr('ב-', 'at ')}${fmtTime(e.t)}${v >= 10 && !peakColour(p, e).open ? `, ${tr('העננים צפויים להאדים בסביבות', 'the clouds should turn red around')} ${peakHour(p, e)}` : ''}`;
   return [head, [chance, when].filter(Boolean).join(', '), `${tr('ניווט', 'Navigate')}: ${navLink(p)}`, `${tr('התחזית', 'Forecast')}: ${appLink(p)}`].join('\n');
@@ -2756,13 +2690,14 @@ async function drawCard(){
   const sc = sunHidden(p, e) ? null : sunChance(p, e), facts = [[fmtTime(e.t), tr(`שעת ה${modeName(e.mode)}`, modeName(e.mode))], [v >= 10 ? peakHour(p, e) : '–', tr('העננים מאדימים', 'clouds redden')],
     [sc != null ? sc + '%' : '–', tr('סיכוי לשמש', 'sun seen')], ...(sc != null ? [] : [[low != null ? Math.round(low*100) + '%' : '–', tr('עננים נמוכים', 'low clouds')]]), [upper != null ? Math.round(upper*100) + '%' : '–', tr('עננים גבוהים', 'high clouds')]].filter(x => x[0] !== '–'), cw = (W - 40)/facts.length;
   facts.forEach(([a, b], i) => { const x = mir(W - 20 - cw*(i + .5)); S.text(c, a, x, 456, '500 22px ' + S.F, S.CREAM, 'center'); S.text(c, b, x, 474, '400 13px ' + S.F, S.SAND, 'center'); });
-  if(hz) S.text(c, tr(`${hz.horSun < 0.4 ? 'אופק פתוח' : `אופק בגובה ${hz.horSun.toFixed(1)}°`} לכיוון ה${modeName(e.mode)}, גובה \u200E${Math.round(hz.h0)} מ׳`, `${hz.horSun < 0.4 ? 'Open horizon' : `Horizon ${hz.horSun.toFixed(1)}° high`} towards the ${modeName(e.mode)}, height ${Math.round(hz.h0)} m`), W/2, 502, '400 14px ' + S.F, S.CREAM, 'center');
+  if(hz) S.text(c, tr(`${hz.horSun < 0.4 ? 'אופק פתוח' : `אופק בגובה ${hz.horSun.toFixed(1)}°`} לכיוון ה${modeName(e.mode)}, גובה \u200E${Math.round(hz.h0)} מ׳`, `${hz.horSun < 0.4 ? tr('', 'Open horizon') : tr('', `Horizon ${hz.horSun.toFixed(1)}° high`)} towards the ${modeName(e.mode)}, height ${Math.round(hz.h0)} m`), W/2, 502, '400 14px ' + S.F, S.CREAM, 'center');
   const evs = pointAll.filter(x => x.v != null), gap = 4;
   if(evs.length){ const bw = (W - 40 - gap*(evs.length - 1))/evs.length, top = 520;
     evs.forEach((x, i) => { const left = mir(W - 20 - (i + 1)*bw - i*gap, bw), on = x.t === e.t, red = x.v > 80; c.globalAlpha = x.t < Date.now()/1000 - 1200 && !on ? .4 : 1;
       c.fillStyle = on ? S.CREAM : red ? S.RED : '#182540'; c.beginPath(); c.roundRect(left, top, bw, 32, 8); c.fill();
       S.text(c, x.v + '%', left + bw/2, top + 21, `500 ${Math.min(14, bw*(x.v > 99 ? .33 : .4))}px ` + S.F, on ? red ? S.RED : S.NIGHT : red ? S.CREAM : x.v >= 55 ? '#ff8a4c' : x.v >= 30 ? '#ffb066' : '#b3bcd9', 'center');
-      if(x.mode === 'sunrise' && i < evs.length - 1) S.text(c, EN ? dayWord(x.t).slice(0, bw < 40 && !/^To/.test(dayWord(x.t)) ? 3 : 9) : dayWord(x.t).replace(/^ביום |^ב/, ''), EN ? left + bw + gap/2 : left - gap/2, top + 50, '400 13px ' + S.F, S.SAND, 'center');
+      if(x.mode === 'sunrise' && i < evs.length - 1) { const dw = dayWord(x.t), near = [tr('היום', 'Today'), tr('מחר', 'Tomorrow')].includes(dw);
+        S.fit(c, !EN ? dw.replace(/^ביום |^ב/, '') : bw < 40 && !near ? cap(fmtOf(ptTz(), {weekday: 'short'}).format(x.t*1000)) : dw, EN ? left + bw + gap/2 : left - gap/2, top + 50, 400, 13, S.F, S.SAND, bw*2 + gap, 'center'); }
       c.globalAlpha = 1; }); }
   S.head(c, evWord(e).replace(/^ב/, ''), `${fmtOf(ptTz(), {day: 'numeric', month: 'long'}).format(e.t*1000)}${tr(', בשעה', ',')} ${fmtTime(e.t)}`);
   S.foot(c, {v, name: share.place || `\u200E${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`, word: v != null ? redSky(v) : tr('אין עדיין תחזית', 'No forecast yet')});
@@ -2817,6 +2752,8 @@ $('installSheet').onclick = e => { if(e.target.id === 'installSheet') $('install
 // once when it does. When the app is opened again (iOS keeps an old page in memory for days), ask which version is
 // live and reload if it differs.
 const APP_VERSION = 'redsky-v99';
+// onto the same view, and not while something is being shared or asked
+function renew(){ if(!$('shareSheet').hidden || document.querySelector('dialog[open]')) setTimeout(renew, 2000); else if(!reopen()) location.reload(); }
 try{
   if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && window.top === window){
     const hadController = !!navigator.serviceWorker.controller;
@@ -2824,7 +2761,7 @@ try{
       document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') reg.update().catch(() => {}); });
     }).catch(() => {});
     let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadController && !reloaded){ reloaded = true; location.reload(); } });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadController && !reloaded){ reloaded = true; renew(); } });
   }
 }catch(e){}
 let lastCheck = 0;
@@ -2833,7 +2770,7 @@ function checkVersion(){
   fetch('sw.js?check=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
     const live = (t.match(/redsky-v\w+/) || [])[0];
     let tried = null; try{ tried = sessionStorage.getItem('redsky.reloadedFor'); }catch(e){}
-    if(live && live !== APP_VERSION && tried !== live){ try{ sessionStorage.setItem('redsky.reloadedFor', live); }catch(e){} location.reload(); }
+    if(live && live !== APP_VERSION && tried !== live){ try{ sessionStorage.setItem('redsky.reloadedFor', live); }catch(e){} renew(); }
   }).catch(() => {});
 }
 checkVersion();
@@ -2841,7 +2778,7 @@ checkVersion();
 renameSaved().then(changed => { if(!changed) return; readFavs(); const p = store.get('globePoint', null); if(p && point && picked() && point.lat === p.lat && point.lon === p.lon) point.name = p.name;
   showPlace(); if(!$('favPanel').hidden) renderFavs(); if(!$('pointPanel').hidden) renderPoint(); tellWidget(); }).catch(() => {});
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkVersion(); });
-window.addEventListener('pageshow', e => { if(e.persisted){ checkVersion(); readFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); freshen(); } });
+window.addEventListener('pageshow', e => { if(e.persisted){ wayOff(); checkVersion(); readFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); freshen(); } });
 
 // scroll the timeline so an event's icon is in the middle of it
 function eventIntoView(e){
@@ -2892,7 +2829,7 @@ const TOUR = [
   ['#evs', tr('הזריחות והשקיעות. הריבוע מתמלא לפי הסיכוי; הקשה קופצת לרגע הזה.', 'The sunrises and sunsets. The square fills up with the chance; tap to jump to that moment.')],
   ['#knob', tr('ראש הזמן: הקשה מפעילה ועוצרת, גרירה מזיזה בזמן, והחזקה בלי לזוז מתקרבת לגרירה מדויקת.', 'The time handle: tap to play and stop, drag to move in time, and hold still to zoom in for a fine drag.')],
   ['#compass', tr('מצפן: הקשה מחזירה את הצפון למעלה.', 'Compass: tap to turn north up again.')],
-  ['#homeBtn', tr('חזרה לתצוגה הפשוטה, עם התחזית לכמה ערים.', 'Back to the simple view, with the forecast for a few cities.')],
+  ['#cross > button', tr('חזרה לתצוגה הפשוטה: מחזיקים את הכפתור וגוררים אותו לצד השני.', 'Back to the simple view: hold the button and drag it across.')],
   ['#favBtn', tr('המקומות ששמרתם, והסיכוי בכל אחד מהם בימים הקרובים.', 'Your saved places, and the chance in each of them over the coming days.')],
   ['#locate', tr('המיקום שלכם. הנקודה הכחולה מראה גם לאן הטלפון מכוון.', 'Your location. The blue dot also shows where your phone is pointing.')],
   ['#viewBtn', tr('שדה הראייה: מחשיך את מה שלא רואים מהנקודה.', 'Field of view: darkens what can\'t be seen from the spot.')],
@@ -2969,6 +2906,7 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
     if(point) setPoint(point.lat, point.lon, point.name, point.kind);           // the chosen point gets the finer numbers
     viewpointsDirty = true; map.triggerRepaint();
   }).catch(() => {});
+  if(godGate && godGate.globe && !godGate.heated){ const e = eventsAt(32, 35).find(x => x.mode === 'sunset' && x.t > Date.now()/1000); if(e) godGate.globe.send({do: 'heat', slow: true, ...chances(e.k)}); }      // on the turning globe, where the simple view has left none
   slider.step = 60; setSpan();
   slider.value = Math.min(slider.max, Math.max(slider.min, Math.round(Date.now()/1000/300)*300));
   $('runInfo').textContent = tr('תחזית ECMWF ברזולוציה של 0.25° בעולם ו-0.1° בישראל ובסביבתה', 'ECMWF forecast at a resolution of 0.25° worldwide and 0.1° in and around Israel')
@@ -2989,9 +2927,9 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
   };
   const back = !deep && reopened();                                  // the page had to start again (see reopen): where it was
   if(deep){
-    setPoint(deep[0], deep[1], from && from.name); history.replaceState(null, '', location.pathname); map.jumpTo({center: [deep[1], deep[0]], zoom: 10});
+    setPoint(deep[0], deep[1], from && from.name); history.replaceState(null, '', location.pathname); map.jumpTo({center: [deep[1], deep[0]], zoom: godGate ? 7.5 : 10});
     if(!toMoment()) toNext();
-    openPanel('point');
+    if(!godGate) openPanel('point');
   }
   else if(back){
     if(back.all){ allDays = true; setSpan(); } if(back.p.kind === 'pick') setPoint(back.p.lat, back.p.lon, back.p.name); else unpick(); map.jumpTo({center: back.c, zoom: back.z, bearing: back.b});
@@ -3008,12 +2946,75 @@ loadMeta().then(m => loadBin(fileUrl('globe.bin'), m.nLat * m.nLon * m.events).t
   if(back) setTimeout(fillTiles, 300); else gateOpen.then(() => setTimeout(fillTiles, 900));
   if(NATIVE){ openTapped(); setTimeout(tellWidget, 3000); document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') tellWidget(); }); }
   loadClouds(); loadAurora();
-  // the globe screen opens onto a map that is already there: its tiles, and the clouds of the shown moment (or after 8 seconds without them)
-  if(godGate){ const t0 = Date.now(), iv = setInterval(() => { const [a, b] = cloudPair(+slider.value); if(!(a >= 0 && b - a <= 1 && map.isStyleLoaded() && map.areTilesLoaded()) && Date.now() - t0 < 8000) return; clearInterval(iv); godGate.ready(); }, 120); }
+  // the turning globe opens onto a map that is already there: its tiles, and the clouds of the shown moment (or after 8 seconds without them)
+  if(godGate){ const t0 = Date.now(), iv = setInterval(() => { const [a, b] = cloudPair(+slider.value); if(!(a >= 0 && b - a <= 1 && baseLayers.length && map.isStyleLoaded() && map.areTilesLoaded()) && Date.now() - t0 < 8000) return; clearInterval(iv); comeDown(); }, 60); }
   loadProgress(1); setTimeout(() => $('loading').remove(), 250);
   update();
 }).catch(e => { console.error(e); const why = tr('לא הצלחנו לטעון את הנתונים. בדקו את החיבור לאינטרנט.', 'We couldn\'t load the data. Check your internet connection.'), el = $('loading'); if(godGate) godGate.fail(why); if(!el) return;
   el.removeAttribute('role'); el.className = 'failed'; el.textContent = why; const b = document.createElement('button'); b.className = 'again'; b.textContent = tr('ניסיון נוסף', 'Try again'); b.onclick = () => location.reload(); el.append(b); });
+
+/* ---------- the way from the simple view and back (cross.js). The real globe here is as large as the drawn one and stands at the same angle ---------- */
+const C3 = Cross.RAD, zoomAt = (R, lat) => Math.log2(R*Math.cos(lat*C3)*2*Math.PI/512), radiusAt = (z, lat) => 512*2**z/(2*Math.PI)/Math.cos(lat*C3), look = (v, bearing = 0) => map.jumpTo({center: [v.lon, v.lat], zoom: zoomAt(v.R, v.lat), bearing});
+// the heading, the time bar and the buttons stand out of the way (s = 1) or in their places (0)
+const ASIDE = [['.top', 0, -1], ['.shadeT', 0, -1], ['.deck', 0, 1], ['.tools', 1, 0], ['.maplibregl-ctrl-bottom-left', 0, 1], ['.maplibregl-ctrl-bottom-right', 0, 1], ['#compass', -1, 0]];
+const aside = s => { for(const [q, x, y] of ASIDE){ const e = document.querySelector(q); if(e) Object.assign(e.style, s ? {transform: `translate(${x*s*80}px,${y*s*(y < 0 ? 170 : $('deck').offsetHeight + 60)}px)`, transition: 'none', visibility: s >= 1 ? 'hidden' : ''} : {transform: '', transition: '', visibility: ''}); } };
+// the names on the map, its pins and stars: on a globe that turns they would stand out from its edge
+const names = on => { named = on; document.documentElement.classList.toggle('nameless', !on); for(const l of map.getStyle().layers) if(l.type === 'symbol') for(const k of ['text-opacity', 'icon-opacity']) map.setPaintProperty(l.id, k, on ? null : 0); };
+// The sea of the whole world as one small picture beneath the map's own water: until that has loaded, the sea stands white. It is made of the mask that the drawn globe uses
+let seaP = null;
+function sea(){
+  return seaP = seaP || fetch('places/globe.webp').then(r => r.blob()).then(b => createImageBitmap(b, {resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high'})).then(async bmp => {
+    const cv = new OffscreenCanvas(1024, 1024), x = cv.getContext('2d'); x.drawImage(bmp, 0, 0); const d = x.getImageData(0, 0, 1024, 1024), p = d.data;
+    for(let i = 0; i < p.length; i += 4){ p[i + 3] = 255 - p[i]; p[i] = 158; p[i + 1] = 189; p[i + 2] = 255; } x.putImageData(d, 0, 0);
+    map.addSource('sea', {type: 'image', url: URL.createObjectURL(await cv.convertToBlob()), coordinates: [[-180, 85.0511], [180, 85.0511], [180, -85.0511], [-180, -85.0511]]}); seaIn();
+  }).catch(e => { console.error(e); });
+}
+function seaIn(){ if(map.getSource('sea') && map.getLayer('base-water') && !map.getLayer('base-sea')){ map.addLayer({id: 'base-sea', type: 'raster', source: 'sea', maxzoom: 7, paint: {'raster-fade-duration': 0}}, 'base-water'); baseLayers.push('base-sea'); } }
+const tilesIn = ms => new Promise(res => { const t = performance.now(), go = () => map.areTilesLoaded() || performance.now() - t > ms ? res() : setTimeout(go, 40); setTimeout(go, 40); });
+// the globe that came from the simple view turns on to the place; on the way the seam passes over it, and the real one shows. It then comes down
+async function comeDown(){
+  const g = godGate, c = map.getCenter(), end = {center: c, zoom: map.getZoom()}, b = {lat: c.lat, R: radiusAt(end.zoom, c.lat)}, a = {lat: g.lat, R: Cross.size()}, home = () => { crossing = false; if(!named) names(true); map.jumpTo(end); document.documentElement.classList.remove('crossing'); aside(0); cross.pop(1); g.done(); };
+  if(!g.globe || g.globe.failed){ g.clear(); g.gone(); return home(); }
+  crossing = true; names(false); sea(); for(const d of [0, 120, 240]){ look({lon: c.lng + d, lat: a.lat, R: a.R}); await tilesIn(900); }      // the tiles of all its sides, while it can't be seen
+  const t0 = Cross.clock(), d0 = Cross.drift(g.a, t0), lon = g.a.lon + d0.th, D = Cross.until(lon, c.lng, 215), T = Cross.clamp(D/150, 2.1, 3.3), t1 = T - .8, all = t1 + 1.5, seam = d0.th + 104; let gone = false, shown = false, toned = false; aside(1); cross.pop(0); g.clear();
+  const step = () => { const t = (Cross.clock() - t0)/1000, q = Cross.sweep(D, T, d0.w, 0, t/T), v = {...Cross.down(b, a, (t - t1)/1.5), ...Cross.round, x: 0, y: 0, lon: lon + q, th: d0.th + q, seam, glow: Cross.sm(0, .3, t)};
+    look(v); if(!gone){ g.globe.send({do: 'draw', v}); if(v.th > seam + 106){ gone = true; g.gone(); } }
+    if(!named && t > t1 + .85) names(true);
+    if(!toned && t > all - .15){ toned = true; map.once('render', readTone); }
+    if(t > all - .5){ if(!shown){ shown = true; document.documentElement.classList.remove('crossing'); } aside((1 - Cross.clamp((t - all + .5)/.65))**3); cross.pop(Cross.clamp((t - all + .25)/.45)); }
+    if(t < all + .25) requestAnimationFrame(step); else { if(!gone) g.gone(); home(); } };
+  step();
+}
+// and back: the map goes away to the globe, which turns, and the simple map's look passes over it. The other page brings it down
+let way = null, wayEnd = 0;
+function chances(k){ const n = meta.nLon, m = meta.nLat; return Cross.coarse(meta, i => k == null ? null : data.subarray((k*m + i)*n, (k*m + i + 1)*n)); }
+const goal = () => { const p = picked() ? point : null, h = store.get('here', null); return p ? {lat: p.lat, lon: p.lon, name: p.name || tr('נקודה שנבחרה', 'Chosen spot'), picked: true} : h && isFinite(h.lat) ? {lat: h.lat, lon: h.lon} : {lat: 32.08, lon: 34.78}; };
+// the map's tiles from here up to the whole globe, asked for when the button is touched: without them the sea stands white for a moment
+function tilesUp(){
+  const c = map.getCenter(), y = .5 - Math.log(Math.tan(Math.PI/4 + c.lat*C3/2))/(2*Math.PI), x = c.lng/360 + .5;
+  for(const [id, more] of [['base', 0], ['base-ne', 1]]){ const src = map.getSource(id), url = src && src.tiles && src.tiles[0]; if(!url || !/^https/.test(url)) continue;
+    for(let z = Math.min(Math.floor(map.getZoom()) + more, src.maxzoom || 14); z >= 0; z--){ const n = 2**z, seen = new Set(); for(let i = -1; i < 2; i++) for(let j = -1; j < 2; j++){ const ty = Math.floor(y*n) + j, tx = ((Math.floor(x*n) + i) % n + n) % n; if(ty >= 0 && ty < n) seen.add(url.replace('{z}', z).replace('{x}', tx).replace('{y}', ty)); } for(const u of seen) fetch(u).catch(() => {}); } }
+}
+function setOut(){
+  clearTimeout(wayEnd); if(!meta || !point) return; try{ if(!way){ const cv = document.createElement('canvas'); cv.id = 'way'; cv.style.visibility = 'hidden'; document.body.append(cv); way = {cv, globe: null}; way.globe = Cross.ball(cv, false); tilesUp(); } }catch(e){ console.error(e); if(way) way.cv.remove(); way = null; return; }
+  const p = way.to = goal(), now = Date.now()/1000, l = eventsAt(p.lat, p.lon).filter(x => x.t > now), e = l.find(x => x.mode === 'sunset') || l[0]; way.heat = chances(e ? e.k : null); way.globe.send({do: 'heat', ...way.heat}); way.on = false;
+}
+function wayPull(x){
+  const w = way; if(!w) return; if(x <= 0){ if(w.on){ w.on = false; map.jumpTo(w.was); crossing = false; map.fire('moveend'); } wayEnd = setTimeout(() => { if(way && !way.on){ way.globe.end(); way.cv.remove(); way = null; } }, 9000); return; }
+  if(!w.on){ w.on = crossing = true; clearTimeout(wayEnd); closeCards(); if(playing) stopPlay(); map.stop(); w.was = {center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing()}; }
+  map.jumpTo({zoom: w.was.zoom - Cross.PULL*x**1.4/Math.LN2});
+}
+function wayGo(){
+  const w = way; if(!w || !w.on){ location.href = './'; return; }
+  const c = map.getCenter(), a = {lon: c.lng, lat: c.lat, R: radiusAt(map.getZoom(), c.lat)}, b = {lat: Cross.lean(w.to.lat), R: Cross.size()}, t0 = Cross.clock(), turn = ((w.was.bearing + 180) % 360 + 360) % 360 - 180, LEFT = 34, D = Cross.until(a.lon, w.to.lon - LEFT, 210), T = Cross.clamp(D/140, 1.9, 3.1), seam = Math.max(105, Math.min(175, D - 106)); let left = false; w.gone = true; names(false); sea(); $('toast').hidden = true;
+  const at = now => { const t = (now - t0)/1000, u = t/1.25, d = {th: Cross.sweep(D, T, 0, 0, (t - .7)/T)}; return {t, d, v: {...Cross.away(a, b, u), ...Cross.round, x: 0, y: 0, lon: a.lon + d.th, th: d.th, seam, flip: true, glow: Cross.sm(.7, 1.2, t)}, bearing: turn*(1 - Cross.sm(0, 1, u))}; };
+  const step = () => { if(!w.gone) return; const {t, d, v, bearing} = at(Cross.clock()); if(d.th < seam + 106) look(v, bearing); if(t > .7){ w.globe.send({do: 'draw', v}); w.cv.style.visibility = ''; } aside(Cross.sm(0, .42, t)); requestAnimationFrame(step);
+    if(t > .62 + T && !left){ left = true; Cross.leave('./', () => { const {d, v} = at(Cross.clock()); w.gone = false; w.globe.send({do: 'draw', v}); return {to: 'home', lon: v.lon, th: d.th, left: D + LEFT - d.th, lat: b.lat, heat: w.heat, place: w.to.picked ? {lat: w.to.lat, lon: w.to.lon, name: w.to.name} : null}; }, w.cv); } };
+  step();
+}
+function wayOff(){ if(!way) return; const w = way; way = null; w.gone = false; w.globe.end(); w.cv.remove(); aside(0); cross.reset(); names(true); if(w.was) map.jumpTo(w.was); crossing = false; map.fire('moveend'); }
+if(!godGate) setTimeout(Cross.warm, 4000);
+const cross = Cross.knob($('cross'), {word: tr('התצוגה הפשוטה', 'Simple view'), start: setOut, pull: wayPull, go: wayGo, buzz: s => haptic(1, s)});
 
 // the bar at the next sunrise or sunset of the chosen point, and in view
 function toNext(){

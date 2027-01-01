@@ -3,11 +3,12 @@
 const VERSION = 'redsky-v99';
 // What the cards need: saved as soon as the app is opened.
 const SHELL = [
-  './index.html', './places.js?' + VERSION, './lang.js?' + VERSION, './share.js?' + VERSION, './photo.js?' + VERSION, './evening.js?' + VERSION, './places/horizon.png', './intro.js?' + VERSION, './skies.js?' + VERSION, './manifest.webmanifest', './manifest-en.webmanifest', './fonts/ohad-square-regular.woff2', './fonts/ohad-square-medium.woff2', './fonts/ohad-square-bold.woff2', './fonts/shmul.woff2', './icons/icon-192.png', './icons/apple-touch-icon.png',
+  './index.html', './places.js?' + VERSION, './lang.js?' + VERSION, './share.js?' + VERSION, './photo.js?' + VERSION, './scenes.js?' + VERSION, './lands.js?' + VERSION, './cross.js?' + VERSION, './places/globe.webp', './evening.js?' + VERSION, './places/horizon.png', './places/lands/index.json', './places/lands/IL.json', './intro.js?' + VERSION, './skies.js?' + VERSION, './manifest.webmanifest', './manifest-en.webmanifest', './fonts/ohad-square-regular.woff2', './fonts/ohad-square-medium.woff2', './fonts/ohad-square-bold.woff2', './fonts/shmul.woff2', './icons/icon-192.png', './icons/apple-touch-icon.png',
   './vendor/suncalc@1.9.0/suncalc.js',
 ];
-// What only photo mode needs: saved the first time it is opened, so that the cards stay light.
+// What only photo mode needs, and the texts of the other languages: saved the first time each is opened, so that the cards stay light.
 const PHOTO = [
+  './lang/es.js', './lang/fr.js', './lang/de.js', './lang/it.js', './lang/pt.js', './lang/ru.js',
   './viewpoints.json', './terrain-worker.js', './icons/mapbox-logo.svg', './icons/icon-512.png',
   './fonts/map-regular-0-255.pbf', './fonts/map-regular-1280-1535.pbf', './fonts/map-bold-0-255.pbf', './fonts/map-bold-1280-1535.pbf',
   './vendor/maplibre-gl@5.6.0/maplibre-gl.css', './vendor/maplibre-gl@5.6.0/maplibre-gl.js', './vendor/tz-lookup@6.1.25/tz.js',

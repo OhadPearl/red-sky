@@ -4,6 +4,11 @@
 places/horizon.png, grey, one picture of 0.03° cells (rows from the south) under another for each direction: 60°, 70° … 120°
 (sunrise) and 240° … 300° (sunset). A pixel is the percent of the cell's ground from which the hills toward that direction
 rise no more than about half a degree: 0 all in the shade of a ridge, 100 all open.
+
+places/ridge.png, grey, the same cells but only the valley from Eilat to the Hermon, one picture under another for 60°, 64° …
+120° (sunrise): how high the far hills stand there, in tenths of a degree. Far and low ones are a horizon of their own, and the
+sun comes up over them some minutes after the sunrise: along the Dead Sea, in Eilat, by the Sea of Galilee. 0 where most of the
+cell has a nearer or a higher slope before it, or none.
 Run: server/.venv/bin/python server/build_horizon.py   (tiles are kept in $REDSKY_TILES, a temporary folder by default)"""
 import concurrent.futures as cf
 import io
@@ -25,6 +30,7 @@ SUB = 5                                                 # points on each side of
 D2R, R = np.pi / 180, 6371008.8
 R_EFF = R / (1 - 0.13)                                  # as in terrain-worker.js
 OPEN, SHUT = 0.5, 1.5                                   # degrees: up to here open, from here shut, and in between in part
+RIDGE = dict(row=63, col=60, rows=140, cols=60, azs=range(60, 121, 4), far=7000, low=5.5)      # cells of the picture above; metres and degrees
 FROM, TO = 400, 200e3                                   # metres: what is nearer is a house or a tree more often than a ridge
 
 
@@ -93,6 +99,36 @@ def main():
     im = np.concatenate(out)
     Image.fromarray(im, 'L').save(ROOT / 'places/horizon.png', optimize=True)
     print(im.shape, (ROOT / 'places/horizon.png').stat().st_size, 'bytes')
+    ridge(near, far)
+
+
+def ridge(near, far):
+    g, off = RIDGE, (np.arange(SUB) + .5) / SUB
+    la = (S + (g['row'] + np.arange(g['rows'])[:, None] + off).ravel() * RES).astype(np.float32)
+    lo = (W + (g['col'] + np.arange(g['cols'])[:, None] + off).ravel() * RES).astype(np.float32)
+    LA, LO = np.meshgrid(la, lo, indexing='ij')
+    h0, out = near(LA, LO) + 1.7, []
+    for az in g['azs']:
+        by, hill, d = np.full(LA.shape, -9, np.float32), np.full(LA.shape, -9, np.float32), FROM
+        while d < 120e3:
+            a = LA + np.cos(az * D2R) * d / R / D2R
+            o = LO + np.sin(az * D2R) * d / (R * np.cos(LA * D2R)) / D2R
+            q = ((near if d < 35e3 else far)(a, o) - h0) / d - d / (2 * R_EFF)
+            if d < g['far']:
+                by = np.maximum(by, q)
+            else:
+                hill = np.maximum(hill, q)
+            d += max(90, d * .02)
+        ang = np.arctan(hill) / D2R
+        ang[(hill <= by) | (ang > g['low'])] = np.nan
+        c = ang.reshape(g['rows'], SUB, g['cols'], SUB).swapaxes(1, 2).reshape(g['rows'], g['cols'], -1)
+        most = np.isfinite(c).mean(-1) >= .5
+        v = np.zeros(most.shape)
+        v[most] = np.nanquantile(c[most], .6, axis=-1)          # towns stand lower than the middle of the ground around them
+        out.append(np.clip(np.round(v * 10), 0, 255).astype(np.uint8))
+    im = np.concatenate(out)
+    Image.fromarray(im, 'L').save(ROOT / 'places/ridge.png', optimize=True)
+    print('ridge', im.shape, (ROOT / 'places/ridge.png').stat().st_size, 'bytes')
 
 
 main()

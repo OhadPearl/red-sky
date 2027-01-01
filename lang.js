@@ -1,16 +1,41 @@
-// The language of the app, Hebrew or English. Loaded in the head of every page, before anything is drawn.
-// Whoever chose one in the menu gets it (?lang=en or ?lang=he in the address chooses too). Else Hebrew for those whose phone or browser
-// knows Hebrew, and in Israel, where many keep their phones in English; and English for the rest.
+// The language of the app. Loaded in the head of every page, before anything is drawn.
+// Whoever chose one in the menu gets it (?lang=en in the address chooses too). Else the first language of the phone or browser, if the app
+// has it; Hebrew also for those who know Hebrew at all, and in Israel, where many keep their phones in English; and English for the rest.
+// The texts are written in Hebrew and in English side by side, and lang/<language>.js holds the others by their English.
+const LANGS = {he: 'עברית', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', pt: 'Português', ru: 'Русский'};
 const LANG = (() => {
-  const KEY = 'redsky.lang', asked = /[?&]lang=(he|en)\b/.exec(location.search); let l = asked && asked[1];
+  const KEY = 'redsky.lang', asked = /[?&]lang=([a-z]{2})\b/.exec(location.search), has = x => Object.keys(LANGS).includes(x); let l = asked && has(asked[1]) && asked[1];
   try{ if(l) localStorage.setItem(KEY, JSON.stringify(l)); else l = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
-  if(l !== 'he' && l !== 'en') l = (navigator.languages || [navigator.language]).some(x => /^(he|iw)\b/i.test(x)) || /^Asia\/(Jerusalem|Tel_Aviv)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'he' : 'en';
-  return l;
-})(), EN = LANG === 'en', LOCALE = EN ? 'en-GB' : 'he-IL';
+  if(has(l)) return l;
+  const mine = (navigator.languages || [navigator.language]).map(x => String(x).slice(0, 2).toLowerCase().replace('iw', 'he'));
+  return mine[0] !== 'en' && has(mine[0]) ? mine[0] : mine.includes('he') || /^Asia\/(Jerusalem|Tel_Aviv)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'he' : 'en';
+})();
+// EN: every language but Hebrew. The page runs from left to right, and the names of places are the English ones.
+const EN = LANG !== 'he', LOCALE = {he: 'he-IL', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', pt: 'pt-BR', ru: 'ru-RU'}[LANG];
+const HEADING = LANG === 'he' || LANG === 'en' ? 'Shmul' : 'Ohad Heading';      // the font of the big headings: Shmul has no accents
 Object.assign(document.documentElement, {lang: LANG, dir: EN ? 'ltr' : 'rtl'});
-const tr = (he, en) => EN ? en : he;      // what is written by code: both languages side by side
-// to the other language, from the menu
-const otherLang = () => { try{ localStorage.setItem('redsky.lang', JSON.stringify(EN ? 'he' : 'en')); }catch(e){} const u = new URL(location.href); u.searchParams.delete('lang'); if(u.href !== location.href) location.replace(u.href); else location.reload(); };
+let TEXTS = {}, forms = null;      // lang/<language>.js fills it: English, with {0} {1}… where something is put in: the same in the language
+if(LANG !== 'he' && LANG !== 'en') document.write(`<script src="lang/${LANG}.js${/\?.*|$/.exec(document.currentScript ? document.currentScript.src : '')[0]}"></scr` + 'ipt>');
+const said = new Map();
+function translate(en){
+  if(typeof en !== 'string' || !en) return en; const t = TEXTS[en]; if(t != null) return t; if(said.has(en)) return said.get(en);
+  // a text with something put in: found by what is around it, the longest first
+  forms = forms || Object.entries(TEXTS).filter(([k]) => /\{\d\}/.test(k)).sort((a, b) => b[0].replace(/\{\d\}/g, '').length - a[0].replace(/\{\d\}/g, '').length)
+    .map(([k, v]) => [new RegExp('^' + k.split(/\{\d\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([^]*?)') + '$'), v]);
+  let out = en; for(const [r, v] of forms){ const m = r.exec(en); if(m){ out = v.replace(/\{(\d)\}/g, (_, i) => m[+i + 1]); break; } }
+  if(said.size > 400) said.clear(); said.set(en, out); return out;
+}
+const tr = (he, en) => LANG === 'he' ? he : LANG === 'en' ? en : translate(en);      // what is written by code: Hebrew and English side by side
+const cap = s => s && s[0].toLocaleUpperCase(LOCALE) + s.slice(1).replace(/-feira$/, '');      // days of the week begin with a small letter in many languages; segunda-feira is segunda
+// to another language, from the menu
+const toLang = l => { try{ localStorage.setItem('redsky.lang', JSON.stringify(l)); }catch(e){} const u = new URL(location.href); u.searchParams.delete('lang'); if(u.href !== location.href) location.replace(u.href); else location.reload(); };
+function chooseLang(){
+  const d = document.createElement('dialog'); d.className = 'langs'; d.setAttribute('aria-label', tr('שפה', 'Language'));
+  d.innerHTML = `<style>.langs{width:min(340px,calc(100vw - 40px));max-height:min(560px,calc(100dvh - 60px));padding:10px;border:0;border-radius:28px;background:#182540;color:#fff6ea;box-sizing:border-box;overflow:auto}.langs::backdrop{background:rgba(6,12,24,.6)}
+    .langs button{display:flex;align-items:center;width:100%;min-height:48px;padding:0 16px;border:0;border-radius:18px;background:none;color:inherit;font:500 18px/1.2 "Ohad Square",system-ui,sans-serif;text-align:start;cursor:pointer}.langs button[aria-current]{background:#fff6ea;color:#0a1424}</style>`
+    + Object.entries(LANGS).map(([k, n]) => `<button data-l="${k}" lang="${k}" dir="${k === 'he' ? 'rtl' : 'ltr'}"${k === LANG ? ' aria-current="true"' : ''}>${n}</button>`).join('');
+  document.body.append(d); d.onclick = e => { const b = e.target.closest('button'); if(b && b.dataset.l !== LANG) toLang(b.dataset.l); else if(b || e.target === d) d.close(); }; d.onclose = () => d.remove(); d.showModal();
+}
 // What is written in the pages themselves: every text and label is looked up by its Hebrew
 const PAGE_EN = !EN ? null : {
   "סובבו את הטלפון לאורך": "Turn your phone upright",
@@ -25,7 +50,6 @@ const PAGE_EN = !EN ? null : {
   "God Mode, המפה המלאה": "God Mode, the full map",
   "תמיכה בפרויקט": "Support the project",
   "שליחת צילום של השמיים": "Send a photo of the sky",
-  "צילום": "Photo",
   "לשלוח צילום של השמיים": "Send a photo of the sky",
   "עוזר לנו לשפר את התחזית": "Helps us improve the forecast",
   "תמיכה": "Support",
@@ -52,16 +76,14 @@ const PAGE_EN = !EN ? null : {
   "עיר, יישוב או מקום": "City, town or place",
   "ביטול": "Cancel",
   "סגירה": "Close",
-  "איזו שקיעה או זריחה צפויה, ומתי כדאי להיות שם. יש שתי תחזיות: הסיכוי לראות את השמש נוגעת באופק, והסיכוי לעננים שנצבעים באדום. לכל אחת שעה משלה. בוחרים למטה זריחה או שקיעה ויום, ונגיעה במקום פותחת את כל הימים שלו.": "What kind of sunset or sunrise to expect, and when to be there. There are two forecasts: the chance to see the sun meet the horizon, and the chance of clouds turning red. Each has its own time. Choose sunrise or sunset and a day below; tap a place to open all its days.",
-  "במפה, אדום הוא עננים אדומים וכתום הוא שמש שרואים עד האופק. כחול הוא מקום שבו לא צפוי לא זה ולא זה, או שההרים בו מסתירים את השמש.": "On the map, red means red clouds and orange means the sun is seen down to the horizon. Blue means neither is expected, or hills there hide the sun.",
+  "איזו שקיעה או זריחה צפויה. בוחרים למטה זריחה או שקיעה ויום, ולמעלה מופיעים השעה שלה והסיכוי לעננים שנצבעים באדום. החץ ליד שם המקום מציג גם את הסיכוי לראות את השמש נוגעת באופק, ונגיעה בשם פותחת את כל הימים שלו, עם השעות שכדאי להיות שם. אפשר להזיז את המפה, להתרחק ולהתקרב בשתי אצבעות ולבחור בה מקום.": "What kind of sunset or sunrise to expect. Choose sunrise or sunset and a day below, and at the top you see its time and the chance of clouds turning red. The arrow beside the name of the place also shows the chance to see the sun meet the horizon, and a tap on the name opens all its days, with the best times to be there. You can drag the map, pinch it to zoom out or in, and tap a place on it.",
+  "במפה, ככל שאזור כתום ואדום יותר, הסיכוי שם לעננים אדומים גבוה יותר. הסיכוי לראות את השמש עצמה מופיע רק במספרים.": "On the map, the more orange and red an area is, the higher the chance of red clouds there. The chance to see the sun itself is given only in numbers.",
   "הסיכוי לעננים אדומים הוא הגבוה ביותר עד 20 ק״מ מהמקום. הסיכוי לראות את השמש הוא במקום עצמו, לפי העננים בכיוון השמש. הוא לא מביא בחשבון אובך, אבק ובניינים.": "The chance of red clouds is the highest within 20 km of the place. The chance to see the sun is at the place itself, by the clouds towards the sun. It doesn't take haze, dust or buildings into account.",
   "הכוכב שומר מקום ב״מקומות שלי״, ונגיעה בכוכב מלא מסירה אותו. שם אפשר לשנות את הסדר: לוחצים לחיצה ארוכה על מקום וגוררים אותו.": "The star saves a place to “My places”, and tapping a full star removes it. You can change the order there: press and hold a place, then drag it.",
   "כדי שהשמיים ייצבעו צריך גם עננים וגם דרך פנויה לקרני השמש אל הצד התחתון שלהם. בשמיים נקיים לגמרי אין עננים שייצבעו, אבל רואים את השמש עד האופק.": "A red sky needs both clouds and a clear path for the sunlight to their undersides. In a perfectly clear sky there are no clouds to colour, but the sun is seen down to the horizon.",
   "הצבע החזק נמשך לפעמים רק כמה דקות. בישראל השיא שלו מגיע עד כ־10 דקות אחרי השקיעה או לפני הזריחה, וככל שמתרחקים מקו המשווה הפער גדל.": "The strong colour sometimes lasts only a few minutes. In Israel it peaks up to about 10 minutes after sunset or before sunrise, and the gap grows further from the equator.",
   "זו הערכה לפי תחזיות העננים של ECMWF ו־DWD ‏(CC BY 4.0) ומפת גבהים של Mapterhorn, לא הבטחה. ככל שהיום רחוק יותר, היא עוד יכולה להשתנות.": "This is an estimate based on the cloud forecasts of ECMWF and DWD (CC BY 4.0) and the Mapterhorn elevation map, not a promise. The further away the day, the more it can still change.",
   "God Mode · שמיים אדומים": "God Mode · Red Sky",
-  "סיבוב סביב כדור הארץ, לפתיחת God Mode": "Circle the globe to open God Mode",
-  "סובבו את האצבע סביב כדור הארץ": "Circle the globe with your finger",
   "ניסיון נוסף": "Try again",
   "לפתוח תמיד ב־": "Always open in ",
   "גלובוס": "Globe",
@@ -82,7 +104,7 @@ const PAGE_EN = !EN ? null : {
   "הקשה כפולה מתקרבת. כדי להתרחק באגודל אחד, הקישו פעמיים, השאירו את האצבע על המסך וגררו.": "Double-tap to zoom in. To zoom out with one thumb, double-tap, keep your finger on the screen and drag.",
   "כשהמפה מסובבת מופיע מצפן. הקשה עליו מחזירה את הצפון למעלה.": "When the map is rotated a compass appears. Tap it to turn north up again.",
   "המקומות שלי ושיתוף": "My places and sharing",
-  "הכוכב שליד שם המקום שומר את הנקודה, והיא מסומנת בכוכב על המפה. הקשה על הכוכב מראה את התחזית שם. בכל פתיחה נבדקים המקומות ששמרתם, ומופיעה הודעה כשיש סיכוי גבוה באחד מהם.": "The star beside the name of the place saves the spot, and it gets a star on the map. Tap that star to see its forecast. Each time the app opens it checks your saved places, and tells you when one of them has a high chance.",
+  "הכוכב שליד שם המקום שומר את הנקודה, והיא מסומנת בכוכב על המפה. הקשה על הכוכב מראה את התחזית שם. נקודה על כפתור הכוכב שבצד אומרת שיש סיכוי גבוה באחד מהמקומות ששמרתם.": "The star beside the name of the place saves the spot, and it gets a star on the map. Tap that star to see its forecast. A dot on the star button at the side says that one of your saved places has a high chance.",
   "להסרת מקום, נוגעים בכוכב המלא שלו.": "To remove a place, tap its full star.",
   "כפתור השיתוף בנתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.": "The share button in the details of a spot makes a picture of the forecast with a navigation link.",
   "שדה ראייה, הרים ונקודות תצפית": "Field of view, mountains and viewpoints",
@@ -126,7 +148,7 @@ const PAGE_EN = !EN ? null : {
 };
 function trPage(root = document.body){
   if(!EN) return;
-  const say = s => { const k = s.trim().replace(/\s+/g, ' '), v = PAGE_EN[k]; if(v == null){ if(/[א-ת]/.test(k)) console.warn('no English for: ' + k); return s; } return s.replace(s.trim(), () => v); };
+  const say = s => { const k = s.trim().replace(/\s+/g, ' '), v = LANG === 'en' || PAGE_EN[k] == null ? PAGE_EN[k] : translate(PAGE_EN[k]); if(v == null){ if(/[א-ת]/.test(k)) console.warn('no English for: ' + k); return s; } return s.replace(s.trim(), () => v); };
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, n => /^(script|style)$/i.test(n.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
   for(let n = w.currentNode; n; n = w.nextNode()){
     if(n.nodeType === 3){ if(/[א-ת]/.test(n.data)) n.data = say(n.data); continue; }
