@@ -95,15 +95,17 @@ function bestNear(cells, value){
   let b = null; for(const c of cells){ const v = value(c.o); if(v != null && v !== 255 && (!b || v > b.v)) b = {v, lat: c.lat, lon: c.lon}; } return b;
 }
 const PCELL = 2;
+// one of the lists in places/. In the app they lie packed together (native/build-www.mjs), and it brings its own way to read them
+const placeFile = n => window.REDSKY_PLACE ? window.REDSKY_PLACE(n) : fetch('places/' + n);
 let placeIdx = null; const placeCells = new Map();
 const cellKey = (la, lo) => `${Math.floor(la/PCELL)*PCELL}_${Math.floor(lo/PCELL)*PCELL}`;
-const cellsIndex = () => placeIdx || (placeIdx = fetch('places/cells.json').then(r => r.json()).then(a => new Set(a)).catch(e => { placeIdx = null; throw e; }));   // a failed load is tried again next time
+const cellsIndex = () => placeIdx || (placeIdx = placeFile('cells.json').then(r => r.json()).then(a => new Set(a)).catch(e => { placeIdx = null; throw e; }));   // a failed load is tried again next time
 // [name, lat, lon, kind, the name in the other language]: in English a place whose name we have only in Hebrew letters is passed over
 const inLang = l => !EN ? l : l.flatMap(r => !hebrew.test(r[0]) ? [r] : r[4] ? [[r[4], r[1], r[2], r[3], r[0]]] : []);
 const known = r => EN ? !!r[4] : hebrew.test(r[0]);      // has a Hebrew name: in Israel, the well-known one of a few
 const nearName = n => tr('ליד ', 'Near ') + n, NEAR = /^(ליד|Near|Cerca de|Près de|Bei|Vicino a|Perto de|Рядом с) /;      // in every language: names are kept as they were written
 function placeCell(key){
-  if(!placeCells.has(key)) placeCells.set(key, cellsIndex().then(idx => idx.has(key) ? fetch(`places/cells/${key}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(inLang) : [])
+  if(!placeCells.has(key)) placeCells.set(key, cellsIndex().then(idx => idx.has(key) ? placeFile(`cells/${key}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(inLang) : [])
     .catch(() => { placeCells.delete(key); return []; }));
   return placeCells.get(key);
 }
@@ -117,9 +119,9 @@ async function placesNear(lat, lon){
 // The name of the town or village a location is in. In Israel by the outlines of the cities and towns (towns-il.json, from OpenStreetMap,
 // server/build_towns.py); in between them the nearest village. Abroad the nearest town of the search list, a large one reaching further.
 let ilTowns = null;
-const townLines = () => ilTowns || (ilTowns = fetch('places/towns-il.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { ilTowns = null; throw e; }));
+const townLines = () => ilTowns || (ilTowns = placeFile('towns-il.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { ilTowns = null; throw e; }));
 let enTowns = null;
-const townName = async he => EN ? (await (enTowns || (enTowns = fetch('places/towns-en.json').then(r => r.json()).catch(() => { enTowns = null; return {}; }))))[he] || null : he;
+const townName = async he => EN ? (await (enTowns || (enTowns = placeFile('towns-en.json').then(r => r.json()).catch(() => { enTowns = null; return {}; }))))[he] || null : he;
 function insideLine(r, lat, lon){
   const y = lat*1e4, x = lon*1e4; let c = false, py = r[1], px = r[2];
   const cross = (ay, ax, by, bx) => { if((ay > y) !== (by > y) && x < (bx - ax)*(y - ay)/(by - ay) + ax) c = !c; };
@@ -148,7 +150,7 @@ const USUAL = {"Budapest": "בודפשט", "Copenhagen": "קופנהגן", "Stoc
 // places the list does not have: name, lat, lon, country, name in English
 const MORE = [["סנטוריני", 36.4167, 25.4324, "GR", "Santorini"], ["מלטה", 35.8997, 14.5147, "MT", "Malta"], ["עוספיה", 32.7211, 35.0631, "IL", "Isfiya"], ["מצדה", 31.3156, 35.3536, "IL", "Masada"], ["תמנע", 29.7878, 34.9889, "IL", "Timna"],
   ["שאמוני", 45.9237, 6.8693, "FR", "Chamonix"], ["זרמט", 46.02, 7.7486, "CH", "Zermatt"], ["סנטה תרזה", 9.6444, -85.1679, "CR", "Santa Teresa"], ["מל פאיס", 9.601, -85.1428, "CR", "Mal Pais"], ["קובאנו", 9.6922, -85.1022, "CR", "Cobano"], ["נוסארה", 9.9764, -85.6528, "CR", "Nosara"], ["פוארטו ויחו", 9.6583, -82.7528, "CR", "Puerto Viejo de Talamanca"], ["מונטזומה", 9.65, -85.067, "CR", "Montezuma"], ["מונטוורדה", 10.315, -84.825, "CR", "Monteverde"], ["סאפה", 22.3402, 103.8441, "VN", "Sa Pa"], ["דומיניקל", 9.2535, -83.8643, "CR", "Dominical"], ["מנואל אנטוניו", 9.3756, -84.1358, "CR", "Manuel Antonio"], ["טמרינדו", 10.2991, -85.8411, "CR", "Tamarindo"], ["לה פורטונה", 10.4709, -84.6453, "CR", "La Fortuna"], ["אוביטה", 9.1704, -83.7395, "CR", "Uvita"], ["חאקו", 9.615, -84.6298, "CR", "Jaco"], ["קפוס", 9.4306, -84.1623, "CR", "Quepos"], ["סמארה", 9.8815, -85.5281, "CR", "Samara"], ["פאי", 19.3617, 98.4397, "TH", "Pai"], ["קופנגן", 9.7578, 100.0291, "TH", "Ko Pha Ngan"], ["קו טאו", 10.0981, 99.8381, "TH", "Koh Tao"], ["ארמבול", 15.6868, 73.7045, "IN", "Arambol"], ["אנג'ונה", 15.58, 73.7449, "IN", "Anjuna"], ["היקדואה", 6.1407, 80.1012, "LK", "Hikkaduwa"], ["אלה", 6.8756, 81.0463, "LK", "Ella Town"], ["גילי טרוואנגן", -8.349, 116.037, "ID", "Gili Trawangan"], ["סיארגאו", 9.7837, 126.1566, "PH", "General Luna"], ["סן פדרו לה לגונה", 14.693, -91.272, "GT", "San Pedro La Laguna"], ["סן מרקוס לה לגונה", 14.725, -91.2584, "GT", "San Marcos La Laguna"], ["מזונטה", 15.6675, -96.5542, "MX", "Mazunte"], ["בוקאס דל טורו", 9.3403, -82.242, "PA", "Bocas del Toro"], ["אל צ'אלטן", -49.3299, -72.886, "AR", "El Chalten"], ["ביירון ביי", -28.6499, 153.6125, "AU", "Byron Bay"], ["קוטור", 42.4207, 18.7682, "ME", "Kotor"], ["מסטיה", 43.0438, 42.7237, "GE", "Mestia"], ["קזבגי", 42.6569, 44.6431, "GE", "Stepantsminda"], ["פטרה", 30.321, 35.4789, "JO", "Wadi Musa"], ["אויה, סנטוריני", 36.4626, 25.3764, "GR", "Oia"], ["פארגה", 39.2857, 20.4004, "GR", "Parga"], ["מיקונוס", 37.4453, 25.3287, "GR", "Mykonos"], ["נקסוס", 37.1056, 25.3764, "GR", "Naxos"]];
-const loadSearch = () => searchRows || (searchRows = fetch('places/search.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+const loadSearch = () => searchRows || (searchRows = placeFile('search.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
   .then(rows => { const done = new Set(); return rows.map(r => { const en = r[1] || r[0], he = !done.has(en) && USUAL[en]; if(he) done.add(en);
     const own = he || r[0], heb = hebrew.test(own), eng = r[6] || (hebrew.test(r[0]) ? r[1] : r[0]), n = EN ? eng : own;      // o: the name in the other language
     return {n, o: EN ? (heb ? own : '') : heb ? eng : '', lat: r[2], lon: r[3], cc: r[4], pop: r[5], a: fold(n), b: fold(r[1]), c: EN ? fold(own) : he ? fold(r[0]) : r[6] ? fold(r[6]) : ''}; }).filter(p => p.n).concat(MORE.map(([he, lat, lon, cc, en]) => ({n: tr(he, en), o: tr(en, he), lat, lon, cc, pop: 5000, known: 2, a: fold(tr(he, en)), b: fold(en), c: EN ? fold(he) : ''}))); }).then(l => searchRowsNow = l)
@@ -178,7 +180,7 @@ function soundScore(q, p){      // q in Hebrew letters; exactly the same sound, 
 const finds = new Map();
 function smallOnes(q){
   const k = sound(q).replace(/ /g, '').slice(0, 2); if(!k || q.length < 3) return Promise.resolve([]);
-  if(!finds.has(k)) finds.set(k, fetch(`places/find/${k}.json`).then(r => r.status === 404 ? [] : r.ok ? r.json() : Promise.reject(new Error(r.status))).then(l => l.filter(r => !EN || r[3] || !hebrew.test(r[0])).map(([n, lat, lon, en]) => ({n: EN && en || n, lat, lon, cc: '', pop: 0, small: true, a: fold(EN && en || n), b: fold(en), c: EN && en ? fold(n) : ''}))).catch(() => { finds.delete(k); return []; }));
+  if(!finds.has(k)) finds.set(k, placeFile(`find/${k}.json`).then(r => r.status === 404 ? [] : r.ok ? r.json() : Promise.reject(new Error(r.status))).then(l => l.filter(r => !EN || r[3] || !hebrew.test(r[0])).map(([n, lat, lon, en]) => ({n: EN && en || n, lat, lon, cc: '', pop: 0, small: true, a: fold(EN && en || n), b: fold(en), c: EN && en ? fold(n) : ''}))).catch(() => { finds.delete(k); return []; }));
   return finds.get(k);
 }
 // all that may match: the list, and the small ones that it doesn't have

@@ -488,7 +488,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 <!-- the icons of the two modes, in several colours: the globe with the line of sunset for God Mode, the small sky of the day buttons for the simple one -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="iGod" viewBox="0 0 48 48"><clipPath id="iGodA"><circle cx="24" cy="24" r="19.500"/></clipPath><clipPath id="iGodB"><path d="M29.500 2C38.500 14 38 33 25.500 47L60 52 60-4z"/></clipPath><g clip-path="url(#iGodA)"><rect width="48" height="48" fill="#dfe7ff"/><path transform="translate(-2.500 1.500)" d="M14.500 17.200c1.600-2.200 4-3.300 6.600-3.500 2.400-.2 4.200 1 6.600 1.100 1.300 0 2.300.4 2.800 1.600.8 2 1.800 3.900 3.300 5.400 1 .3 2.300-.2 2.900.4-.2 2.500-2.800 4.200-4 6.300-.8 1.500.1 3-.5 4.700-.9 2.400-2.300 5.300-4.700 5.900-2-.2-2.500-3.200-3-5-.5-2-1.500-3.700-1.200-5.800.1-1.300-.5-2.300-1.800-2.300-2.200 0-4.800.7-6.400-1.100-1.800-2.200-1.700-5.400-.6-7.700zM19 11.400c-.4-1.800.9-2.900 2.300-3.500.3-1.400 1-2.700 2.600-2.900 1.200.4.9 1.700 1.700 2.400 2.100-.9 4.700-.9 6.600.5 1.500 1.100 2.800 2.600 3.600 4.200-1.700.7-3.400-.3-5.100-.1-1.300.2-2.300 1.100-3.700.9-2.600-.6-5.300.1-8-1.500z" fill="#8299e4"/><g clip-path="url(#iGodB)"><rect width="48" height="48" fill="#16233f"/><path transform="translate(-2.500 1.500)" d="M14.500 17.200c1.600-2.200 4-3.300 6.600-3.500 2.400-.2 4.200 1 6.600 1.100 1.300 0 2.300.4 2.800 1.600.8 2 1.800 3.900 3.300 5.400 1 .3 2.300-.2 2.900.4-.2 2.500-2.800 4.200-4 6.300-.8 1.500.1 3-.5 4.700-.9 2.400-2.300 5.300-4.700 5.900-2-.2-2.500-3.200-3-5-.5-2-1.500-3.700-1.200-5.800.1-1.300-.5-2.300-1.800-2.300-2.200 0-4.800.7-6.400-1.100-1.800-2.200-1.700-5.400-.6-7.700zM19 11.400c-.4-1.800.9-2.900 2.300-3.500.3-1.400 1-2.700 2.600-2.900 1.200.4.9 1.700 1.700 2.400 2.100-.9 4.700-.9 6.600.5 1.500 1.100 2.800 2.600 3.600 4.200-1.700.7-3.400-.3-5.100-.1-1.300.2-2.300 1.100-3.700.9-2.600-.6-5.300.1-8-1.500zM35 13l8-4 4 10-6 6-4-4z" fill="#34497c"/></g><path d="M29.500 2C38.500 14 38 33 25.500 47" transform="translate(-2.300 0)" fill="none" stroke="#ffb066" stroke-width="3.600"/><path d="M29.500 2C38.500 14 38 33 25.500 47" transform="translate(.700 0)" fill="none" stroke="#f0642e" stroke-width="4.400"/></g></symbol>
-<symbol id="iSky" viewBox="0 0 48 48"><clipPath id="iSkyA"><rect x="5" y="5" width="38" height="38" rx="10"/></clipPath><g clip-path="url(#iSkyA)"><rect width="48" height="48" fill="#f0642e"/><circle cx="24" cy="33" r="9.500" fill="#fff6ea"/><rect y="33" width="48" height="15" fill="#33204d"/><g><rect x="8.500" y="11.500" width="18" height="4.600" rx="2.300" fill="#ffb066"/><rect x="21" y="18.500" width="18" height="4.600" rx="2.300" fill="#ffb066"/></g></g></symbol>
+<symbol id="iSky" viewBox="0 0 48 48"><clipPath id="iSkyA"><circle cx="24" cy="24" r="19.500"/></clipPath><g clip-path="url(#iSkyA)"><rect width="48" height="48" fill="#f0642e"/><circle cx="24" cy="33" r="9.500" fill="#fff6ea"/><rect y="33" width="48" height="15" fill="#33204d"/><g><rect x="12" y="11.500" width="16" height="4.400" rx="2.200" fill="#ffb066"/><rect x="21.500" y="18.300" width="16" height="4.400" rx="2.200" fill="#ffb066"/></g></g></symbol>
 </defs></svg>
 <div id="god" hidden><img alt=""><canvas></canvas>
   <div class="gt" aria-live="polite"><p></p><div class="ld" aria-live="off"></div><button class="again" hidden>ניסיון נוסף</button></div>
@@ -505,13 +505,13 @@ const godGate = (() => {
   const [img, cv] = box.children, say = box.querySelector('p'), ld = box.querySelector('.ld'), again = box.querySelector('.again'); img.decoding = 'sync'; if(s && s.shot) img.src = s.shot; else img.remove();
   let open, over = false; const opened = new Promise(res => { open = res; }), SPEED = 105, TAU = .8;      // degrees a second, while it waits. It stood still as the pages changed, and sets off again from there
   const g = {opened, crossed: !!s, globe: null, failed: false, lat: s ? s.lat : 10, a: {t0: Cross.clock(), wait: true, th: s ? s.th : 0, B: SPEED, C: -SPEED*TAU, tau: TAU, lon: s ? s.lon - s.th : 34, rise: !s}};
-  try{ g.globe = Cross.ball(cv, true, t0 => { g.a.t0 = t0; g.a.wait = false; setTimeout(() => img.remove(), 60); }); g.heated = !!(s && s.heat); if(g.heated) g.globe.send({do: 'heat', ...s.heat}); g.a.v = {...Cross.round, lat: g.lat, R: Cross.size()}; g.globe.send({do: 'auto', a: g.a}); }catch(e){ console.error(e); }
+  try{ g.globe = Cross.ball(cv, true, t0 => { g.a.t0 = t0; g.a.wait = false; }); g.heated = !!(s && s.heat); if(g.heated) g.globe.send({do: 'heat', ...s.heat}); g.a.v = {...Cross.round, lat: g.lat, R: Cross.size()}; g.globe.send({do: 'auto', a: g.a}); }catch(e){ console.error(e); }
   again.onclick = () => location.reload(); addEventListener('resize', () => { if(!over && g.globe) g.globe.size(); });
   // What an opening downloads in all, also after the map is open: the chances (4 MB), the clouds of the bar's days (17 to 20) and the map itself (2 to 3). Said only to those who wait
   const SIZE = tr('(הורדה של כ־25 מגה)', '(a download of about 25 MB)'); ld.textContent = tr('טוען ', 'Loading ') + SIZE; setTimeout(() => { if(!over) box.classList.add('slow'); }, s ? 3500 : 1200);
   g.load = f => { if(!g.failed) ld.textContent = `${tr('טוען', 'Loading')} ${Math.min(99, Math.round(f*100))}% ${SIZE}`; };
   g.fail = x => { g.failed = true; say.textContent = x; ld.textContent = ''; again.hidden = false; box.classList.add('slow'); };
-  g.clear = () => { over = true; box.classList.remove('slow', 'dark'); };      // what stands beneath shows through the globe from here on
+  g.clear = () => { over = true; img.remove(); box.classList.remove('slow', 'dark'); };      // what stands beneath shows through the globe from here on
   g.gone = () => { box.remove(); if(g.globe) g.globe.end(); }; g.done = () => { history.replaceState(null, '', location.pathname + location.search); open(); };
   return g;
 })();
@@ -2778,7 +2778,7 @@ checkVersion();
 renameSaved().then(changed => { if(!changed) return; readFavs(); const p = store.get('globePoint', null); if(p && point && picked() && point.lat === p.lat && point.lon === p.lon) point.name = p.name;
   showPlace(); if(!$('favPanel').hidden) renderFavs(); if(!$('pointPanel').hidden) renderPoint(); tellWidget(); }).catch(() => {});
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkVersion(); });
-window.addEventListener('pageshow', e => { if(e.persisted){ wayOff(); checkVersion(); readFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); freshen(); } });
+window.addEventListener('pageshow', e => { if(e.persisted){ if(emptied) return location.reload(); wayOff(); checkVersion(); readFavs(); showPlace(); if(!$('favPanel').hidden) renderFavs(); freshen(); } });
 
 // scroll the timeline so an event's icon is in the middle of it
 function eventIntoView(e){
@@ -2977,13 +2977,13 @@ async function comeDown(){
   if(!g.globe || g.globe.failed){ g.clear(); g.gone(); return home(); }
   crossing = true; names(false); sea(); for(const d of [0, 120, 240]){ look({lon: c.lng + d, lat: a.lat, R: a.R}); await tilesIn(900); }      // the tiles of all its sides, while it can't be seen
   const t0 = Cross.clock(), d0 = Cross.drift(g.a, t0), lon = g.a.lon + d0.th, D = Cross.until(lon, c.lng, 215), T = Cross.clamp(D/150, 2.1, 3.3), t1 = T - .8, all = t1 + 1.5, seam = d0.th + 104; let gone = false, shown = false, toned = false; aside(1); cross.pop(0); g.clear();
-  const step = () => { const t = (Cross.clock() - t0)/1000, q = Cross.sweep(D, T, d0.w, 0, t/T), v = {...Cross.down(b, a, (t - t1)/1.5), ...Cross.round, x: 0, y: 0, lon: lon + q, th: d0.th + q, seam, glow: Cross.sm(0, .3, t)};
+  const tick = Cross.even(), step = n => { const t = (tick(n) - t0)/1000, q = Cross.sweep(D, T, d0.w, 0, t/T), v = {...Cross.down(b, a, (t - t1)/1.5), ...Cross.round, x: 0, y: 0, lon: lon + q, th: d0.th + q, seam, glow: Cross.sm(0, .3, t)};
     look(v); if(!gone){ g.globe.send({do: 'draw', v}); if(v.th > seam + 106){ gone = true; g.gone(); } }
     if(!named && t > t1 + .85) names(true);
     if(!toned && t > all - .15){ toned = true; map.once('render', readTone); }
     if(t > all - .5){ if(!shown){ shown = true; document.documentElement.classList.remove('crossing'); } aside((1 - Cross.clamp((t - all + .5)/.65))**3); cross.pop(Cross.clamp((t - all + .25)/.45)); }
     if(t < all + .25) requestAnimationFrame(step); else { if(!gone) g.gone(); home(); } };
-  step();
+  requestAnimationFrame(step);
 }
 // and back: the map goes away to the globe, which turns, and the simple map's look passes over it. The other page brings it down
 let way = null, wayEnd = 0;
@@ -3005,13 +3005,16 @@ function wayPull(x){
   map.jumpTo({zoom: w.was.zoom - Cross.PULL*x**1.4/Math.LN2});
 }
 function wayGo(){
-  const w = way; if(!w || !w.on){ location.href = './'; return; }
+  const w = way; if(!w || !w.on){ Cross.turnTo('./'); return; }
   const c = map.getCenter(), a = {lon: c.lng, lat: c.lat, R: radiusAt(map.getZoom(), c.lat)}, b = {lat: Cross.lean(w.to.lat), R: Cross.size()}, t0 = Cross.clock(), turn = ((w.was.bearing + 180) % 360 + 360) % 360 - 180, LEFT = 34, D = Cross.until(a.lon, w.to.lon - LEFT, 210), T = Cross.clamp(D/140, 1.9, 3.1), seam = Math.max(105, Math.min(175, D - 106)); let left = false; w.gone = true; names(false); sea(); $('toast').hidden = true;
   const at = now => { const t = (now - t0)/1000, u = t/1.25, d = {th: Cross.sweep(D, T, 0, 0, (t - .7)/T)}; return {t, d, v: {...Cross.away(a, b, u), ...Cross.round, x: 0, y: 0, lon: a.lon + d.th, th: d.th, seam, flip: true, glow: Cross.sm(.7, 1.2, t)}, bearing: turn*(1 - Cross.sm(0, 1, u))}; };
-  const step = () => { if(!w.gone) return; const {t, d, v, bearing} = at(Cross.clock()); if(d.th < seam + 106) look(v, bearing); if(t > .7){ w.globe.send({do: 'draw', v}); w.cv.style.visibility = ''; } aside(Cross.sm(0, .42, t)); requestAnimationFrame(step);
-    if(t > .62 + T && !left){ left = true; Cross.leave('./', () => { const {d, v} = at(Cross.clock()); w.gone = false; w.globe.send({do: 'draw', v}); return {to: 'home', lon: v.lon, th: d.th, left: D + LEFT - d.th, lat: b.lat, heat: w.heat, place: w.to.picked ? {lat: w.to.lat, lon: w.to.lon, name: w.to.name} : null}; }, w.cv); } };
-  step();
+  const tick = Cross.even(), step = n => { if(!w.gone) return; const {t, d, v, bearing} = at(tick(n)); if(d.th < seam + 106) look(v, bearing); if(t > .7){ w.globe.send({do: 'draw', v}); w.cv.style.visibility = ''; } aside(Cross.sm(0, .42, t)); requestAnimationFrame(step);
+    if(t > .62 + T && !left){ left = true; Cross.leave('./', () => { const {d, v} = at(Cross.clock()); w.gone = false; w.globe.send({do: 'draw', v}); return {to: 'home', lon: v.lon, th: d.th, left: D + LEFT - d.th, lat: b.lat, heat: w.heat, place: w.to.picked ? {lat: w.to.lat, lon: w.to.lon, name: w.to.name} : null}; }, w.cv, empty); } };
+  requestAnimationFrame(step);
 }
+// the page has been left for the simple map: the map and the numbers, hundreds of megabytes, are not kept behind it. Whoever comes back here by the browser's own button gets the page anew
+let emptied = false;
+function empty(){ emptied = true; data = region = suns = null; cloudImgs = []; way.cv.width = way.cv.height = 1; map.remove(); }
 function wayOff(){ if(!way) return; const w = way; way = null; w.gone = false; w.globe.end(); w.cv.remove(); aside(0); cross.reset(); names(true); if(w.was) map.jumpTo(w.was); crossing = false; map.fire('moveend'); }
 if(!godGate) setTimeout(Cross.warm, 4000);
 const cross = Cross.knob($('cross'), {word: tr('התצוגה הפשוטה', 'Simple view'), start: setOut, pull: wayPull, go: wayGo, buzz: s => haptic(1, s)});

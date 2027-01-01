@@ -11,6 +11,8 @@ const Cross = (() => {
   /* ---------- the motion ---------- */
   // how far a globe that turns by itself has come at the time t (milliseconds): at a steady B degrees a second, and C more that fade in or out within tau seconds
   const drift = (a, t) => { const s = Math.max(0, (t - a.t0)/1000), e = Math.exp(-s/a.tau); return {th: a.th + a.B*s + a.C*(1 - e), w: a.B + a.C/a.tau*e}; };
+  // The time of each frame, made even. The phone shows its frames at equal steps but tells their times a little early or late, and a motion that follows those trembles
+  const even = () => { let was = 0, at = 0; return n => { if(!was) was = at = n; else { at += Math.max(1, Math.round((n - was)*.12))/.12; was = n; at += (n - at)*.08; } return performance.timeOrigin + at; }; };
   const size = () => Math.min(innerWidth*.4224, innerHeight*.3, 300);      // the globe's radius on this screen
   const lean = lat => clamp(lat*.33, -18, 18);      // from afar it is seen from nearer the equator
   const soft = (t, e) => mix(t*t*(3 - 2*t), 1 - (1 - t)**3, e);
@@ -77,13 +79,17 @@ const Cross = (() => {
       else if(m.do === 'mask'){ const take = b => { fill(0, b, true, true); masked = true; tell({did: 'mask'}); }; if(m.bmp) take(m.bmp); else fetch(m.url).then(r => { if(!r.ok) throw new Error(r.status); return r.blob(); }).then(b => createImageBitmap(b)).then(take).catch(() => tell({did: 'nomask'})); }
       else if(m.do === 'heat'){ fill(1, m, false, true); grid = [m.lon, m.lat, m.res, m.res, m.w, m.h]; if(!warm) warm = m.slow ? time() : 1; }
       else if(m.do === 'tex'){ fill(m.i + 1, m.bmp, true, false); box[m.i - 1] = {r: m.r, S: m.S}; if(m.bmp.close) m.bmp.close(); }
+      else if(m.do === 'rest') gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));      // comes back when all that was sent before is done
+      else if(m.do === 'idle'){ box = [null, null]; for(const i of [2, 3]) fill(i, {data: new Uint8Array(4), w: 1, h: 1}); canvas.width = canvas.height = W = H = 1; }      // stays ready, without its large pictures
+      else if(m.do === 'lost') return gl.isContextLost();
       else if(m.do === 'end'){ auto = null; const x = gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }
     };
   }
+  // At most two dots a point: at three a full screen takes more than twice the memory, and the phone closes a page that asks for too much
   // A globe on the canvas cv. apart: in a worker, where there can be one. send(message, what goes over with it); `first` is called when it has drawn something
   function ball(cv, apart, first = () => {}){
     const url = new URL(MASK, location.href).href, hear = m => { if(m.did === 'draw') first(m.t0); if(m.did === 'nomask') fetch(url).then(r => r.blob()).then(b => createImageBitmap(b)).then(b => send({do: 'mask', bmp: b}, [b])).catch(() => {}); if(m.did === 'mask') o.land = true; if(m.did === 'fail') o.failed = true; };
-    let send, w = null; const o = {land: false, failed: false, send: (m, t) => send(m, t), size(q){ send({do: 'size', w: innerWidth, h: innerHeight, q: q || Math.min(3, devicePixelRatio || 1)}); }, end(){ send({do: 'end'}); if(w) setTimeout(() => w.terminate(), 100); }};
+    let send, w = null; const o = {land: false, failed: false, send: (m, t) => send(m, t), lost: () => !w && send({do: 'lost'}), size(q){ send({do: 'size', w: innerWidth, h: innerHeight, q: q || Math.min(2, devicePixelRatio || 1)}); }, end(){ send({do: 'end'}); if(w) setTimeout(() => w.terminate(), 100); }};
     if(apart && cv.transferControlToOffscreen && typeof Worker === 'function'){
       const src = `const drift = ${drift}, engine = ${engine}; let on = null; onmessage = e => { try{ if(e.data.do === 'start') on = engine(e.data.cv, m => postMessage(m)); else if(on) on(e.data); }catch(x){ postMessage({did: 'fail', why: String(x)}); } };`;
       w = new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'}))); w.onmessage = e => hear(e.data); w.onerror = () => { o.failed = true; }; const off = cv.transferControlToOffscreen(); w.postMessage({do: 'start', cv: off}, [off]); send = (m, t) => w.postMessage(m, t || []); }
@@ -102,10 +108,13 @@ const Cross = (() => {
 
   /* ---------- from page to page ---------- */
   const pack = b => { let s = ''; for(let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); }, unpack = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  // `state` is asked for at the last moment, when the other page takes over; the page goes on drawing until then
-  function leave(url, state, cv){
-    addEventListener('pagehide', () => { try{ const s = {...state(), t: Date.now()}; if(s.heat) s.heat = {...s.heat, data: pack(s.heat.data)}; try{ s.shot = cv.toDataURL('image/jpeg', .86); sessionStorage.setItem(KEY, JSON.stringify(s)); }catch(e){ delete s.shot; sessionStorage.setItem(KEY, JSON.stringify(s)); } }catch(e){} }, {once: true});
-    location.href = url;
+  // In the app the next page takes this one's place instead of coming after it. No button there leads back, and a page kept for one (the phone keeps two) costs hundreds of megabytes
+  const turnTo = url => { if(window.REDSKY_NATIVE) location.replace(url); else location.href = url; };
+  // `state` is asked for at the last moment, when the other page takes over; the page goes on drawing until then. after(): lets go of what is large. The browser keeps the page
+  // behind the next one, whole, and a phone has no room for both: the page that had just opened died, and came back without its globe
+  function leave(url, state, cv, after){
+    addEventListener('pagehide', () => { try{ const s = {...state(), t: Date.now()}; if(s.heat) s.heat = {...s.heat, data: pack(s.heat.data)}; try{ s.shot = cv.toDataURL('image/jpeg', .86); sessionStorage.setItem(KEY, JSON.stringify(s)); }catch(e){ delete s.shot; sessionStorage.setItem(KEY, JSON.stringify(s)); } }catch(e){} try{ after(); }catch(e){} }, {once: true});
+    turnTo(url);
   }
   // what the other page has left for this one; null when it was opened in another way
   function arrive(to){ try{ const s = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); if(!s || s.to !== to || Date.now() - s.t > 30000) return null; if(s.heat) s.heat.data = unpack(s.heat.data); return s; }catch(e){ return null; } }
@@ -153,5 +162,5 @@ const Cross = (() => {
       reset(){ cancelAnimationFrame(raf); raf = 0; press = slide = null; open = vo = want = x = vx = pulled = shut = 0; hint = t = -1; big = 1; vb = 0; b.style.transform = b.style.visibility = ''; W = box.offsetWidth || W; paint(); },
       pop(a){ const s = a <= 0 ? 0 : a >= 1 ? 1 : 1 + 2.7*(a - 1)**3 + 1.7*(a - 1)**2; b.style.transform = s === 1 ? '' : `scale(${s})`; b.style.visibility = s > .01 ? '' : 'hidden'; }};
   }
-  return {PULL, RAD, clamp, mix, sm, merc, clock, drift, size, lean, away, down, sweep, until, coarse, ball, warm, leave, arrive, knob, flat: {bend: 0, curl: 1}, round: {bend: 1, curl: 1}};
+  return {PULL, RAD, clamp, mix, sm, merc, clock, even, drift, size, lean, away, down, sweep, until, coarse, ball, warm, turnTo, leave, arrive, knob, flat: {bend: 0, curl: 1}, round: {bend: 1, curl: 1}};
 })();

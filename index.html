@@ -112,7 +112,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .tools .give{text-decoration:none;height:54px;align-content:center;font-size:13px;line-height:1.1;color:var(--g)}.tools .give svg{--g:#c43a1c}
 /* the way into God Mode, in the corner of the map (cross.js), calls quietly: the globe sways, and the line of sunset on it */
 #cross{z-index:3;top:calc(var(--head,calc(var(--sat) + 74px)) + 8px);transition:top .24s ease-out}.hdr:has(>.sunbox.on)~#cross{top:calc(var(--head) + 38px)}
-.crossing #home>:is(.hdr,.tools,.deck,#cross),.crossing #suns{visibility:hidden}.crossing #home .world{visibility:visible}.going :is(.land,.world){overflow:visible}.way{position:absolute;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none}      /* while the globe is on its way here (wayIn) */
+.crossing #home>:is(.hdr,.tools,.deck,#cross),.crossing #suns{visibility:hidden}.crossing #home .world{visibility:visible}.going :is(.land,.world){overflow:visible}.going #home>:is(.hdr,.tools,.deck){will-change:transform}.way{position:absolute;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none}.hold body{display:none}      /* while the globe is on its way here (wayIn) */
 #cross .gb{transform-origin:24px 24px;animation:sway 3.6s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(calc(var(--sw,9deg)*-1))}to{transform:rotate(var(--sw,9deg))}}
 /* sending a photo of the sky (photo.js) */
@@ -312,7 +312,7 @@ dialog p{margin:0 0 12px}
 <!-- the icons of the two modes, in several colours: the globe with the line of sunset for God Mode, the small sky of the day buttons for the simple one -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="iGod" viewBox="0 0 48 48"><clipPath id="iGodA"><circle cx="24" cy="24" r="19.500"/></clipPath><clipPath id="iGodB"><path d="M29.500 2C38.500 14 38 33 25.500 47L60 52 60-4z"/></clipPath><g clip-path="url(#iGodA)"><rect width="48" height="48" fill="#dfe7ff"/><path transform="translate(-2.500 1.500)" d="M14.500 17.200c1.600-2.200 4-3.300 6.600-3.500 2.400-.2 4.200 1 6.600 1.100 1.300 0 2.300.4 2.800 1.600.8 2 1.800 3.900 3.300 5.400 1 .3 2.300-.2 2.900.4-.2 2.500-2.800 4.200-4 6.300-.8 1.500.1 3-.5 4.700-.9 2.400-2.300 5.300-4.700 5.900-2-.2-2.500-3.200-3-5-.5-2-1.500-3.700-1.200-5.800.1-1.300-.5-2.300-1.800-2.300-2.200 0-4.800.7-6.400-1.100-1.800-2.200-1.700-5.400-.6-7.700zM19 11.400c-.4-1.800.9-2.900 2.300-3.500.3-1.400 1-2.700 2.600-2.900 1.200.4.9 1.700 1.700 2.400 2.100-.9 4.700-.9 6.600.5 1.500 1.100 2.800 2.600 3.600 4.200-1.700.7-3.400-.3-5.100-.1-1.300.2-2.300 1.100-3.700.9-2.600-.6-5.300.1-8-1.500z" fill="#8299e4"/><g clip-path="url(#iGodB)"><rect width="48" height="48" fill="#16233f"/><path transform="translate(-2.500 1.500)" d="M14.500 17.200c1.600-2.200 4-3.300 6.600-3.500 2.400-.2 4.200 1 6.600 1.100 1.300 0 2.300.4 2.800 1.600.8 2 1.800 3.900 3.300 5.400 1 .3 2.300-.2 2.900.4-.2 2.500-2.800 4.200-4 6.300-.8 1.500.1 3-.5 4.700-.9 2.400-2.300 5.300-4.700 5.900-2-.2-2.500-3.200-3-5-.5-2-1.500-3.700-1.200-5.800.1-1.300-.5-2.300-1.800-2.300-2.200 0-4.800.7-6.400-1.100-1.800-2.200-1.700-5.400-.6-7.700zM19 11.400c-.4-1.800.9-2.900 2.300-3.500.3-1.400 1-2.700 2.600-2.900 1.200.4.9 1.700 1.700 2.400 2.100-.9 4.700-.9 6.600.5 1.500 1.100 2.800 2.600 3.600 4.200-1.700.7-3.400-.3-5.100-.1-1.300.2-2.300 1.100-3.700.9-2.600-.6-5.300.1-8-1.500zM35 13l8-4 4 10-6 6-4-4z" fill="#34497c"/></g><path d="M29.500 2C38.500 14 38 33 25.500 47" transform="translate(-2.300 0)" fill="none" stroke="#ffb066" stroke-width="3.600"/><path d="M29.500 2C38.500 14 38 33 25.500 47" transform="translate(.700 0)" fill="none" stroke="#f0642e" stroke-width="4.400"/></g></symbol>
-<symbol id="iSky" viewBox="0 0 48 48"><clipPath id="iSkyA"><rect x="5" y="5" width="38" height="38" rx="10"/></clipPath><g clip-path="url(#iSkyA)"><rect width="48" height="48" fill="#f0642e"/><circle cx="24" cy="33" r="9.500" fill="#fff6ea"/><rect y="33" width="48" height="15" fill="#33204d"/><g><rect x="8.500" y="11.500" width="18" height="4.600" rx="2.300" fill="#ffb066"/><rect x="21" y="18.500" width="18" height="4.600" rx="2.300" fill="#ffb066"/></g></g></symbol>
+<symbol id="iSky" viewBox="0 0 48 48"><clipPath id="iSkyA"><circle cx="24" cy="24" r="19.500"/></clipPath><g clip-path="url(#iSkyA)"><rect width="48" height="48" fill="#f0642e"/><circle cx="24" cy="33" r="9.500" fill="#fff6ea"/><rect y="33" width="48" height="15" fill="#33204d"/><g><rect x="12" y="11.500" width="16" height="4.400" rx="2.200" fill="#ffb066"/><rect x="21.500" y="18.300" width="16" height="4.400" rx="2.200" fill="#ffb066"/></g></g></symbol>
 </defs></svg>
 <main class="view" id="home">
   <div class="land" id="land"><div class="world wait" id="world"><div id="sheets"></div><div id="suns"></div></div></div>
@@ -333,10 +333,13 @@ dialog p{margin:0 0 12px}
 <script>
 // Coming from God Mode (cross.js): its globe goes on turning here, by itself, while the page loads; comeDown, further on, brings it down onto the map
 const wayIn = (() => { const s = Cross.arrive('home'); if(!s) return null; const world = document.getElementById('world'), put = e => { e.className = 'way'; document.getElementById('sheets').after(e); return e; };
-  try{ document.documentElement.classList.add('crossing', 'going'); world.style.height = innerHeight + 'px'; const cv = put(document.createElement('canvas')), img = put(new Image()); img.decoding = 'sync'; if(s.shot) img.src = s.shot; else img.style.display = 'none';
-    const globe = Cross.ball(cv, true, t0 => { a.t0 = t0; a.wait = false; setTimeout(() => img.remove(), 60); }); if(s.heat) globe.send({do: 'heat', ...s.heat});
-    const a = {t0: Cross.clock(), wait: true, th: 0, B: 9, C: -5.4, tau: .6, lon: s.lon, v: {...Cross.round, lat: s.lat, R: Cross.size()}}; globe.send({do: 'auto', a}); return {...s, cv, img, globe, a, at: performance.now()};
-  }catch(e){ console.error(e); document.documentElement.classList.remove('crossing', 'going'); return null; } })();
+  try{ document.documentElement.classList.add('crossing', 'going'); world.style.height = innerHeight + 'px'; const cv = put(document.createElement('canvas')), img = put(new Image()); img.decoding = 'sync';
+    // Until the picture is here the page has nothing to show, and the phone leaves the other page's last frame standing. Without this the map's bare blue flashed between the two
+    const root = document.documentElement.classList, shown = () => root.remove('hold'); if(s.shot){ root.add('hold'); img.onload = img.onerror = shown; setTimeout(shown, 600); img.src = s.shot; } else img.style.display = 'none';
+    const globe = Cross.ball(cv, true, t0 => { a.t0 = t0; a.wait = false; });      // the picture stays beneath the globe until it has come down: for a few frames after the first one nothing of the globe is on the screen yet
+     if(s.heat) globe.send({do: 'heat', ...s.heat});
+    const a = {t0: Cross.clock(), wait: true, th: s.th || 0, B: 9, C: -5.4, tau: .6, lon: s.lon - (s.th || 0), v: {...Cross.round, lat: s.lat, R: Cross.size()}}; globe.send({do: 'auto', a}); return {...s, cv, img, globe, a, at: performance.now()};
+  }catch(e){ console.error(e); document.documentElement.classList.remove('crossing', 'going', 'hold'); return null; } })();
 </script>
 <section class="view off" id="place" aria-label="מקום">
   <div class="roll"><div class="scene" id="scene"></div><div class="info" id="info"></div></div>
@@ -539,7 +542,7 @@ const TOWNS = [[tr('תל אביב', 'Tel Aviv'), 32.08, 34.78], [tr('ירושל�
   [tr('מצפה רמון', 'Mitzpe Ramon'), 30.61, 34.8], [tr('מטולה', 'Metula'), 33.279, 35.578], [tr('נתניה', 'Netanya'), 32.33, 34.853], [tr('אשקלון', 'Ashkelon'), 31.669, 34.571]].map(([name, lat, lon], i) => ({id: 't' + i, name, lat, lon, tz: IL}));
 const HEAT = [[0, ['#8492c4']], [25, ['#b592a4']], [45, ['#f2a066']], [60, ['#f5823f']], [80, ['#ec5a26']], [100, ['#e24a1c']]], RAMP = Array.from({length: 101}, (_, v) => { const h = between(HEAT, v)[0]; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); });
 const DROP = `<svg viewBox="0 0 20 26" aria-hidden="true"><path fill-rule="evenodd" d="M10 0a10 10 0 0 0-10 10c0 7 10 16 10 16s10-9 10-16A10 10 0 0 0 10 0zm0 6.2a3.8 3.8 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600z"/></svg>`;      // the pin of the map, also beside the name of my place
-const PX = 4, SPARE_X = 150, SPARE_Y = 110; let G = null, sel = null, chosen = false, dots = [];      // SPARE_X, SPARE_Y: how far the picture goes on beyond the screen, for a finger that drags it
+const PX = 4, SPARE_X = 150, SPARE_Y = 110; let landing = false, missed = false, G = null, sel = null, chosen = false, dots = [];      // SPARE_X, SPARE_Y: how far the picture goes on beyond the screen, for a finger that drags it. landing: the globe is coming down on the map (comeDown), and nothing else is drawn; missed: something was to be
 const valueAt = (p, k) => { const R = meta.region, b = bestNear(p.cells || (p.cells = cellsNear(R, p.lat, p.lon)), o => region[k*R.nLat*R.nLon + o]); return b ? b.v : null; };
 // whose numbers the first screen shows: the place I am in; until it is known, Tel Aviv
 // or, outside Israel, the city of the phone's time zone; and a place that was searched for, until the way back from it
@@ -571,7 +574,7 @@ function measure(land, p){
 /* The pictures of the map (the forecast, the land and the borders on it): each is drawn once, in a scale of its own, and from then on it is only moved and stretched, which the phone does by itself on
    every frame. A new one is made, a part on each frame, when it is about to run out or gets blurred, or when something has come; it fades in over the old one. */
 let sheets = [], face = null, job = null, depth = 0, news = 0, beatT = 0, beatAt = 0, pace = 0, lateT = 0;      // face: the one on top; news: counts what has come since; pace: how fast it grows (or, below 0, shrinks)
-const outline = () => G.afar ? null : G.land, moving = () => !!(grab && grab.on || glide || roll);
+const outline = () => G.afar ? null : G.land, moving = () => !!(grab && grab.on || glide || roll || landing);
 // puts the pictures and the pins where the map is now
 function seat(){
   const [x, y, z] = off;
@@ -678,7 +681,7 @@ function placeSuns(stay){
 }
 // what each says to whoever can't see it
 function nameDots(){ const tz = ref().tz; for(const o of dots){ const x = sel != null && (inRegion(o.p) || far.has(key(o.p))) && eventsAt({...o.p, tz}).find(x => x.k === sel); o.el.setAttribute('aria-label', x ? `${o.p.name}: ${spoken(o.p, x)}` : o.p.name); } }
-const pinned = () => JSON.stringify([...places(), picked].map(p => p && [p.id, p.name, p.lat]));
+const pinned = () => JSON.stringify([...places(), picked].map(p => p && [p.id, p.name, p.id === 'here' ? Math.round(p.lat*40) : p.lat]));      // where I am is found a little elsewhere each time, and the pins don't change for that
 /* ---------- the map under a finger (or a mouse): it is one map of the world, and the country that comes to its middle shows its outline and its towns ---------- */
 let grab = null, glide = 0, slid = false, laidAt = 0, roll = null;
 // its pins anew, for where it is now, and the country in its middle
@@ -763,6 +766,7 @@ function drawMap(at){
   $('world').classList.remove('wait'); nameDots(); if(!moving()) drawPicture(redo ? 160 : 420);
 }
 function drawHome(){
+  if(landing){ missed = true; return; }
   $('homeBack').hidden = !picked; if(zoning){ $('world').classList.add('wait'); return; }      // whose country, in a moment
   const at = ref(), ev = meta ? eventsAt(at) : [], far1 = meta && !inRegion(at) ? far.get(key(at)) : []; polar = meta && !ev.length && meta.to > Date.now()/1000 + 86400; $('home').classList.toggle('blank', !ev.length && !polar); $('home').classList.toggle('polar', !!polar);
   if(polar) return drawPolar(at);
@@ -825,12 +829,12 @@ async function shareIt(draw){ if(sharing || !meta) return; sharing = true; hapti
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'red-sky.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); let copied = true; try{ await navigator.clipboard.writeText(s.text); }catch(x){ copied = false; } note(copied ? tr('התמונה נשמרה, והטקסט הועתק', 'Picture saved, text copied') : tr('התמונה נשמרה', 'Picture saved')); }
   }catch(x){ if(x.name !== 'AbortError') note(tr('השיתוף לא הצליח. כדאי לנסות שוב', 'Sharing didn\'t work. Please try again')); }finally{ sharing = false; } }
 $('shareNow').onclick = () => shareIt(drawShare); $('sharePlace').onclick = () => shareIt(drawSharePlace);
-setTimeout(ShareCard.warm, 2500);
+if(!wayIn) setTimeout(ShareCard.warm, 2500);
 /* ---------- the way to God Mode and back (cross.js) ---------- */
 // God Mode opens at the moment that is chosen here, and at the place that was searched for
 function godUrl(){ try{ const p = ref(), e = meta && eventsAt(p).find(x => x.k === sel), there = picked || p.id === 'zone'; if(e) sessionStorage.setItem('redskyOpen', JSON.stringify({t: e.t, ...there && {name: p.name}})); return `map.html${there ? `?at=${p.lat.toFixed(4)},${p.lon.toFixed(4)}` : ''}#god`; }catch(e){ return 'map.html#god'; } }
 // the heading, the buttons and the days move out of the way (s = 0..1)
-const ASIDE = [['.hdr', 0, -1], ['.tools', 1, 0], ['.deck', 0, 1]], aside = s => { for(const [q, x, y] of ASIDE){ const e = $('home').querySelector(q); e.style.transform = s ? `translate(${x*s*70}px,${y*s*(e.offsetHeight + 24)}px)` : ''; e.style.visibility = s >= 1 ? 'hidden' : ''; } };
+const ASIDE = [['.hdr', 0, -1], ['.tools', 1, 0], ['.deck', 0, 1]], aside = s => { const l = ASIDE.map(([q, x, y]) => { const e = $('home').querySelector(q); return [e, x*s*70, y*s*(e.offsetHeight + 24)]; }); for(const [e, x, y] of l){ e.style.transform = s ? `translate3d(${x}px,${y}px,0)` : ''; e.style.visibility = s >= 1 ? 'hidden' : ''; if(x) e.style.opacity = s ? Cross.clamp((1 - s)*2) : ''; } };      // on a phone on its side the buttons don't get out of the screen, so they fade too
 // where the map is now, as the globe's point of view
 const viewNow = () => { const [x, y] = G.mid, lat = G.lat(y); return {lon: G.lon(x), lat, R: G.S/Cross.RAD/Math.cos(lat*Cross.RAD), x: x - innerWidth/2, y: innerHeight/2 - y}; };
 const laid = (i, {F, el}) => ({do: 'tex', i, bmp: el, S: F.S, r: [F.lon(F.w/2), F.m(F.H/2), (F.w + 2*F.mx)/F.S, (F.H + 2*F.my)/F.S]});      // a picture of the map, for the globe to lay over itself
@@ -838,47 +842,64 @@ const laid = (i, {F, el}) => ({do: 'tex', i, bmp: el, S: F.S, r: [F.lon(F.w/2), 
 const around = () => { const S = Math.max(12, G.S*.28), F = sheet(Lands.frame(G.lon(G.mid[0]), G.m(G.mid[1]), S, 700, 700), G.land, 1400, 1400, 0, 1400); F.wide = F.afar = true; return {F, k: polar ? null : sel, q: 1.5, el: document.createElement('canvas'), own: G.land, parts: null}; };
 const inParts = (g, ms = 5) => new Promise(res => { const go = () => { const t = performance.now(); let n; do n = g.next(); while(!n.done && performance.now() - t < ms); n.done ? res() : setTimeout(go, 8); }; go(); });
 const overall = () => Cross.coarse(meta, i => sel == null || polar ? null : Lands.row(meta, sel, i)), wholeWorld = () => sel == null || polar ? Promise.resolve() : Lands.rows(get, meta, sel, sheet(Lands.frame(0, 0, 4, 720, 720), G.land, 1440, 1440, 0, 1440));
+const allLands = () => new Promise(r => { if(Lands.world(r)) r(); });      // every country's borders: without them those around the map would vanish for a moment on the way
+const pause = (ms = 0) => new Promise(r => setTimeout(r, ms));
 let way = null, wayEnd = 0;
+function makeWay(){ const cv = document.createElement('canvas'); cv.className = 'way'; cv.style.visibility = 'hidden'; $('sheets').after(cv); way = {cv, globe: null}; way.globe = Cross.ball(cv, false); }
+// made in a quiet moment, and kept small: made only when the button is touched, it would hold up the finger's first drag
+function wayReady(){ if(way) return; if(landing || moving() || now !== 'home' || document.visibilityState !== 'visible'){ setTimeout(wayReady, 2000); return; } try{ makeWay(); way.globe.send({do: 'idle'}); }catch(e){ console.error(e); if(way) way.cv.remove(); way = null; } }
 function setOut(){      // the button is touched: the globe is made ready behind the map
-  clearTimeout(wayEnd); if(!G || !face || !face.on || !meta || $('home').classList.contains('blank')) return; halt(); roll = null; if(!still()) reframe(); while(job) work(1e9);
-  try{ if(!way){ const cv = document.createElement('canvas'); cv.className = 'way'; cv.style.visibility = 'hidden'; $('sheets').after(cv); way = {cv, globe: null}; way.globe = Cross.ball(cv, false); } }catch(e){ console.error(e); if(way) way.cv.remove(); way = null; return; }
-  const w = way; w.a = viewNow(); w.on = false; w.globe.send(laid(2, face));
+  clearTimeout(wayEnd); if(way && way.on || landing || !G || !face || !face.on || !meta || $('home').classList.contains('blank')) return; halt(); roll = null; if(!still()) reframe(); while(job) work(1e9);
+  try{ if(way && way.globe.lost()){ way.cv.remove(); way = null; } if(!way) makeWay(); else way.globe.size(); }catch(e){ console.error(e); if(way) way.cv.remove(); way = null; return; }
+  const w = way; w.a = viewNow(); w.on = false; w.globe.send(laid(2, face)); w.globe.send({do: 'draw', v: {...w.a, ...Cross.flat}});
   // the whole world's forecast is sent for (1 MB, unless it is here already); the drawing of the surroundings waits for it a little
   const all = wholeWorld().then(() => { if(way === w) w.globe.send({do: 'heat', slow: true, ...w.heat = overall()}); }, () => {});
-  if(G.S > 30) Promise.race([all, new Promise(r => setTimeout(r, 900))]).then(async () => { const m = around(); await inParts(making(m, document.createElement('canvas'))); if(way === w) w.globe.send(laid(1, m)); m.el.width = m.el.height = 1; });
+  if(G.S > 30) Promise.race([Promise.all([all, allLands()]), pause(900)]).then(async () => { const m = around(); await inParts(making(m, document.createElement('canvas'))); if(way === w) w.globe.send(laid(1, m)); m.el.width = m.el.height = 1; });
 }
 // the pins stay on their places as the map draws away, and fade
 function wayPins(v, s){ const k = v.R/way.a.R; for(const o of dots) o.el.style.cssText = `transform:translate3d(${G.mid[0] + (o.x - G.mid[0])*k}px,${G.mid[1] + (o.y - G.mid[1])*k}px,0);opacity:${s};transition:none`; }
 function setBack(){ document.documentElement.classList.remove('going'); if(way) way.cv.style.visibility = 'hidden'; for(const o of dots) o.el.style.opacity = o.el.style.transition = ''; if(way) way.on = false; seat(); }
 function wayPull(x){
-  if(!way) return; if(x <= 0){ setBack(); wayEnd = setTimeout(() => { if(way && !way.on){ way.globe.end(); way.cv.remove(); way = null; } }, 9000); return; }
+  if(!way) return; if(x <= 0){ setBack(); wayEnd = setTimeout(() => { if(way && !way.on) way.globe.send({do: 'idle'}); }, 9000); return; }
   clearTimeout(wayEnd); const v = {...way.a, ...Cross.flat, R: way.a.R*Math.exp(-Cross.PULL*x**1.4)}; way.globe.send({do: 'draw', v}); if(!way.on){ way.on = true; way.cv.style.visibility = ''; } wayPins(v, Cross.sm(.58, .74, v.R/way.a.R));
 }
 // the button is on the other side: the map goes away to a globe, and stands still there for a moment: the pages change, and God Mode's turns it on from the same place
 function wayGo(){
-  const url = godUrl(), w = way; if(!w || !w.on){ location.href = url; return; }
+  const url = godUrl(), w = way; if(!w || !w.on){ Cross.turnTo(url); return; }
   document.documentElement.classList.add('going'); const a = {...w.a, R: w.a.R*Math.exp(-Cross.PULL)}, b = {lat: Cross.lean(a.lat), R: Cross.size()}, t0 = Cross.clock(); let left = false; w.gone = true;
   const at = now => { const t = (now - t0)/1000; return {t, v: {...a, ...Cross.away(a, b, t/1.25), th: 0}}; };
-  const step = () => { if(!w.gone) return; const {t, v} = at(Cross.clock()); w.globe.send({do: 'draw', v}); wayPins(v, Cross.sm(.58, .74, v.R/w.a.R)*(1 - Cross.sm(0, .15, t))); aside(Cross.sm(0, .42, t)); requestAnimationFrame(step);
-    if(t > 1.2 && !left){ left = true; Cross.leave(url, () => { const {v} = at(t0 + 1e5); w.gone = false; w.globe.send({do: 'draw', v}); return {to: 'god', lon: v.lon, th: 0, lat: b.lat, heat: w.heat}; }, w.cv); } };
-  step();
+  const tick = Cross.even(), step = n => { if(!w.gone) return; const {t, v} = at(tick(n)); w.globe.send({do: 'draw', v}); wayPins(v, Cross.sm(.58, .74, v.R/w.a.R)*(1 - Cross.sm(0, .15, t))); aside(Cross.sm(0, .42, t)); requestAnimationFrame(step);
+    if(t > 1.2 && !left){ left = true; Cross.leave(url, () => { const {v} = at(t0 + 1e5); w.gone = false; w.globe.send({do: 'draw', v}); return {to: 'god', lon: v.lon, th: 0, lat: b.lat, heat: w.heat}; }, w.cv, () => { w.cv.width = w.cv.height = 1; for(const s of sheets){ s.on = false; s.el.width = s.el.height = 1; } }); } };
+  requestAnimationFrame(step);
 }
-function wayOff(){ if(way){ way.gone = false; setBack(); way.globe.end(); way.cv.remove(); way = null; } aside(0); cross.reset(); }      // the page was left for the other one, and came back out of the browser's memory
+function wayOff(){ if(way){ way.gone = false; setBack(); way.globe.end(); way.cv.remove(); way = null; } aside(0); cross.reset(); setTimeout(wayReady, 3000); }      // the page was left for the other one, and came back out of the browser's memory
 const cross = Cross.knob($('cross'), {word: 'God Mode', start: setOut, pull: wayPull, go: wayGo, buzz: s => haptic(s)});
 for(const a of document.querySelectorAll('a[href="map.html#god"]')) a.addEventListener('click', e => { if(e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); menu(false); cross.send(); });
 // the globe that came from God Mode comes down on the map, once the map is there to be seen
 function comeDown(){
-  const w = wayIn, tidy = () => { clearInterval(w.iv); w.over = true; w.cv.remove(); w.img.remove(); w.globe.end(); aside(0); cross.pop(1); document.documentElement.classList.remove('crossing', 'going'); for(const o of dots) o.el.style.opacity = o.el.style.transition = ''; if(G) seat(); };
+  const w = wayIn; let cv = null, globe = null;
+  // Here it is over, or nothing came of it. The last frame melts into the map, which looks the same
+  const tidy = () => { clearInterval(w.iv); w.over = true; aside(0); cross.pop(1); w.cv.remove(); w.img.remove(); w.globe.end(); document.documentElement.classList.remove('crossing'); for(const o of dots) o.el.style.opacity = o.el.style.transition = ''; if(G) seat();
+    const end = () => { if(cv) cv.remove(); if(globe) globe.end(); document.documentElement.classList.remove('going'); landing = false; if(missed){ missed = false; draw(); } setTimeout(ShareCard.warm, 1500); setTimeout(wayReady, 3500); };
+    if(cv && !cv.style.opacity) cv.animate([{opacity: 1}, {opacity: 0}], 160).onfinish = end; else end(); };
   w.iv = setInterval(async () => { const late = performance.now() - w.at;
     if(meta && w.place){ const p = w.place; w.place = null; if(p.lat != null){ const s = {v: 'home', p: slim(p)}; history.pushState(s, ''); view(s); } return; }
     const there = meta && G && face && face.on && !zoning && !$('world').classList.contains('wait') && !w.globe.failed; if(w.globe.failed || late > 9000 || !there && failed) return tidy(); if(!there || !face.full && late < 2500 || late < 200) return; clearInterval(w.iv);
-    try{ await Promise.race([wholeWorld().catch(() => {}), new Promise(r => setTimeout(r, 1500))]); drawPicture(0); while(job) work(1e9); const b = viewNow(), pics = [[2, face]]; if(G.S > 30){ const m = around(); pics.push([1, m]); await inParts(making(m, document.createElement('canvas'))); }
-      w.globe.send({do: 'heat', ...overall()}); for(const [i, p] of pics){ const bmp = await createImageBitmap(p.el), m = laid(i, p); m.bmp = bmp; w.globe.send(m, [bmp]); }
-      const t0 = Cross.clock(), d0 = Cross.drift(w.a, t0), lon = w.a.lon + d0.th, turn = ((b.lon - lon) % 360 + 540) % 360 - 180, a = {lat: w.lat, R: Cross.size()};
-      const step = () => { const t = (Cross.clock() - t0)/1000, q = Cross.sweep(turn, 1.05, d0.w, 0, t/1.05), v = {...Cross.down(b, a, t/1.5), lon: lon + q, th: q}, k = v.R/b.R; w.globe.send({do: 'draw', v});
-        if(k > .7 || t > .9) dots.forEach((o, i) => { const s = t >= 1.5 ? 1 : Cross.sm(.78 + Math.min(.12, i*.012), .93 + Math.min(.06, i*.006), k); o.el.style.cssText = `visibility:visible;transform:translate3d(${G.mid[0] + v.x - b.x + (o.x - G.mid[0])*k}px,${G.mid[1] - v.y + b.y + (o.y - G.mid[1])*k}px,0) scale(${.4 + .6*s});opacity:${s};transition:none`; });
-        if(t > 1.05){ document.documentElement.classList.remove('crossing'); aside((1 - Cross.clamp((t - 1.05)/.6))**3); cross.pop(Cross.clamp((t - 1.3)/.45)); } if(t < 1.8) requestAnimationFrame(step); else tidy(); };
-      cross.pop(0); step();
+    try{ await Promise.race([Promise.all([wholeWorld().catch(() => {}), allLands()]), pause(1500)]); drawPicture(0); while(job) work(1e9); landing = true; const b = viewNow(), pics = [[2, face]]; if(G.S > 30){ const m = around(); pics.push([1, m]); await inParts(making(m, document.createElement('canvas'))); }
+      // Another globe takes over here, drawn by the page itself: only so do the map and the pins on it move as one. All that takes time is done while the first one still turns by itself:
+      // the pictures go up to the graphics chip, each in its turn, and it draws a few frames that are not seen
+      cv = document.createElement('canvas'); cv.className = 'way'; cv.style.opacity = 0; w.cv.after(cv); globe = Cross.ball(cv, false); globe.send({do: 'heat', ...overall()}); for(const [i, p] of pics){ await pause(); globe.send(laid(i, p)); }
+      for(let i = 0; i < 80 && !globe.land; i++) await pause(25); if(!globe.land) return tidy();
+      const unseen = k => { const t = performance.now(); globe.send({do: 'draw', v: {...b, ...Cross.flat, R: b.R*k}}); globe.send({do: 'rest'}); return performance.now() - t; }; unseen(1); await pause(); if(Math.min(unseen(1), unseen(1)) > 7) globe.size(2); for(const k of [1, .3, .06]){ await pause(); unseen(k); }      // a phone that is slow at it draws a little less finely
+      // the heading, the buttons and the days too are painted by now, just outside the screen
+      for(const o of dots) o.el.style.cssText = 'opacity:0;transition:none'; cross.pop(0); aside(.999); document.documentElement.classList.remove('crossing'); await pause(60);
+      // first it turns exactly as the other does, unseen, then seen over it, and only then it comes down: what a phone shows may be some frames behind what is drawn, and must never be a frame of something else
+      const a = {lat: w.lat, R: Cross.size()}, tick = Cross.even(); let t0 = 0, d0, lon, turn, n0 = 0;
+      const step = n => { const now = tick(n); if(!t0){ const d = Cross.drift(w.a, now); globe.send({do: 'draw', v: {...Cross.round, ...a, lon: w.a.lon + d.th, th: d.th}}); if(++n0 === 6) cv.style.opacity = ''; if(n0 === 14){ w.globe.send({do: 'auto', a: null}); t0 = now; d0 = d; lon = w.a.lon + d.th; turn = ((b.lon - lon) % 360 + 540) % 360 - 180; } requestAnimationFrame(step); return; }
+        const t = (now - t0)/1000, q = Cross.sweep(turn, 1.05, d0.w, 0, t/1.05), v = {...Cross.down(b, a, t/1.5), lon: lon + q, th: d0.th + q}, k = v.R/b.R; globe.send({do: 'draw', v});
+        if(k > .7 || t > .9) dots.forEach((o, i) => { const s = t >= 1.5 ? 1 : Cross.sm(.78 + Math.min(.12, i*.012), .93 + Math.min(.06, i*.006), k); o.el.style.cssText = `transform:translate3d(${G.mid[0] + v.x - b.x + (o.x - G.mid[0])*k}px,${G.mid[1] - v.y + b.y + (o.y - G.mid[1])*k}px,0) scale(${.4 + .6*s});opacity:${s};transition:none`; });
+        if(t > 1.05){ aside(Math.min(.999, (1 - Cross.clamp((t - 1.05)/.6))**3)); cross.pop(Cross.clamp((t - 1.3)/.45)); } if(t < 1.8) requestAnimationFrame(step); else tidy(); };
+      requestAnimationFrame(step);
     }catch(e){ console.error(e); tidy(); } }, 40);
 }
 function reveal(smooth){ const b = $('bar'), on = b.querySelector('[aria-pressed="true"]'); if(!on) return; const r = on.getBoundingClientRect(), w = b.getBoundingClientRect(); b.scrollBy({left: r.left + r.width/2 - w.left - w.width/2, behavior: smooth ? 'smooth' : 'auto'}); }
@@ -945,7 +966,7 @@ function drawMine(){
   const old = Date.now()/1000 - meta.from > 2*86400, run = tr('התחזית מ', 'Forecast from ') + f(IL, {weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(Date.parse(meta.run)) + tr(', ומתעדכנת פעמיים ביום.', ', updated twice a day.');
   $('foot').textContent = (offline ? tr('אין חיבור, זו התחזית האחרונה שנשמרה. ', 'Offline. This is the last saved forecast. ') : '') + (old ? tr('שימו לב, התחזית ישנה. ', 'Note: this forecast is old. ') : '') + run; $('run').textContent = run;
 }
-function draw(){ drawHome(); drawMine(); if(at) drawPlace(); }
+function draw(){ if(landing){ missed = true; return; } drawHome(); drawMine(); if(at) drawPlace(); }
 // the end of a long press is not a tap: its click comes while the strip is still on its way down
 $('cards').addEventListener('click', e => { if(held || Date.now() - putDown < 350){ e.preventDefault(); e.stopPropagation(); return; }
   const s = e.target.closest('[data-star]'); if(s){ const p = places().find(x => x.id === s.dataset.star); if(p) takeOut(p.id === 'here' ? p.covers : [p], p.name, s); return; }
@@ -1242,7 +1263,7 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 setInterval(() => { if(meta && document.visibilityState === 'visible' && !finding){ draw(); abroad(); } }, 5*60000);      // an event passes, a new one leads
 addEventListener('online', () => { if(offline || failed) load(); });
 
-if(wayIn) comeDown(); else setTimeout(Cross.warm, 1500);
+if(wayIn) comeDown(); else { setTimeout(Cross.warm, 1500); setTimeout(wayReady, 4000); }
 if(!window.leaving){      // on the way to God Mode: nothing to load here, and the place tapped on a widget is the map's to open
   clocks(); draw(); renameSaved().then(changed => { if(!changed) return; favs = store.get('favs', []); me = store.get('here', null); draw(); nameMe(); tellWidget(); }).catch(() => {}); load().then(() => { if(NATIVE) openTapped(); }); Evening.ground().then(() => { if(meta) draw(); });
   if(me){ nameMe(); find(false); } if(NATIVE) tellWidget();

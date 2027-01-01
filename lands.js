@@ -3,7 +3,7 @@
    afar: then it is drawn out of one file of the whole world (world.json). */
 const Lands = (() => {
   const KMIN = 13, KMAX = 260, FAR = 20, NAMES = ['he', 'en', 'es', 'fr', 'de', 'it', 'pt', 'ru'], HOME_ZONES = /^(Israel|Asia\/(Jerusalem|Tel_Aviv|Gaza|Hebron))$/, D = Math.PI/180;
-  const read = n => fetch(`places/lands/${n}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+  const read = n => placeFile(`lands/${n}.json`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
   const turn = (x, mid) => x - 360*Math.round((x - mid)/360), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   // Mercator, in degrees of longitude: a shape stays the same wherever the map is dragged to
   const mer = la => Math.asinh(Math.tan(la*D))/D, unmer = m => Math.atan(Math.sinh(m*D))/D;
