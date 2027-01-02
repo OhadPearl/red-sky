@@ -9,7 +9,7 @@ The map can be dragged from one country to the next, so a border is the same lin
 as fine as the smaller of the two needs, and with the same steps (q) everywhere.
 A country whose parts lie far from each other (Portugal and the Azores) has a file for each: PT, PT1, ...
 A land file: q (units in a degree), b (south, north, west, east: what has to fit in the picture), a (the lines, each as x, y and then steps),
-r (the outlines of the country as numbers of lines, ~n backwards), o (the lines to draw: not where the source is cut at 180 degrees),
+r (the outlines of the country as numbers of lines, ~n backwards), o (the lines to draw: not where the source is cut at 180 degrees), i (those of them that are inside the country: Gaza's),
 w (lakes, each as its number in the world and its line), t (towns: lat, lon and the names in NAMES' order, '' where it is as in English).
 world.json is the same for the whole world at once, for the map seen from afar: rougher, and with the large cities (the largest first; n: how many
 of them are the very largest; c: the country of each). Israel's are in index.html."""
@@ -28,6 +28,7 @@ PHONE, KMIN, KMAX, Q, ROUGH = (335, 430), 13, 260, 1000, .02
 FAR, FAR_TOL, FAR_Q, FAR_RANK = 20, .05, 100, 4
 SAME = {'Somaliland': 'SO', 'Northern Cyprus': 'CY', 'Cyprus No Mans Area': 'CY', 'Dhekelia Sovereign Base Area': 'CY', 'Akrotiri Sovereign Base Area': 'CY', 'Siachen Glacier': 'IN',
         'US Naval Base Guantanamo Bay': 'CU', 'Baykonur Cosmodrome': 'KZ', 'Brazilian Island': 'BR', 'Southern Patagonian Ice Field': 'AR', 'Bir Tawil': 'SD', 'Kosovo': 'XK'}
+STRIP = (34.35, 31.42)      # a point in the Gaza Strip: its outline is drawn whole, also where it is inside the country
 TOWN_OF = {'Laascaanood': 'SO', 'Ceerigaabo': 'SO', 'Boorama': 'SO', 'Burco': 'SO', 'Maydh': 'SO', 'Berbera': 'SO', 'Hargeisa': 'SO', 'Kyrenia': 'CY', 'Famagusta': 'CY', 'Prizren': 'XK', 'Pec': 'XK', 'Pristina': 'XK'}
 
 
@@ -65,7 +66,7 @@ class World:
             cc = SAME.get(p['ADMIN']) or (p['ISO_A2'] if len(p['ISO_A2'] or '') == 2 and p['ISO_A2'] != '-99' else p['ISO_A2_EH'])
             if cc in (None, '-99') or len(cc) != 2:
                 continue
-            cc = {'PS': 'IL'}.get(cc, cc)    # one country on all the maps, without a line inside it
+            cc = {'PS': 'IL'}.get(cc, cc)    # one country on all the maps; the only line inside it is around the Gaza Strip (STRIP)
             for rings in polys(f['geometry']):
                 rings = [[(round(x, 6), round(y, 6)) for x, y, *_ in r[:-1]] for r in rings]
                 # as in the list of places (GeoNames), and by most of the world
@@ -213,7 +214,9 @@ def draw(world, group, mid, lakes, k, fine):
             used.add(more[0])
         rings.append(ring)
     r = [[~line(a, by) if back else line(a, by) for a, back, by in ring] for ring in rings]
-    o = sorted({number[(a, by)] for a, _, by in parts if not all(abs(x) == 180 for x, _ in world.arcs[a])})
+    o = {number[(a, by)] for a, _, by in parts if not all(abs(x) == 180 for x, _ in world.arcs[a])}
+    inner = sorted({line(a, shift[i]) for i in group if inside(world.polys[i][1][0], *STRIP) for a, back in world.rings[i][0] if (a, not back, shift[i]) in have})
+    o = sorted(o.union(inner))
     water, full = [], [f(v) for v in zip(*[p for i in group for p in world.polys[i][1][0]]) for f in (min, max)]
     for n, l in enumerate(lakes):
         xs, ys = [x for x, _ in l], [y for _, y in l]
@@ -221,7 +224,7 @@ def draw(world, group, mid, lakes, k, fine):
             by = 360 * round((mid - sum(xs) / len(xs)) / 360)
             lines.append(steps(l, by))
             water.append([n, len(lines) - 1])
-    return {'q': Q, 'a': lines, 'r': r, 'o': o, 'w': water}
+    return {'q': Q, 'a': lines, 'r': r, 'o': o, 'w': water, **({'i': inner} if inner else {})}
 
 
 def names(p):

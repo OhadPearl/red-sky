@@ -50,7 +50,7 @@ try{ if(localStorage.getItem('redsky.godFirst') === 'true' && !sessionStorage.ge
    Flat colours only: night, red, amber, blue and cream, without gradients or shadows. What is written on red, amber or blue is in night. */
 :root{--accent:#f0642e;--night:#0a1424;--panel:#182540;--red:#f0642e;--amber:#ffb066;--blue:#93a0cc;
   --fg:#fff6ea;--sand:#ffc79c;--muted:#b9bfd2;--line:rgba(255,226,190,.18);--track:rgba(255,236,210,.14);--good:#ff8a4c;--mid:#ffb066;
-  --h:"Shmul","Ohad Square",sans-serif;--f:"Ohad Square",system-ui,-apple-system,sans-serif;--sat:max(env(safe-area-inset-top,0px),var(--in-t,0px));--sab:max(10px,calc(max(env(safe-area-inset-bottom,0px),var(--in-b,0px)) - 2px));--deck-h:168px;color-scheme:dark}
+  --h:"Shmul","Ohad Square",sans-serif;--f:"Ohad Square",system-ui,-apple-system,sans-serif;--sat:max(env(safe-area-inset-top,0px),var(--in-t,0px));--sab:max(10px,calc(max(env(safe-area-inset-bottom,0px),var(--in-b,0px)) - 2px));--deck-h:200px;color-scheme:dark}
 :root.pad{--sat:calc(max(env(safe-area-inset-top,0px),var(--in-t,0px)) + 38px);--sab:72px}      /* the iPad's buttons for the window of an iPhone app: at its top left and bottom right (WidgetDataPlugin.swift) */
 [hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -149,10 +149,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .seg[data-on="1"]::before{left:3px;right:calc(50% + 2px);transition:left var(--near),right var(--late)}
 .bar{display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;padding:0 20px;overscroll-behavior-x:contain}
 .bar::-webkit-scrollbar{display:none}
-/* each day is a small sky, with its name in it; the chosen one has a line around it */
-.ev{position:relative;flex:1 0 54px;min-width:min-content;height:76px;padding:8px 8px 0;display:flex;justify-content:center;border-radius:14px;overflow:hidden;color:#fff6ea;font-weight:500;font-size:15px;line-height:1.2;white-space:nowrap}
-.ev .sc{position:absolute;inset:0;width:100%;height:100%;border-radius:0;overflow:visible}.ev span{position:relative}.ev .pale+span{color:var(--night)}
-.ev[aria-pressed="true"]{font-weight:700}.ev[aria-pressed="true"]::after{content:"";position:absolute;inset:0;border-radius:14px;border:2.5px solid #fff6ea;box-shadow:inset 0 0 0 2px var(--night)}
+/* each day: its name, and under it a small sky with the chance of red clouds in it; the chosen one has a line around it */
+.ev{flex:1 0 54px;min-width:min-content;padding:2px 0 0;display:flex;flex-direction:column;color:#c9cfe2;font-weight:500;font-size:15px;line-height:20px;text-align:center;white-space:nowrap}
+.ev .day{position:relative;display:block;height:86px;margin-top:5px;padding:9px 5px 0;border-radius:14px;overflow:hidden;color:#fff6ea}
+.ev .sc{position:absolute;left:0;bottom:0;width:100%;height:76px;border-radius:0;overflow:visible}
+.ev b{position:relative;display:inline-block;direction:ltr;font-weight:700;font-size:clamp(20px,6.4vw,25px);line-height:27px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.ev b i{font-style:normal;font-weight:500;font-size:.66em;letter-spacing:0;margin-left:1px}.ev .pale+b{color:var(--night)}
+.ev[aria-pressed="true"]{color:var(--fg);font-weight:700}.ev[aria-pressed="true"] .day::after{content:"";position:absolute;inset:0;border-radius:14px;border:2.5px solid #fff6ea;box-shadow:inset 0 0 0 2px var(--night)}
 /* what kind of evening: a small sky, a name for it, and two lines: the sun and the clouds, each with its hour and its chance */
 .sc{display:block;border-radius:22%/26%;flex:none}
 .info .chance.two{display:grid;gap:10px}#sub:empty{display:none}
@@ -284,7 +286,7 @@ dialog p{margin:0 0 12px}
 .hit svg{width:22px;height:22px;flex:none}
 .hits p{margin:0;padding:14px 8px;border-top:1px solid var(--line);color:var(--muted)}
 @media (min-width:760px){.bar,.seg{max-width:628px;margin-left:auto;margin-right:auto}.chance{max-width:660px;margin:0 auto}.info .chance{max-width:none}}
-@media (max-height:520px){:root{--deck-h:168px}.pct{font-size:50px}.chance{padding-bottom:6px}.scene{height:240px}.hdr h1{font-size:25px}}
+@media (max-height:520px){:root{--deck-h:200px}.pct{font-size:50px}.chance{padding-bottom:6px}.scene{height:240px}.hdr h1{font-size:25px}}
 /* a phone lying on its side: the map on the left, the numbers beside it */
 @media (max-height:520px) and (min-width:640px){.land{right:50%}#home>.hdr{z-index:5}#cross{right:calc(50% + 6px);width:min(377px,calc(50vw - 16px))}#home>.tools{right:calc(50% + 6px);bottom:8px;max-height:calc(100% - var(--sat) - 92px)}.deck{left:50%;top:0;display:flex;flex-direction:column;justify-content:flex-end;background:var(--night)}.seg{margin:0 20px 8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:0s!important}      /* 0s and not a hair more: with any length at all every size on the page changes a frame late, and what is measured meanwhile is the old one */
@@ -654,7 +656,7 @@ function pins(G, stay = [], anew = false, few = false, still = false){
   const edge = $('land').getBoundingClientRect(), taken = [...$('home').querySelectorAll('.tools > *, #cross > button')].map(b => b.getBoundingClientRect()).filter(b => b.width).map(b => [b.left - edge.left, b.top - edge.top, b.right - edge.left, b.bottom - edge.top]);      // the buttons at the side
   const out = [], wide = n => n.replace(/['’]/g, '').length*(/[а-я]/.test(n) ? 9.8 : EN ? 8.2 : 9), pin = (x, y) => [x - 13, y - 27, x + 13, y + 2];
   const word = (x, y, side, n) => { const m = wide(n); return side === 'u' ? [x - m/2 - 2, y + 2, x + m/2 + 2, y + 32] : side === 'l' ? [x - m - 32, y - 29, x - 13, y + 1] : [x + 13, y - 29, x + m + 32, y + 1]; }, hit = (b, e = 0) => taken.some(t => b[0] - e < t[2] && b[2] + e > t[0] && b[1] - e < t[3] && b[3] + e > t[1]);
-  let towns = G.afar && Lands.world() ? [] : G.land.towns; const land = G.land, world = G.wide && Lands.world(), cities = world ? world.towns : [], il = land.id === 'IL' && !G.afar, first = il ? 5 : 6, ink = il || G.afar ? [] : Lands.ink(land, G), big = (G.afar && world ? cities.slice(0, world.first) : towns.slice(0, 4)).map(t => [G.X(G.at(t)), G.Y(t.lat) - 10, t.name]);
+  let towns = G.afar && Lands.world() ? [] : G.land.towns; const land = G.land, world = G.wide && Lands.world(), cities = world ? world.towns : [], il = land.id === 'IL' && !G.afar, first = il ? 5 : 6, ink = G.afar ? [] : Lands.ink(land, G, il ? land.i : undefined), big = (G.afar && world ? cities.slice(0, world.first) : towns.slice(0, 4)).map(t => [G.X(G.at(t)), G.Y(t.lat) - 10, t.name]);
   const cover = (b, n) => ink.reduce((a, q) => a + (q[0] > b[0] + 6 && q[0] < b[2] - 6 && q[1] > b[1] + 6 && q[1] < b[3] - 6), 0) + 99*big.some(q => q[2] !== n && q[0] > b[0] - 9 && q[0] < b[2] + 9 && q[1] > b[1] - 12 && q[1] < b[3] + 12);
   if(il && G.wide) towns = [TOWNS[1], TOWNS[0], ...TOWNS.slice(2)];      // where there is room for one of the two
   const was = new Map(stay.map(p => [p.name, p.side])), named = stay.length && new Set([...towns, ...cities].map(t => t.name)); stay = stay.filter(p => p.id === 'here' || p.fav || p.chosen || p.lead || named.has(p.name));
@@ -664,7 +666,7 @@ function pins(G, stay = [], anew = false, few = false, still = false){
     const x = G.X(G.at(p)), y = G.Y(p.lat), own = p.fav && !G.wide || p.id === 'here' || p.chosen || p.lead; if(!own && !p.fav && out.length > 12) break;      // from afar saved places close together get one pin
     if(x < 12 || x > G.w - 12 || y < G.head + 20 || y > G.low + 12 || out.some(q => Math.hypot(q.x - x, q.y - y) < 12 || q.name === p.name || kmBetween(q, p) < 6)) continue;
     const e = anew && !was.has(p.name) ? 6 : 0;      // one that is not there yet needs more room, or it would come and go
-    const west = il ? p.lon < 34.9 + Math.max(0, p.lat - 32)*.13 : x > G.w*.5, c = {}, sides = (west ? ['l', 'r', 'u'] : ['r', 'l', 'u']).filter(s => { const b = word(x, y, s, p.name); return b[0] > 0 && b[2] < G.w && !hit(b, e) && !hit(pin(x, y), e); }), n = p.name.length; for(const q of sides) c[q] = cover(q === 'u' ? [x - n*4.5, y + 1, x + n*4.5, y + 30] : q === 'l' ? [x - n*9 - 20, y - 26, x - 12, y + 4] : [x + 12, y - 26, x + n*9 + 20, y + 4], p.name); sides.sort((a, b) => c[a] - c[b]); if(anew && sides.includes(was.get(p.name))) sides.unshift(was.get(p.name));
+    const west = il ? p.lon < 34.9 + Math.max(0, p.lat - 32)*.13 : x > G.w*.5, c = {}, sides = (west ? il ? ['l', 'u', 'r'] : ['l', 'r', 'u'] : ['r', 'l', 'u']).filter(s => { const b = word(x, y, s, p.name); return b[0] > 0 && b[2] < G.w && !hit(b, e) && !hit(pin(x, y), e); }), n = p.name.length; for(const q of sides) c[q] = cover(q === 'u' ? [x - n*4.5, y + 1, x + n*4.5, y + 30] : q === 'l' ? [x - n*9 - 20, y - 26, x - 12, y + 4] : [x + 12, y - 26, x + n*9 + 20, y + 4], p.name); sides.sort((a, b) => c[a] - c[b]); if(anew && sides.includes(was.get(p.name))) sides.unshift(was.get(p.name));
     if(!sides.length && !own || !own && hit([x - 9, y - 24, x + 9, y + 2], e)) continue;
     keep(p, x, y, sides[0] || '');
   }
@@ -778,7 +780,7 @@ function drawHome(){
   if(!chosen || !ev.some(e => e.k === sel)){ chosen = false; sel = (ev.find(e => e.sunset) || ev[0]).k; }
   const e = ev.find(x => x.k === sel), tz = at.tz, mine = at.id === 'here'; focus = at;
   $('seg').hidden = false; $('seg').dataset.on = +e.sunset; for(const b of $('seg').children) b.setAttribute('aria-pressed', !!+b.dataset.set === e.sunset);
-  const now = evening(at, e), wait = !far1 || !!picked && !!tzWait && typeof tzlookup !== 'function' && !inIsrael(at.lat, at.lon), lost = !wait && !!far1.lost, html = ev.filter(x => x.sunset === e.sunset).map(x => `<button class="ev" data-k="${x.k}" aria-pressed="${x.k === sel}" aria-label="${moment(x, tz)}: ${spoken(at, x)}">${evening(at, x).icon('tile')}<span>${dayShort(x.t, tz)}</span></button>`).join('');
+  const now = evening(at, e), wait = !far1 || !!picked && !!tzWait && typeof tzlookup !== 'function' && !inIsrael(at.lat, at.lon), lost = !wait && !!far1.lost, html = ev.filter(x => x.sunset === e.sunset).map(x => `<button class="ev" data-k="${x.k}" aria-pressed="${x.k === sel}" aria-label="${moment(x, tz)}: ${spoken(at, x)}"><span>${dayShort(x.t, tz)}</span><span class="day">${evening(at, x).icon('tile')}<b>${wait || lost ? '' : x.v == null ? '–' : x.v + '<i>%</i>'}</b></span></button>`).join('');
   const fresh = !$('bar').firstChild; if($('bar').dataset.html !== html){ $('bar').innerHTML = html; $('bar').dataset.html = html; }
   if(fresh) requestAnimationFrame(() => reveal(false));
   // the place, and what most people ask about it; the chance to see the sun is a line away, and everything else on the place's own page

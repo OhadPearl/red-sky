@@ -156,8 +156,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* the tools float over the map in one flat colour: night on a light map, cream on a dark one (.dim, set by readTone for each of them); one that is on has a dot beside it */
 .tools{--g:var(--night);--g2:#3d4c70}
 .tools>.dim{--g:#fff6ea;--g2:#c3c6d6}
-.tools{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 8px);z-index:16;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - var(--sat) - 110px - var(--info-h,0px));transition:opacity .2s}
-.tools button,.tools a{width:48px;height:46px;display:grid;place-items:center;position:relative;color:inherit}
+.tools{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(var(--deck-h) + 8px);z-index:16;display:flex;flex-flow:column-reverse wrap;max-height:calc(100% - var(--deck-h) - var(--sat) - 150px - var(--info-h,0px));transition:opacity .2s}
+.tools button,.tools a{width:48px;height:42px;display:grid;place-items:center;position:relative;color:inherit}
 .tools svg{width:27px;height:27px;transition:opacity .2s}
 /* popTools */
 .tools.hello svg{animation:hello .7s cubic-bezier(.3,.7,.3,1) calc(var(--i)*.15s) both}
@@ -411,6 +411,25 @@ input[type=range]::-moz-range-thumb{width:16px;height:22px;border:0}
 #god .again{margin-top:14px}
 #loading .again{margin-top:12px}
 #loading.failed{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(290px,calc(100vw - 156px));padding:20px;border-radius:28px;color:var(--fg)}
+/* the view from the ground (stand.js), in the place of the map: between the header and the bar */
+#stand{position:fixed;left:0;right:0;top:calc(var(--sat) + 78px);bottom:calc(var(--deck-h) - 1px);z-index:7;overflow:hidden;background:var(--panel);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--g:var(--night)}
+#stand .lt{--g:#fff6ea}#stand .bare .is{transition:stroke .2s}
+#stand canvas{position:absolute;inset:0;width:100%;height:100%}
+#standX{position:absolute;right:max(8px,env(safe-area-inset-right,0px));top:12px}
+#standTurn{position:absolute;left:max(8px,env(safe-area-inset-left,0px));top:12px;border-radius:12px}
+#standTurn[aria-pressed="true"]{background:#f0642e;--g:#fff6ea}
+#standLift{position:absolute;top:38%;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:14px;background:var(--night);color:var(--fg);font-size:16px;white-space:nowrap;pointer-events:none}
+#standSay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#standSay span{padding:8px 16px;border-radius:14px;background:var(--night);color:var(--fg);font-size:16px}
+#standBy{position:absolute;left:10px;bottom:34px;display:flex;align-items:center;gap:8px;font-size:10px;color:var(--g)}#standBy a{color:inherit;text-decoration:none}#standBy a[hidden]{display:none}#standBy img{display:block}#standBy small{font-size:10px;opacity:.85}
+#standDirs{position:absolute;left:0;right:0;bottom:0;height:28px;background:var(--night);direction:ltr;pointer-events:none}
+#standDirs i{position:absolute;left:0;top:3px;font-style:normal;font-size:14px;line-height:22px;color:var(--fg);white-space:nowrap}
+#standDirs .tk{top:11px;width:2px;height:6px;border-radius:1px;background:#4a5a80}
+#standSun,#standMoon{position:absolute;bottom:62px;height:40px;padding:0 14px;border-radius:12px;background:var(--night);color:#ffb066;font:500 15px var(--f-body);direction:ltr}
+#standMoon{color:#fff6ea}#standSun:not([hidden])+#standMoon{bottom:110px}
+#stand button.l{left:12px}#stand button.r{right:12px}#stand button.u,#stand button.d{left:50%;transform:translateX(-50%)}
+#stand button.l::before{content:"‹ "}#stand button.r::after{content:" ›"}#stand button.u::before{content:"↑ "}#stand button.d::before{content:"↓ "}
+.standing :is(.tools,#cross,#compass,.hint){visibility:hidden!important;pointer-events:none!important}
 /* the button to the simple view, in the corner of the map */
 #cross{z-index:14;top:calc(var(--sat) + 88px + var(--info-h,0px))}
 .nameless .maplibregl-marker{opacity:0!important}
@@ -518,6 +537,12 @@ const godGate = (() => {
 </script>
 <canvas id="space" aria-hidden="true"></canvas>
 <div id="map" aria-label="גלובוס"></div>
+<div id="stand" hidden><div id="standSay" hidden><span>טוען את הנוף…</span></div>
+  <button id="standSun" hidden>שמש</button><button id="standMoon" hidden>ירח</button>
+  <div id="standLift" hidden>הרימו את הטלפון מול העיניים</div>
+  <button class="bare" id="standTurn" hidden aria-pressed="false" title="תנועה עם הטלפון" aria-label="תנועה עם הטלפון"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="is" stroke-width="2" x="7.900" y="4" width="8.200" height="16" rx="2"/><path class="is" stroke-width="2" d="M4.500 9 1.700 12l2.800 3M19.500 9l2.800 3-2.800 3"/></svg></button>
+  <button class="bare" id="standX" title="חזרה למפה" aria-label="חזרה למפה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.3" d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div id="standBy" dir="ltr"><a href="https://www.mapbox.com/" target="_blank" rel="noopener" hidden><img src="icons/mapbox-logo.svg" alt="Mapbox" width="77" height="20"></a><small>© Mapterhorn<span hidden> <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> <a href="https://www.maxar.com/" target="_blank" rel="noopener">© Maxar</a></span></small></div><div id="standDirs" aria-hidden="true"></div></div>
 <div id="loading" role="progressbar" aria-label="טוען תחזית לכל העולם" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
   <svg viewBox="1.8 3.4 20.8 15.8" aria-hidden="true"><defs><clipPath id="ldClip"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z"/></clipPath></defs>
     <path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" fill="#efe4d8" fill-opacity=".22"/>
@@ -572,7 +597,8 @@ const godGate = (() => {
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg><span>המקומות שלי ושיתוף</span></summary><div><p>הכוכב שליד שם המקום שומר את הנקודה, והיא מסומנת בכוכב על המפה. הקשה על הכוכב מראה את התחזית שם. נקודה על כפתור הכוכב שבצד אומרת שיש סיכוי גבוה באחד מהמקומות ששמרתם.</p>
       <p>להסרת מקום, נוגעים בכוכב המלא שלו.</p><p>כפתור השיתוף בנתוני הנקודה יוצר תמונה של התחזית עם קישור ניווט.</p></div></details>
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.8" d="M1.9 12S5.6 5.6 12 5.6 22.1 12 22.1 12 18.4 18.4 12 18.4 1.9 12 1.9 12z"/><path class="ig" d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM13.5 9.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill-rule="evenodd"/></svg><span>שדה ראייה, הרים ונקודות תצפית</span></summary><div><p>כפתור העין מחשיך את כל מה שלא רואים מהנקודה שבחרתם. בזמן החישוב רואים סריקה סביב הנקודה.</p>
-      <p>בזום קרוב רואים את צל ההרים, והקו המקווקו מראה את כיוון השמש בזריחה או בשקיעה. בנתוני הנקודה כתוב מתי השמש באמת נעלמת מאחורי הרכס.</p>
+      <p>בזום קרוב רואים את צל ההרים, והקווים המקווקווים מראים איפה השמש והירח בשעה שעל הסרגל. הקו של הירח מופיע כשהוא מעל האופק. הקווים המלאים נשארים כל היום, ומראים איפה השמש והירח עולים ויורדים באופק באותו יום. בנתוני הנקודה כתוב מתי השמש באמת נעלמת מאחורי הרכס.</p>
+      <p>הכפתור עם הדמות מראה את הנוף מהנקודה, מגובה 2 מטרים מעל הקרקע: גוררים כדי להסתכל לכל הכיוונים, ומקרבים בשתי אצבעות. במקום שבו אתם נמצאים הנוף זז עם הטלפון, והכפתור בפינה מחליף בין תנועה לגרירה. השמש והירח נמצאים בדיוק במקום שבו יהיו בשעה שעל הסרגל, והנקודות מראות את המסלול שלהם, עם נקודה גדולה בכל שעה עגולה. טבעת ריקה אומרת שהם מאחורי הר או מתחת לאופק. העננים הם לפי התחזית: הכמות, הגובה והצבע מחושבים, והצורות עצמן להמחשה בלבד. שמש או ירח שמאחורי ענן נראים חיוורים. מבנים ועצים לא מופיעים.</p>
       <p>הנקודות הירוקות הן נקודות תצפית. כתומה או אדומה: רואים ממנה שמיים אדומים. סגולה: רואים ממנה עננים אדומים בצד שמול השמש.</p></div></details>
     <details name="help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i2" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(11 1.2) scale(.56)"/><path class="ig" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.2 9.5a4.5 4.5 0 0 0 .8 9z" transform="translate(-1.3 4.6) scale(.84)"/></svg><span>מה אומרים הצבעים</span></summary><div><p>ככל שהצבע על העננים אטום יותר, הסיכוי לשמיים אדומים גבוה יותר. סיכוי של 36% נצבע באטימות של 36%.</p>
       <p>המספר של מקום הוא הסיכוי הגבוה ביותר עד 20 ק״מ ממנו, ולכן הוא יכול להיות גבוה מהצבע שבדיוק מעליו.</p>
@@ -615,6 +641,7 @@ const godGate = (() => {
   <button id="favBtn" aria-expanded="false" aria-controls="favPanel" title="המקומות שלי" aria-label="המקומות שלי"><span class="dot" id="favDot" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ig" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" style="stroke:var(--g,#ff8a4c)" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
   <button id="locate" title="המיקום שלי" aria-label="המיקום שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="is" stroke-width="1.8" cx="12" cy="12" r="6.9"/><circle class="ig" cx="12" cy="12" r="2.7"/><path class="is" stroke-width="1.8" d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2"/></svg></button>
   <button id="viewBtn" aria-pressed="false" title="שדה הראייה מהנקודה" aria-label="שדה הראייה מהנקודה"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="1.8" d="M1.9 12S5.6 5.6 12 5.6 22.1 12 22.1 12 18.4 18.4 12 18.4 1.9 12 1.9 12z"/><path class="ig" d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM13.5 9.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill-rule="evenodd"/></svg></button>
+  <button id="standBtn" title="מבט מהקרקע" aria-label="מבט מהקרקע"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ig" cx="12" cy="5" r="2.9"/><path class="ig" d="M12 9.100c-2.500 0-3.900 1.500-3.900 3.800v2.700c0 .7.500 1.200 1.300 1.300l.4 4.100c.1.800.6 1.200 1.300 1.200h1.800c.7 0 1.200-.4 1.300-1.200l.4-4.100c.8-.1 1.300-.6 1.300-1.300v-2.700c0-2.300-1.400-3.800-3.900-3.800z"/></svg></button>
   <button id="fullBtn" title="מסך מלא" aria-label="מסך מלא"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.1" d="M4 9V5.2A1.2 1.2 0 0 1 5.2 4H9M15 4h3.8A1.2 1.2 0 0 1 20 5.2V9M20 15v3.8a1.2 1.2 0 0 1-1.2 1.2H15M9 20H5.2A1.2 1.2 0 0 1 4 18.8V15"/></svg></button>
   <button id="layersBtn" aria-expanded="false" aria-controls="layersPanel" title="שכבות" aria-label="שכבות"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i2" d="M12 19.8 2.6 15.2l2.7-1.3L12 17.1l6.7-3.2 2.7 1.3z" opacity=".75"/><path class="i2" d="M12 16 2.6 11.4l2.7-1.3L12 13.3l6.7-3.2 2.7 1.3z"/><path class="ig" d="M12 2.8l9.4 4.7L12 12.2 2.6 7.5z"/></svg></button>
   <button id="menuBtn" aria-expanded="false" aria-controls="menuPanel" title="תפריט" aria-label="תפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is" stroke-width="2.1" d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
@@ -646,6 +673,7 @@ const godGate = (() => {
 <script src="places.js?redsky-v99"></script>
 <script src="scenes.js?redsky-v99"></script>
 <script src="evening.js?redsky-v99"></script>
+<script src="stand.js?redsky-v99"></script>
 <script src="share.js?redsky-v99"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -718,7 +746,7 @@ function wantClouds(){
     Promise.all([loadCloudImage(st[i].cloud), loadCloudImage(st[i].wind)]).then(([c, w]) => {
       cloudImgs[i].cloud = c; cloudImgs[i].wind = w; cloudsBusy--;
       if(!c || !w){ const im = cloudImgs[i], n = im.tries = (im.tries || 0) + 1; im.timer = setTimeout(() => { im.timer = 0; im.asked = false; wantClouds(); cloudsWait(); }, 8000*2**Math.min(n - 1, 4)); }      // no connection just now: asked for again later
-      const [a, b] = cloudPair(+slider.value); if(i === a || i === b) map.triggerRepaint();
+      const [a, b] = cloudPair(+slider.value); if(i === a || i === b){ map.triggerRepaint(); Stand.draw(); }
       for(const x of cloudsFor) if(Math.abs(st[i].t - x) <= 5400){ cloudsFor.delete(x); if(!$('pointPanel').hidden) renderPointSoon(); if(!$('shareSheet').hidden) drawCard(); }
       laterStep(); wantClouds(); cloudsWait();
     });
@@ -1292,13 +1320,13 @@ const map = new maplibregl.Map({
 // (Mapbox lets it keep one for 12 hours) or by their servers: so a refused tile is asked for once more past every
 // cache before it counts as missing.
 const REFUSED = [401, 403, 429];
-maplibregl.addProtocol('mbsat', async (params, ctl) => {
-  const url = params.url.replace('mbsat:', 'https:'), signal = ctl.signal;
+async function mbGet(url, signal){
   let r = await fetch(url, {signal});
   if(REFUSED.includes(r.status)) r = await fetch(url, {signal, cache: 'reload'});
   if(!r.ok) throw Object.assign(new Error(`tile ${r.status}`), {status: r.status});
-  return {data: await r.arrayBuffer()};
-});
+  return r;
+}
+maplibregl.addProtocol('mbsat', async (params, ctl) => ({data: await (await mbGet(params.url.replace('mbsat:', 'https:'), ctl.signal)).arrayBuffer()}));
 // The names on the map in Ohad Square too. The map takes its letters in files of 256: ours (fonts/map-*.pbf, made from the
 // font) are put after the ones in the file that came, and so replace them; Arabic and the rest stay as they came.
 const OUR_LETTERS = ['0-255', '256-511', '1280-1535', '8192-8447'];
@@ -1423,7 +1451,7 @@ syncLogo();
    it every frame, so shadows follow the bar while it is dragged. The same worker finds the horizon around the
    chosen point (the real time the sun disappears) and the point's field of view. */
 const SHADE_MIN_Z = 8, SHADE_MAX_Z = 13;
-const tWorkers = Array.from({length: Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1))}, () => new Worker('terrain-worker.js?v=16'));
+const tWorkers = Array.from({length: Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1))}, () => new Worker('terrain-worker.js?v=20'));
 const tPending = new Map(); let tSeq = 0;
 tWorkers.forEach(w => w.onmessage = ({data}) => { const p = tPending.get(data.id); if(!p) return; tPending.delete(data.id);
   data.error ? p.reject(new Error(data.error)) : p.resolve(data); });
@@ -1610,6 +1638,8 @@ const shadeLayer = {
     }
     }
     gl.colorMask(true, true, true, true); gl.depthMask(true); gl.disable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    // and our depth goes with us: MapLibre drapes the sun's line on the terrain after this, and lost it in our mesh, which is shaped a little differently
+    if(terrainOn) gl.clear(gl.DEPTH_BUFFER_BIT);
   }
 };
 // stand-in maps for a tile not worked out yet: horizon at -5° everywhere (no shadow), elevation 0
@@ -1795,11 +1825,11 @@ map.on('load', async () => {
   setTimeout(fold, 5000); map.getCanvas().addEventListener('pointerdown', fold);
 });
 function update(){
-  const t = +slider.value; map.triggerRepaint(); renderHead(markSelected()); updateSky(); wantClouds(); cloudsWait();
+  const t = +slider.value, sel = markSelected(); if(Stand.on){ renderHead(sel); Stand.draw(); wantClouds(); } else { map.triggerRepaint(); renderHead(sel); updateSky(); wantClouds(); cloudsWait(); }
   slider.setAttribute('aria-valuetext', `${dayWord(t)}, ${fmtTime(t)}`);
   place($('knob'), t);
   if(playing && !drag) keepThumbInView();
-  drawSunLine(); colorVPSoon();
+  if(!Stand.on){ drawSkyLines(); colorVPSoon(); }
   if(!$('pointPanel').hidden) renderPointSoon();
   if(hintFor) placeHint();
 }
@@ -1823,7 +1853,7 @@ function renderHead(sel){
 // The pixels are copied aside by the GPU and fetched a moment later, so that the drawing never waits for them
 let toneT = 0, toneTimer = 0, toneOld = true;
 function toneTools(){
-  if(!toneTimer && !crossing) toneTimer = setTimeout(() => { map.once('render', readTone); map.triggerRepaint(); }, Math.max(0, toneT + 350 - performance.now()));
+  if(!toneTimer && !crossing && !Stand.on) toneTimer = setTimeout(() => { map.once('render', readTone); map.triggerRepaint(); }, Math.max(0, toneT + 350 - performance.now()));
 }
 function readTone(){
   toneT = performance.now();
@@ -1869,7 +1899,7 @@ function setFull(on){
   if(on === full) return; full = on;
   if(on){ closeCards(); tapInfo && tapInfo.remove(); }
   document.documentElement.classList.toggle('full', on); toneTools();
-  for(const id of ['sunline', 'sunline-sun', 'vp-named', 'vp-rest']) if(map.getLayer(id)) map.setLayoutProperty(id, 'visibility', !on && (show.vp || !id.startsWith('vp')) ? 'visible' : 'none');
+  for(const id of ['skyends', 'skyline', 'vp-named', 'vp-rest']) if(map.getLayer(id)) map.setLayoutProperty(id, 'visibility', !on && (show.vp || !id.startsWith('vp')) ? 'visible' : 'none');
   if(NATIVE && window.Capacitor) Capacitor.nativePromise('SystemBars', on ? 'hide' : 'show', {}).catch(() => {});
   else if(on){ const d = document.documentElement; d.requestFullscreen && d.requestFullscreen().catch(() => {}); }
   else if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -1877,6 +1907,8 @@ function setFull(on){
 }
 document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement) setFull(false); });
 addEventListener('keydown', e => { if(e.key === 'Escape' && full) setFull(false); });
+$('standBtn').onclick = () => { haptic(1, .5); Stand.open(); };
+addEventListener('keydown', e => { if(e.key === 'Escape' && Stand.on && !cardsOpen()) Stand.close(); });
 $('fullBtn').onclick = () => { haptic(1, .5); setFull(true); };
 // while the bar is dragged or playing, refresh the point panel a few times a second, not every frame
 let panelT = 0, panelTimer = null;
@@ -1971,8 +2003,8 @@ function setPoint(lat, lon, name, kind = 'pick'){
   // my own place by its town, as on its card
   if(!point.name) (kind === 'me' ? townAt(lat, lon).catch(() => null).then(n => n || nameOf(lat, lon)) : nameOf(lat, lon)).then(n => { if(point && point.lat === lat && point.lon === lon){ point.name = n; point.naming = false; if(picked()) store.set('globePoint', {lat, lon, name: n}); showPlace(); if(!$('pointPanel').hidden){ renderPoint(); $('pointPanel').querySelector('.pt-name').classList.add('wipe'); } } })
     .catch(() => { if(point && point.lat === lat && point.lon === lon){ point.naming = false; if(!$('pointPanel').hidden) renderPoint(); } });
-  requestView(point);
-  drawSunLine();
+  requestView(point); Stand.moved();
+  drawSkyLines();
   if(!$('pointPanel').hidden) renderPoint();
 }
 const picked = () => !!point && point.kind === 'pick';
@@ -2046,7 +2078,7 @@ const toMinute = t => Math.floor(t/60)*60;      // the minute that is written on
 function jumpTo(e){
   const t = toMinute(e.t);
   slider.value = Math.max(+slider.min, Math.min(+slider.max, t));
-  update();
+  update(); Stand.toSun();
 }
 // The thin line around the chosen event. It glides only from one event straight to another (a tap); when the time
 // runs or is dragged there is a gap between events, and it just appears at the next one.
@@ -2466,7 +2498,7 @@ function onOrient(e){
   let h = e.webkitCompassHeading != null ? e.webkitCompassHeading                                        // iOS: degrees from north
         : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null;  // Android
   if(h == null) return;
-  h = (h + ((screen.orientation && screen.orientation.angle) || 0) + 360) % 360;
+  h = (h + ((screen.orientation && screen.orientation.angle) || 0) + (me.ll ? northOff(...me.ll) : 0) + 720) % 360;      // a compass points to the magnetic north
   if(me.heading == null || Math.abs(((h - me.heading + 540) % 360) - 180) > 2){ me.heading = h; drawMe(); }
 }
 // Where the phone is: the browser's geolocation, or in the iOS app its own (native/ios/App/App/LocationPlugin.swift),
@@ -2482,11 +2514,12 @@ const geo = !NATIVE || !window.Capacitor ? navigator.geolocation : {
 };
 function startOrientation(){                                   // iOS asks permission, and only from a tap
   if(me.orient || NATIVE) return;
-  const go = () => { me.orient = true; addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient, true); };
-  if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')
-    DeviceOrientationEvent.requestPermission().then(r => { if(r === 'granted') go(); }).catch(() => {});
-  else if(window.DeviceOrientationEvent) go();
+  orientOK().then(yes => { if(!yes || me.orient) return; me.orient = true; addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', onOrient, true); });
 }
+// may the page read how the phone is held? One question for the blue dot's direction and for the view from the ground
+let orientP = null;
+const orientOK = () => orientP = orientP || (!window.DeviceOrientationEvent ? Promise.resolve(false) : typeof DeviceOrientationEvent.requestPermission !== 'function' ? Promise.resolve(true)
+  : DeviceOrientationEvent.requestPermission().then(r => r === 'granted').catch(() => { orientP = null; return false; }));
 function watchMe(onFirst, ask = !store.get('here', null)){      // ask: permission may be asked for; by itself only once, as "allow once" ends with every closing of the app
   if(me.watch != null){ if(onFirst){ if(me.ll) onFirst(me.ll); else me.first = onFirst; } return; }
   me.first = onFirst;
@@ -2533,19 +2566,37 @@ function eventTime(lat, lon, k){
 function offset(lat, lon, az, km){ return [lat + km*Math.cos(az*D2R)/111.32, lon + km*Math.sin(az*D2R)/(111.32*Math.max(0.01, Math.cos(lat*D2R)))]; }
 const currentEvent = () => markSelected() || pointEvents.find(x => x.t > +slider.value) || pointEvents[pointEvents.length - 1];
 
-/* ---------- the sun's direction from the chosen point at its sunrise or sunset (dashed line, sun at the end) ---------- */
-let sunLineKey = null;
-function drawSunLine(){
-  const src = map.getSource && map.getSource('sunline'); if(!src) return;
-  const e = point && point.kind !== 'none' && currentEvent(), key = e ? `${point.lat},${point.lon},${e.t}` : '';
-  if(key === sunLineKey) return;                                 // same point and event: the line hasn't moved
-  sunLineKey = key;
-  if(!e){ src.setData({type: 'FeatureCollection', features: []}); return; }
-  const az = sunAzAt(point.lat, point.lon, e.t), pts = [];
-  for(let km = 0; km <= 160; km += 10){ const [a, b] = offset(point.lat, point.lon, az, km); pts.push([b, a]); }
-  src.setData({type: 'FeatureCollection', features: [
-    {type: 'Feature', geometry: {type: 'LineString', coordinates: pts}, properties: {}},
-    {type: 'Feature', geometry: {type: 'Point', coordinates: pts[pts.length - 1]}, properties: {sun: 1}}]});
+/* ---------- where the sun and the moon stand from the chosen point at the time on the bar: a dotted line to each ----------
+   The sun's while it lights the sky (down to 6 degrees under the horizon), the moon's while it is up.
+   And full lines that stay all day: to where each of them comes up over the horizon and goes down under it on the day on the bar. */
+let skyLineKey = null, dayEnds = {key: ''};
+// [body, azimuth] of every rising and setting between one midnight of the place and the next; on some days the moon has only one of them, and far in the north or the south the sun too
+function endsOf(p, t){
+  const off = tzOffset(t), from = Math.floor((t + off)/86400)*86400 - off, key = `${p.lat},${p.lon},${from}`; if(key === dayEnds.key) return dayEnds;
+  const ends = [];
+  for(const [body, up, az] of [['sun', x => sunAltAt(p.lat, p.lon, x) + 0.833, x => sunAzAt(p.lat, p.lon, x)], ['moon', x => moonAt(p.lat, p.lon, x).alt + 0.27, x => moonAt(p.lat, p.lon, x).az]])
+    for(let a = from, ua = up(a); a < from + 86400; a += 600){ const ub = up(a + 600);
+      if(ua > 0 !== ub > 0){ let lo = a, hi = a + 600; while(hi - lo > 1){ const m = (lo + hi)/2; if(up(m) > 0 === ua > 0) lo = m; else hi = m; } ends.push([body, az((lo + hi)/2), (lo + hi)/2]); }
+      ua = ub; }
+  return dayEnds = {key, ends};
+}
+function drawSkyLines(){
+  const src = map.getSource && map.getSource('skyline'); if(!src) return;
+  const p = point && point.kind !== 'none' ? point : null, t = +slider.value, lines = []; let light = false, day = null;
+  if(p){ day = endsOf(p, t);
+    const sun = sunAltAt(p.lat, p.lon, t); light = sun > -2;      // by day the map is light, and the moon's line is blue on it
+    if(sun > -6) lines.push(['sun', sunAzAt(p.lat, p.lon, t)]);
+    const m = moonAt(p.lat, p.lon, t); if(m.alt > -0.27) lines.push(['moon', m.az]);
+  }
+  const key = p ? `${day.key},${light},${lines.map(([b, az]) => b + az.toFixed(1))}` : '';
+  if(key === skyLineKey) return;                                 // nothing moved
+  skyLineKey = key;
+  const features = [];
+  for(const [body, az, stays] of [...(p ? day.ends : []), ...lines]){
+    const pts = []; for(let km = 0; km <= 160; km += 10){ const [a, b] = offset(p.lat, p.lon, az, km); pts.push([b, a]); }
+    features.push({type: 'Feature', geometry: {type: 'LineString', coordinates: pts}, properties: {stays: stays ? 1 : 0, o: light ? 0.85 : 0.6, c: body === 'sun' ? light ? '#f0642e' : '#ff9a3c' : light ? '#4d69c0' : '#fff6ea'}});      // by day stronger colours: the roads are yellow
+  }
+  src.setData({type: 'FeatureCollection', features});
 }
 
 /* ---------- viewpoints (OpenStreetMap tourism=viewpoint, viewpoints.json), from zoom 9 ----------
@@ -2607,11 +2658,10 @@ function colorVP(){
   })});
 }
 function addPointLayers(){
-  map.addSource('sunline', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
-  map.addLayer({id: 'sunline', type: 'line', source: 'sunline', minzoom: VP_ZOOM, filter: ['==', ['geometry-type'], 'LineString'],
-    paint: {'line-color': '#ff9a3c', 'line-width': 2.5, 'line-dasharray': [0.6, 2.2]}, layout: {'line-cap': 'round'}});
-  map.addLayer({id: 'sunline-sun', type: 'circle', source: 'sunline', minzoom: VP_ZOOM, filter: ['==', ['geometry-type'], 'Point'],
-    paint: {'circle-radius': 9, 'circle-color': '#ffc46b', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-blur': 0.1}});
+  map.addSource('skyline', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+  map.addLayer({id: 'skyends', type: 'line', source: 'skyline', minzoom: VP_ZOOM, filter: ['==', ['get', 'stays'], 1], paint: {'line-color': ['get', 'c'], 'line-width': 1.5, 'line-opacity': ['get', 'o']}, layout: {'line-cap': 'round'}});
+  map.addLayer({id: 'skyline', type: 'line', source: 'skyline', minzoom: VP_ZOOM, filter: ['==', ['get', 'stays'], 0],
+    paint: {'line-color': ['get', 'c'], 'line-width': 1.5, 'line-dasharray': [0.6, 2.6]}, layout: {'line-cap': 'round'}});
   map.addSource('vp', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
   // small and quiet; larger while the pointer is on one, or once it is chosen
   const on = ['any', ['boolean', ['feature-state', 'hover'], false], ['boolean', ['feature-state', 'sel'], false]];
@@ -2627,7 +2677,7 @@ function addPointLayers(){
     map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; hover(null); });
   }
   map.on('moveend', () => { if(crossing) return; viewpointsDirty = true; colorVPSoon(); });
-  drawSunLine(); colorVP();
+  drawSkyLines(); colorVP();
 }
 
 /* ---------- saved places: on opening, a dot on their button where a good chance is coming ---------- */
@@ -2833,6 +2883,7 @@ const TOUR = [
   ['#favBtn', tr('המקומות ששמרתם, והסיכוי בכל אחד מהם בימים הקרובים.', 'Your saved places, and the chance in each of them over the coming days.')],
   ['#locate', tr('המיקום שלכם. הנקודה הכחולה מראה גם לאן הטלפון מכוון.', 'Your location. The blue dot also shows where your phone is pointing.')],
   ['#viewBtn', tr('שדה הראייה: מחשיך את מה שלא רואים מהנקודה.', 'Field of view: darkens what can\'t be seen from the spot.')],
+  ['#standBtn', tr('מבט מהקרקע: הנוף מהנקודה בגובה העיניים, עם השמש והירח במקום המדויק שלהם בשעה שעל הסרגל.', 'View from the ground: the landscape from the spot at eye level, with the sun and the moon exactly where they are at the time on the bar.')],
   ['#fullBtn', tr('מסך מלא: רק המפה וראש הזמן. הקשה על המפה מחזירה את הכול.', 'Full screen: only the map and the time handle. Tap the map to bring everything back.')],
   ['#layersBtn', tr('סוג המפה והשכבות: צבעי השקיעה, עננים לפי גובה, אורות הצפון, צללי הרים, נקודות תצפית, יום ולילה.', 'The map type and layers: sunset colours, clouds by height, northern lights, mountain shadows, viewpoints, day and night.')],
   ['#menuBtn', tr('ההסבר המלא ושיתוף התחזית. מכאן אפשר לחזור לסיור הזה.', 'The full guide and sharing the forecast. You can return to this tour from here.')]

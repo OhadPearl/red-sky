@@ -15,7 +15,7 @@ const Lands = (() => {
   // a file as it is used: each line as longitudes and latitudes one after the other
   function open(id, j){
     const a = j.a.map(l => { const o = new Float64Array(l.length); let x = 0, y = 0; for(let i = 0; i < l.length; i += 2){ o[i] = (x += l[i])/j.q; o[i + 1] = (y += l[i + 1])/j.q; } return o; }), [s, n, w, e] = j.b, cc = id.slice(0, 2);
-    return {id, cc, a, b: j.b, mid: (w + e)/2, cos: Math.cos((s + n)/2*D), r: j.r, o: j.o, w: j.w, towns: id === 'IL' ? TOWNS : j.t.map((t, i) => ({id: 'l' + cc + i, name: named(t, 2), lat: t[0], lon: t[1], cc}))};
+    return {id, cc, a, b: j.b, mid: (w + e)/2, cos: Math.cos((s + n)/2*D), r: j.r, o: j.o, w: j.w, i: j.i || [], towns: id === 'IL' ? TOWNS : j.t.map((t, i) => ({id: 'l' + cc + i, name: named(t, 2), lat: t[0], lon: t[1], cc}))};
   }
   // the whole world in one, for the map from afar, and its large cities, the largest first. null until it is here; `then` is called when it comes
   let globe = null, asked = null;
@@ -125,9 +125,9 @@ const Lands = (() => {
     c.lineJoin = c.lineCap = 'round'; fill(o.land, '#fff0d8', .1); if(o.ownLand) fill(o.ownLand, '#fff0d8', .18); line(o.line, 1, .3); if(o.ownLine) line(o.ownLine, 1.5, .85); fill(o.lakes, '#5f74ab', 1); c.globalAlpha = 1;
   }
 
-  // points along the outline, for the names to keep off it
-  function ink(L, G){
-    mercator(L); const S = G.S, dx = G.X(turn(L.mid, G.cx) - L.mid), dy = G.Y(0), o = []; for(const k of L.o){ const l = L.m[k], b = L.mb[k], n = l.length; if(b[1]*S + dx < 0 || b[0]*S + dx > G.w || b[3]*S + dy < 0 || b[2]*S + dy > G.H) continue; let px = l[0]*S + dx, py = l[1]*S + dy;
+  // points along the outline, or the lines of it that are asked for, for the names to keep off it
+  function ink(L, G, some = L.o){
+    mercator(L); const S = G.S, dx = G.X(turn(L.mid, G.cx) - L.mid), dy = G.Y(0), o = []; for(const k of some){ const l = L.m[k], b = L.mb[k], n = l.length; if(b[1]*S + dx < 0 || b[0]*S + dx > G.w || b[3]*S + dy < 0 || b[2]*S + dy > G.H) continue; let px = l[0]*S + dx, py = l[1]*S + dy;
       for(let i = 2; i < n; i += 2){ const x = l[i]*S + dx, y = l[i + 1]*S + dy; if(i < n - 2 && Math.abs(x - px) + Math.abs(y - py) < 3) continue; if(Math.max(x, px) > 0 && Math.min(x, px) < G.w && Math.max(y, py) > 0 && Math.min(y, py) < G.H){ const n = Math.min(60, Math.ceil(Math.hypot(x - px, y - py)/6)); for(let j = 0; j < n; j++) o.push([px + (x - px)*j/n, py + (y - py)*j/n]); } px = x; py = y; } }
     return o;
   }

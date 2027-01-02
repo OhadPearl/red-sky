@@ -9,7 +9,7 @@ const SHELL = [
 // What only photo mode needs, and the texts of the other languages: saved the first time each is opened, so that the cards stay light.
 const PHOTO = [
   './lang/es.js', './lang/fr.js', './lang/de.js', './lang/it.js', './lang/pt.js', './lang/ru.js',
-  './viewpoints.json', './terrain-worker.js', './icons/mapbox-logo.svg', './icons/icon-512.png',
+  './viewpoints.json', './terrain-worker.js', './stand.js?' + VERSION, './icons/mapbox-logo.svg', './icons/icon-512.png',
   './fonts/map-regular-0-255.pbf', './fonts/map-regular-1280-1535.pbf', './fonts/map-bold-0-255.pbf', './fonts/map-bold-1280-1535.pbf',
   './vendor/maplibre-gl@5.6.0/maplibre-gl.css', './vendor/maplibre-gl@5.6.0/maplibre-gl.js', './vendor/tz-lookup@6.1.25/tz.js',
   './vendor/maplibre-contour@0.2.0/index.min.js', './vendor/mapbox-gl-rtl-text@0.3.0/mapbox-gl-rtl-text.js',
